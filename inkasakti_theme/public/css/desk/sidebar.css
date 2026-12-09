@@ -1,0 +1,53 @@
+/* Frappe's own left sidebar: night surface, quiet text, the current item marked by the pillar. */
+html:not([data-theme="dark"]) {
+  .body-sidebar {
+    --sidebar-hover-color: var(--ik-hover-on-dark);
+    --sidebar-border-color: var(--ik-night);
+    --divider-color: var(--ik-line-on-dark);
+    --ink-gray-4: var(--ik-text-on-dark-muted);
+    --ink-gray-5: var(--ik-text-on-dark-muted);
+    --ink-gray-6: var(--ik-text-on-dark-muted);
+    --ink-gray-7: var(--ik-text-on-dark-muted);
+    --ink-gray-8: var(--ik-text-on-dark);
+    --ink-gray-9: var(--ik-text-on-dark);
+    --text-color: var(--ik-text-on-dark);
+    --text-muted: var(--ik-text-on-dark-muted);
+    background: var(--ik-night);
+    color: var(--ik-text-on-dark-muted);
+
+    :is(.sidebar-item-label, .item-anchor, .sidebar-user-button, .onboarding-sidebar, .collapse-sidebar-link, .avatar-name-email span, .sidebar-item-icon, .sidebar-toggle-btn) { color: var(--ik-text-on-dark-muted); }
+    .text-secondary { color: var(--ik-text-on-dark-muted) !important; /* Frappe sets this with !important */ }
+    .header-title { color: var(--ik-text-on-dark); font-weight: 700; font-size: var(--ik-text-md); }
+    .header-subtitle { color: var(--ik-text-on-dark-muted); }
+    :is(.icon, .current-color) { stroke: currentColor; }
+
+    .standard-sidebar-item { border-radius: var(--ik-radius-sm); }
+    .standard-sidebar-item .item-anchor { height: 32px; font-weight: 500; padding-left: var(--ik-space-3); }
+    .standard-sidebar-item:not(.active-sidebar):has(a:not(.section-break)):hover { background: var(--ik-hover-on-dark); }
+    .standard-sidebar-item:hover :is(.sidebar-item-label, .sidebar-item-icon) { color: var(--ik-text-on-dark); }
+
+    /* current page: raised night, white text, pillar (see desk/base.css) */
+    .active-sidebar { background: var(--ik-night-raised) !important; /* Frappe sets the active colour inline-strong */ box-shadow: none; }
+    .active-sidebar :is(.sidebar-item-label, .sidebar-item-icon, .item-anchor) { color: var(--ik-text-on-dark); font-weight: 600; }
+
+    .section-break .sidebar-item-label { color: var(--ik-text-on-dark-muted); font-size: var(--ik-text-xs); font-weight: 600; }
+    .sidebar-child-item { margin-left: var(--ik-space-4); padding-left: var(--ik-space-2); border-left: 1px solid var(--ik-line-on-dark); }
+    .sidebar-child-item:empty { display: none; }
+    :is(.sidebar-header, .dropdown-navbar-user):hover { background: var(--ik-hover-on-dark); border-radius: var(--ik-radius-sm); }
+    .sidebar-toggle-btn:hover { color: var(--ik-text-on-dark); }
+
+    /* panels that open out of the sidebar stay light */
+    :is(.notifications-list, .dropdown-menu, .frappe-menu, .onboarding-widget) {
+      --ink-gray-4: var(--ik-text-muted);
+      --ink-gray-5: var(--ik-text-muted);
+      --ink-gray-6: var(--ik-text-muted);
+      --ink-gray-7: var(--ik-text);
+      --ink-gray-8: var(--ik-text);
+      --ink-gray-9: var(--ik-text);
+      --text-color: var(--ik-text);
+      --text-muted: var(--ik-text-muted);
+      color: var(--ik-text);
+      :is(.sidebar-item-label, .item-anchor, span, a) { color: inherit; }
+    }
+  }
+}

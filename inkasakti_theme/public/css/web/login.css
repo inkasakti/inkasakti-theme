@@ -1,0 +1,67 @@
+/* Login, sign-up and password pages only; the rest of the website is untouched.
+   Wide screens: a night panel with the yellow T on the left, the form on the canvas to the right. */
+body[data-path="login"], body[data-path="update-password"] {
+  font-family: var(--ik-font);
+  color: var(--ik-text);
+  background: var(--ik-canvas);
+  min-height: 100vh;
+
+  .page-content-wrapper { min-height: 100vh; padding: var(--ik-space-6) var(--ik-space-4); display: flex; align-items: center; justify-content: center; }
+  :is(.page-content-wrapper > .container, .page-content-wrapper main) { width: 100%; }
+  :is(.navbar, .web-footer, footer) { display: none; }
+
+  .page-card {
+    background: var(--ik-surface); max-width: 420px; padding: var(--ik-space-7) var(--ik-space-7) var(--ik-space-6);
+    border: 1px solid var(--ik-line); border-radius: var(--ik-radius-lg); box-shadow: var(--ik-shadow-2);
+  }
+  .page-card-head { align-items: center; text-align: center; gap: var(--ik-space-5); }
+  /* the app logo is the square mark; the card shows the horizontal logo instead */
+  .page-card-head img.app-logo { content: url("../../brand/logo-horizontal.png"); width: 240px; max-width: 100%; height: auto; max-height: none; }
+  .page-card-head h4 {
+    font-family: var(--ik-font); font-stretch: var(--ik-wide); font-size: var(--ik-text-2xl); font-weight: 700;
+    color: var(--ik-text); text-align: center;
+  }
+  .page-card-subtitle { text-align: center; color: var(--ik-text-muted); }
+
+  .page-card .form-label, .page-card .page-card-body .form-label { color: var(--ik-text-muted); font-weight: 500; font-size: var(--ik-text-sm); }
+  .page-card .page-card-body input.form-control {
+    height: 44px; font-size: var(--ik-text-md); border: 1px solid var(--ik-field-line); border-radius: var(--ik-radius-sm);
+    background: var(--ik-surface); color: var(--ik-text);
+  }
+  .page-card .page-card-body input.form-control:focus { border-color: var(--ik-black); box-shadow: 0 0 0 3px var(--ik-yellow-soft); }
+  .page-card .invalid input.form-control { border-color: var(--ik-danger); }
+  .page-card .field-icon { left: 13px; }
+  .page-card :is(.email-field, .password-field) input { padding-left: 40px; }
+  .page-card .toggle-password { right: 13px; left: auto; }
+  :is(.page-card .forgot-password-message a, .page-card .page-card-body .forgot-password-message a, .sign-up-message a) {
+    color: var(--ik-text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--ik-yellow); text-underline-offset: 3px;
+  }
+
+  .page-card .page-card-actions :is(.btn-login, .btn-ldap-login, .btn-forgot, .btn-signup, .btn-update) {
+    height: 44px; font-size: var(--ik-text-md); font-weight: 600; border-radius: var(--ik-radius-sm); border: 0;
+    background: var(--ik-yellow); color: var(--ik-black); box-shadow: none;
+    transition: background-color var(--ik-dur-fast) var(--ik-ease);
+  }
+  .page-card .page-card-actions :is(.btn-login, .btn-ldap-login, .btn-forgot, .btn-signup, .btn-update):hover { background: var(--ik-yellow-strong); color: var(--ik-black); }
+  .page-card .page-card-actions .btn-signup:disabled { opacity: .45; }
+  .page-card .page-card-actions .btn-login-option {
+    height: 42px; border-radius: var(--ik-radius-sm); background: var(--ik-surface); border: 1px solid var(--ik-field-line); color: var(--ik-text); font-weight: 600;
+  }
+  .page-card .page-card-actions .btn-login-option:hover { border-color: var(--ik-black); color: var(--ik-text); background: var(--ik-surface); }
+  :is(a, button, input):focus-visible { outline: 0; box-shadow: var(--ik-focus); }
+
+  @media (min-width: 992px) {
+    padding-left: 40vw;
+    &::before {
+      content: ""; position: fixed; inset: 0 auto 0 0; width: 40vw;
+      background: url("../../brand/mark.svg") center / auto 38% no-repeat, var(--ik-night);
+    }
+  }
+  @media (max-width: 575px) {
+    .page-content-wrapper { padding: 0; }
+    .page-card { border: 0; border-radius: 0; box-shadow: none; max-width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none; }
+  }
+}

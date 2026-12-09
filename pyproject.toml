@@ -1,0 +1,22 @@
+[project]
+name = "inkasakti_theme"
+description = "Inkasakti design system for ERPNext v16: black and yellow desk, login and HR app theme"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "PT Inkasakti", email = "it@inkasakti.co.id" }]
+requires-python = ">=3.10"
+keywords = ["erpnext", "erpnext-theme", "frappe", "erpnext-v16", "inkasakti"]
+dynamic = ["version"]
+
+[project.urls]
+Homepage = "https://inkasakti.co.id"
+Repository = "https://github.com/inkasakti/inkasakti-theme"
+Issues = "https://github.com/inkasakti/inkasakti-theme/issues"
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=16.0.0,<17.0.0"
+erpnext = ">=16.0.0,<17.0.0"

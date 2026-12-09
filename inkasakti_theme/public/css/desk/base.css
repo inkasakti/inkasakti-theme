@@ -1,0 +1,64 @@
+/* Desk foundations: type, page background, focus, selection and the pillar marker. */
+html:not([data-theme="dark"]) {
+  & body {
+    font-family: var(--ik-font);
+    color: var(--ik-text);
+    -webkit-font-smoothing: antialiased;
+  }
+  & body, .main-section, .page-container, .layout-main-section-wrapper { background-color: var(--ik-canvas); }
+
+  /* headings use the wide cut of Archivo, like the logo lettering */
+  & :is(h1, h2, h3, h4, .title-text, .modal-title, .widget-group-title, .section-head, .activity-title, .settings-dialog-panel-title) {
+    font-family: var(--ik-font);
+    font-stretch: var(--ik-wide);
+    font-weight: 700;
+    letter-spacing: -.005em;
+    color: var(--ik-text);
+  }
+  & :is(.list-row, .grid-body, .datatable, .number-text, .summary-value, .number) { font-variant-numeric: tabular-nums; }
+
+  ::selection { background: var(--ik-yellow-soft); color: var(--ik-text); }
+  & a:hover { color: var(--ik-text); text-decoration-color: var(--ik-yellow); }
+
+  /* one visible focus ring for everything a keyboard can reach */
+  & :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 0;
+    box-shadow: var(--ik-focus);
+    border-radius: var(--ik-radius-sm);
+  }
+
+  /* The pillar: a thin yellow bar with a round head, taken from the T in the logo.
+     Marks the current item in the side menu and the module menu. */
+  & :is(.ik-pillar, .body-sidebar .active-sidebar) { position: relative; }
+  .body-sidebar .active-sidebar::before, .ik-pillar::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 30%;
+    bottom: 18%;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--ik-yellow);
+  }
+  .body-sidebar .active-sidebar::after, .ik-pillar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(30% - 10px);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ik-yellow);
+  }
+}
+
+/* Dark mode keeps Frappe's own look: hide what this theme adds, in case it was drawn before the theme was switched. */
+html[data-theme="dark"] :is(.ik-home, .ik-side, .ik-module) { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-theme="dark"]) *, html:not([data-theme="dark"]) *::before, html:not([data-theme="dark"]) *::after {
+    transition: none !important; /* user asked the system for less motion */
+    animation: none !important; /* user asked the system for less motion */
+    scroll-behavior: auto !important; /* user asked the system for less motion */
+  }
+}

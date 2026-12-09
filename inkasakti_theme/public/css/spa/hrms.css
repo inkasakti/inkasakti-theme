@@ -1,0 +1,88 @@
+/* Inkasakti HR mobile app (/hrms). Loaded after tokens.css and spa/spa.css by inject.py. Light mode only.
+   Text added from CSS is Indonesian: the sign-in screen shows before the user's language is known,
+   and every employee account is set to Indonesian. */
+html:not([data-theme="dark"]) {
+  --ion-background-color: var(--ik-canvas);
+  --ion-tab-bar-color-selected: var(--ik-black);
+  --ion-tab-bar-background-focused: var(--ik-yellow-soft);
+
+  /* top bar */
+  body ion-header .shadow-sm {
+    background: var(--ik-night); border-radius: 0 0 var(--ik-radius-lg) var(--ik-radius-lg);
+    padding-top: calc(1rem + env(safe-area-inset-top)); box-shadow: none;
+  }
+  body ion-header .shadow-sm :is(h2, a, svg, button) { color: var(--ik-text-on-dark) !important; /* frappe-ui sets header text with !important */ }
+  body ion-header .shadow-sm button:hover { background: var(--ik-hover-on-dark) !important; /* frappe-ui sets hover with !important */ }
+
+  /* cards */
+  body ion-content .bg-white.rounded { border-radius: var(--ik-radius-md); border: 1px solid var(--ik-line); box-shadow: none; }
+  body ion-content a.p-4 svg:first-child { color: var(--ik-yellow-ink); }
+
+  /* check in / out: the one yellow action on the screen */
+  body #open-checkin-modal {
+    background: var(--ik-yellow) !important; /* frappe-ui sets button colour with !important */
+    color: var(--ik-black) !important; /* frappe-ui sets button colour with !important */
+    border-radius: var(--ik-radius-sm); font-weight: 600; box-shadow: none;
+  }
+
+  /* bottom tabs */
+  body :is(ion-tab-bar, .bg-white:has(> ion-tab-bar)) { box-shadow: 0 -1px 0 var(--ik-line); }
+  body ion-tab-button.tab-selected, body ion-tab-button.tab-selected * { color: var(--ik-black) !important; /* Ionic sets tab colour with !important */ }
+
+  /* sign-in screen: night band with the logo, white card below; split screen on wide displays */
+  body ion-content:has(> div.h-screen.justify-center.bg-white) { --padding-top: 0; --padding-bottom: 0; --padding-start: 0; --padding-end: 0; --background: var(--ik-canvas); }
+  body ion-content > div.h-screen.justify-center.bg-white {
+    position: relative; width: 100%; min-height: 100%; height: auto; justify-content: flex-start; background: var(--ik-canvas); padding-bottom: 96px;
+    &::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 320px; border-radius: 0 0 var(--ik-radius-lg) var(--ik-radius-lg); background: var(--ik-night); }
+    > div { position: relative; }
+    > div:first-child { gap: 0; padding-top: calc(48px + env(safe-area-inset-top)); }
+    > div:first-child > svg.h-8.w-8 {
+      box-sizing: content-box; width: 13rem; height: 3.5rem; margin: 0 0 var(--ik-space-5);
+      background: url("../../brand/logo-horizontal-on-dark.png") center / contain no-repeat;
+    }
+    > div:first-child > svg.h-8.w-8 > * { display: none; }
+    > div:first-child > div { color: var(--ik-text-on-dark); font-size: 1.6rem; font-weight: 700; font-stretch: var(--ik-wide); }
+    > div:first-child::after { content: "Absensi, cuti, dan slip gaji di ponsel Anda"; margin-top: var(--ik-space-2); color: var(--ik-text-on-dark-muted); font-size: .875rem; }
+    > div:nth-child(2) {
+      box-sizing: border-box; width: calc(100% - 32px); max-width: 420px; margin-top: var(--ik-space-7);
+      padding: var(--ik-space-7) var(--ik-space-6) var(--ik-space-6); border: 1px solid var(--ik-line);
+      border-radius: var(--ik-radius-lg); background: var(--ik-surface); box-shadow: var(--ik-shadow-2);
+    }
+    form label { color: var(--ik-text-muted); font-weight: 500; font-size: .8125rem; }
+    form input { height: 3rem; margin-top: 4px; padding: 0 14px; border: 1px solid var(--ik-field-line); border-radius: var(--ik-radius-sm); background: var(--ik-surface); font-size: 16px; color: var(--ik-text); }
+    form input:focus { border-color: var(--ik-black); box-shadow: 0 0 0 3px var(--ik-yellow-soft); }
+    form :is(button[type="submit"], button.w-full, .\!mt-6) {
+      height: 3.1rem; border-radius: var(--ik-radius-sm); font-size: 1rem; font-weight: 600; box-shadow: none;
+      color: var(--ik-black) !important; /* frappe-ui paints the sign-in button with !important */
+      background: var(--ik-yellow) !important; /* frappe-ui paints the sign-in button with !important */
+    }
+    form a { color: var(--ik-text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--ik-yellow); text-underline-offset: 3px; }
+  }
+  @media (min-width: 900px) {
+    body ion-content > div.h-screen.justify-center.bg-white {
+      justify-content: center; padding: var(--ik-space-8) 0 var(--ik-space-8) 48%; background: var(--ik-surface);
+      &::before { width: 48%; height: 100%; border-radius: 0; background: url("../../brand/mark.svg") center / auto 34% no-repeat, var(--ik-night); }
+      > div:first-child { padding-top: 0; }
+      > div:first-child > svg.h-8.w-8 { background-image: url("../../brand/logo-horizontal.png"); }
+      > div:first-child > div { color: var(--ik-text); font-size: 1.8rem; }
+      > div:first-child::after { content: "Masuk dengan email kantor Anda"; color: var(--ik-text-muted); }
+      > div:nth-child(2) { margin-top: var(--ik-space-5); border: 0; box-shadow: none; padding: 0 var(--ik-space-6); }
+    }
+  }
+
+  /* install button and instructions (js/hrms_install.js) */
+  .ik-install {
+    position: fixed; right: 14px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 50;
+    padding: 11px 18px; border: 0; border-radius: var(--ik-radius-pill); font-weight: 600; font-size: 13px;
+    color: var(--ik-text-on-dark); background: var(--ik-night); box-shadow: var(--ik-shadow-2);
+  }
+  .ik-sheet { position: fixed; inset: 0; z-index: 30000; display: flex; align-items: flex-end; justify-content: center; background: var(--ik-scrim); }
+  .ik-sheet > div {
+    width: 100%; max-width: 420px; padding: var(--ik-space-6) var(--ik-space-6) calc(var(--ik-space-6) + env(safe-area-inset-bottom));
+    border-radius: var(--ik-radius-lg) var(--ik-radius-lg) 0 0; background: var(--ik-surface); color: var(--ik-text); text-align: center;
+  }
+  .ik-sheet img { width: 72px; height: 72px; margin: 0 auto var(--ik-space-2); border-radius: var(--ik-radius-md); }
+  .ik-sheet h2 { font-size: 19px; font-weight: 700; font-stretch: var(--ik-wide); }
+  .ik-sheet ol { margin: 14px 0 18px; padding-left: 22px; list-style: decimal; text-align: left; line-height: 2; font-size: 14px; }
+  .ik-sheet button { width: 100%; height: 44px; border: 0; border-radius: var(--ik-radius-sm); font-weight: 600; color: var(--ik-black); background: var(--ik-yellow); }
+}

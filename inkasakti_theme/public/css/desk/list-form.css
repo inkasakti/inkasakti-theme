@@ -1,0 +1,98 @@
+/* Forms, lists, reports, dashboards and the other views. White surfaces on the canvas; yellow only marks selection. */
+html:not([data-theme="dark"]) {
+  /* forms and tabs */
+  :is(.form-page, .form-dashboard, .new-timeline) { color: var(--ik-text); }
+  :is(.std-form-layout > .form-layout > .form-page, .form-page > .form-tab-content) { border-radius: var(--ik-radius-md); }
+  .form-tabs-list .nav-link { font-weight: 500; color: var(--ik-text-muted); }
+  .form-tabs-list .nav-link.active { color: var(--ik-text); font-weight: 600; border-bottom: 2px solid var(--ik-black); }
+
+  /* child tables */
+  .form-grid { border: 1px solid var(--ik-line); border-radius: var(--ik-radius-sm); overflow: hidden; background: var(--ik-surface); }
+  .grid-heading-row { background: var(--ik-surface-sunk); color: var(--ik-text-muted); font-weight: 600; }
+  .grid-body .grid-row:hover .data-row { background: var(--ik-surface-sunk); }
+
+  /* lists */
+  :is(.frappe-list, .layout-main-section > .page-form) { border-radius: var(--ik-radius-md); }
+  .list-row-head { background: var(--ik-surface-sunk); color: var(--ik-text-muted); font-weight: 600; }
+  .list-row-container { border-bottom-color: var(--ik-line); }
+  .list-row:hover { background: var(--ik-surface-sunk) !important; /* Frappe sets list hover with !important */ }
+  .list-row-container:has(.list-row-checkbox:checked) .list-row { background: var(--ik-yellow-soft); }
+  :is(.list-subject .level-item a, .list-row .list-subject a) { color: var(--ik-text); font-weight: 600; }
+  .list-paging-area :is(.btn.active, .btn-info) { background: var(--ik-night); border-color: var(--ik-night); color: var(--ik-text-on-dark); }
+
+  /* cards and dashboards */
+  :is(.widget, .frappe-card, .report-summary, .form-dashboard-section.card-section) {
+    background: var(--ik-surface);
+    border: 1px solid var(--ik-line);
+    border-radius: var(--ik-radius-md);
+    box-shadow: var(--ik-shadow-1);
+  }
+  :is(.shortcut-widget-box, .number-widget-box):hover { border-color: var(--ik-black); }
+  .links-widget-box .link-item { border-radius: var(--ik-radius-sm); }
+  .links-widget-box .link-item:hover { background: var(--ik-yellow-soft); color: var(--ik-text); }
+  .widget.dashboard-widget-box .widget-head { background: transparent; border-bottom: 1px solid var(--ik-line); padding-bottom: 10px; }
+  .widget .widget-title { font-weight: 600; color: var(--ik-text); }
+  .widget .widget-subtitle { color: var(--ik-text-muted); }
+  .number-widget-box .widget-title { font-size: var(--ik-text-sm); font-weight: 500; color: var(--ik-text-muted); }
+  :is(.number-widget-box .number, .number-text, .summary-value) { font-weight: 700; color: var(--ik-text); }
+  .number-widget-box .number { font-size: var(--ik-text-2xl); }
+  .shortcut-widget-box .widget-title svg { stroke: var(--ik-yellow-ink); }
+  :is(.quick-list-item, .attachment-row, .user-action-row, .notification-list-body .recent-item):hover { background: var(--ik-surface-sunk); border-radius: var(--ik-radius-sm); }
+  :is(.onboarding-step.active, .onboarding-step:hover) { background: var(--ik-yellow-soft); border-radius: var(--ik-radius-sm); }
+  .graph-svg-tip { border-radius: var(--ik-radius-sm); box-shadow: var(--ik-shadow-2); }
+  :is(.desktop-wrapper, .desktop-container) { background: transparent; }
+  .desktop-icon .icon-container { border-radius: var(--ik-radius-md); box-shadow: var(--ik-shadow-1); }
+  .desktop-icon:hover .icon-container { box-shadow: 0 0 0 2px var(--ik-yellow); }
+  .desktop-icon .icon-title { font-weight: 500; color: var(--ik-text); }
+
+  /* reports */
+  :is(.report-wrapper, .report-view .result .datatable) { background: var(--ik-surface); border-radius: var(--ik-radius-md); }
+  :is(.report-view .page-form, .query-report .page-form) {
+    background: var(--ik-surface);
+    border: 1px solid var(--ik-line);
+    border-radius: var(--ik-radius-md);
+    margin-bottom: var(--ik-space-3);
+  }
+  .summary-label { color: var(--ik-text-muted); font-weight: 500; font-size: var(--ik-text-xs); }
+  .report-footer { color: var(--ik-text-muted); }
+  .dt-header .dt-cell { background: var(--ik-surface-sunk); font-weight: 600; color: var(--ik-text-muted); }
+  .dt-row:hover .dt-cell { background: var(--ik-surface-sunk); }
+  .dt-cell--focus .dt-cell__content { border-color: var(--ik-black); }
+  .dt-row-filter input.dt-filter { border-radius: var(--ik-radius-sm); border: 1px solid var(--ik-field-line); background: var(--ik-surface); }
+  :is(.tree-link:hover, .tree-node .tree-link.hover) { background: var(--ik-yellow-soft); border-radius: var(--ik-radius-sm); }
+
+  /* kanban, calendar, gantt, image view */
+  .kanban-column { border-radius: var(--ik-radius-md); border: 1px solid var(--ik-line); }
+  :is(.kanban-column-title, .kanban-column-title span) { font-weight: 600; color: var(--ik-text); }
+  .kanban-card { border: 1px solid var(--ik-line); border-radius: var(--ik-radius-sm); box-shadow: var(--ik-shadow-1); }
+  .kanban-card-wrapper:hover .kanban-card { border-color: var(--ik-black); }
+  .fc .fc-button { border-radius: var(--ik-radius-sm); font-weight: 600; }
+  .fc .fc-button-primary:not(:disabled).fc-button-active { color: var(--ik-black); }
+  .fc-event { border-radius: 6px; }
+  .gantt .bar-progress { fill: var(--ik-yellow); }
+  .gantt .bar { fill: var(--ik-line); }
+  .image-view-item { border-radius: var(--ik-radius-md); border: 1px solid var(--ik-line); background: var(--ik-surface); overflow: hidden; }
+  .image-view-item:hover { border-color: var(--ik-black); }
+
+  /* side panel, activity, filters, notifications, settings */
+  :is(.form-sidebar-label, .sidebar-label) { font-weight: 600; color: var(--ik-text); }
+  .data-pill { border-radius: var(--ik-radius-pill); }
+  :is(.timeline-badge, .timeline-item .timeline-dot) { color: var(--ik-yellow-ink); }
+  :is(.timeline-message-box, .comment-box .ql-container) { border: 1px solid var(--ik-line); border-radius: var(--ik-radius-sm); background: var(--ik-surface); }
+  :is(.filter-pill, .sidebar-action .dropdown-menu .dropdown-item) { border-radius: var(--ik-radius-sm); }
+  :is(.filter-pill.applied, .btn.filter-button.btn-primary-light) { background: var(--ik-yellow-soft); color: var(--ik-text); border-color: var(--ik-yellow); }
+  .notification-item-tabs li.active { border-bottom-color: var(--ik-black); color: var(--ik-text); }
+  :is(.search-dialog .result .list-row:hover, .search-sidebar .list-link:hover) { background: var(--ik-yellow-soft); border-radius: var(--ik-radius-sm); }
+  .settings-dialog .settings-dialog-sidebar { background: var(--ik-canvas); }
+  :is(.settings-dialog-tab-item.active, .settings-dialog-tab-item:hover) { background: var(--ik-yellow-soft); color: var(--ik-text); border-radius: var(--ik-radius-sm); }
+  .slides-wrapper .slide-wrapper { border-radius: var(--ik-radius-lg); border: 1px solid var(--ik-line); box-shadow: var(--ik-shadow-2); background: var(--ik-surface); }
+  :is(.slide-step-indicator.active, .slide-step-complete .slide-step-indicator) { background: var(--ik-yellow); }
+
+  /* HR: organisation chart, appraisal */
+  :is(.hierarchy .node-card, .hierarchy-mobile .node-card) { border-radius: var(--ik-radius-md); border: 1px solid var(--ik-line); box-shadow: var(--ik-shadow-1); background: var(--ik-surface); }
+  .hierarchy .node-card.active { border-color: var(--ik-black); box-shadow: 0 0 0 3px var(--ik-yellow-soft); }
+  .hierarchy .node-card.active-child { border-color: var(--ik-field-line); }
+  :is(.hierarchy .node-name, .hierarchy-mobile .node-name) { font-weight: 600; color: var(--ik-text); }
+  .hierarchy .node-connections { color: var(--ik-yellow-ink); }
+  :is(.feedback-content, .feedback-summary-section) { border-radius: var(--ik-radius-md); }
+}

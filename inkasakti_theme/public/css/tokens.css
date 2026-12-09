@@ -1,0 +1,101 @@
+/* Inkasakti design tokens. The only file in this app that holds raw values.
+   Every other stylesheet and script uses var(--ik-*). Change a value here and the whole ERPNext follows. */
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url("../fonts/archivo-latin-ext-wdth-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url("../fonts/archivo-latin-wdth-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* brand, measured from the logo */
+  --ik-yellow: #FFBA01;
+  --ik-black: #040001;
+
+  /* yellow family. Text on yellow is always --ik-black, never white. */
+  --ik-yellow-strong: color-mix(in oklch, var(--ik-yellow), black 12%);
+  --ik-yellow-soft: #FFF3CC;
+  --ik-yellow-ink: #8A6400;  /* yellow for text and icons on light backgrounds */
+
+  /* surfaces */
+  --ik-night: #16150F;       /* sidebar, emphasis cards */
+  --ik-night-raised: #2A2920;  /* current item in the sidebar */
+  --ik-canvas: #F4F4F2;
+  --ik-surface: #FFFFFF;
+  --ik-surface-sunk: color-mix(in oklch, var(--ik-canvas), var(--ik-surface) 40%);
+
+  /* text */
+  --ik-text: var(--ik-black);
+  --ik-text-muted: #5E5B55;
+  --ik-text-on-dark: #FFFFFF;
+  --ik-text-on-dark-muted: #A9A59C;
+
+  /* lines */
+  --ik-line: #DEDCD6;        /* decorative dividers */
+  --ik-field-line: #8C887F;  /* input and checkbox edges, 3:1 on white */
+  --ik-line-on-dark: color-mix(in oklch, var(--ik-night), white 14%);
+
+  /* status. Never yellow, so yellow always means "brand". */
+  --ik-success: #1E6B3F;
+  --ik-success-soft: color-mix(in oklch, var(--ik-success), white 88%);
+  --ik-danger: #B3261E;
+  --ik-danger-soft: color-mix(in oklch, var(--ik-danger), white 88%);
+  --ik-info: #2B5797;
+  --ik-info-soft: color-mix(in oklch, var(--ik-info), white 88%);
+
+  /* overlays */
+  --ik-hover-on-dark: color-mix(in srgb, var(--ik-text-on-dark) 8%, transparent);
+  --ik-scrim: color-mix(in srgb, var(--ik-black) 45%, transparent);
+
+  /* focus: two rings so it shows on white, canvas and yellow */
+  --ik-focus: 0 0 0 2px var(--ik-surface), 0 0 0 4px var(--ik-black);
+
+  /* type */
+  --ik-font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ik-wide: 112%;           /* font-stretch for headings, echoes the logo lettering */
+  --ik-text-xs: 12px;
+  --ik-text-sm: 13px;
+  --ik-text-md: 14px;
+  --ik-text-lg: 16px;
+  --ik-text-xl: 20px;
+  --ik-text-2xl: 24px;
+  --ik-text-3xl: 32px;
+
+  /* space, 4px grid */
+  --ik-space-1: 4px;
+  --ik-space-2: 8px;
+  --ik-space-3: 12px;
+  --ik-space-4: 16px;
+  --ik-space-5: 20px;
+  --ik-space-6: 24px;
+  --ik-space-7: 32px;
+  --ik-space-8: 48px;
+
+  /* shape, by hierarchy */
+  --ik-radius-sm: 8px;
+  --ik-radius-md: 14px;
+  --ik-radius-lg: 22px;
+  --ik-radius-pill: 999px;
+
+  /* depth */
+  --ik-shadow-1: 0 1px 2px color-mix(in srgb, var(--ik-black) 6%, transparent);
+  --ik-shadow-2: 0 12px 32px color-mix(in srgb, var(--ik-black) 14%, transparent), 0 2px 6px color-mix(in srgb, var(--ik-black) 8%, transparent);
+
+  /* motion, only in answer to an action */
+  --ik-ease: cubic-bezier(.2, .7, .2, 1);
+  --ik-dur-fast: 120ms;
+  --ik-dur: 200ms;
+}

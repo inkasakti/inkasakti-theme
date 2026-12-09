@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inkasakti Design System — preview</title>
+<link rel="stylesheet" href="../inkasakti_theme/public/css/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--ik-font); color: var(--ik-text); background: var(--ik-canvas); font-size: var(--ik-text-md); }
+  .shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+  h1, h2, h3 { font-stretch: var(--ik-wide); font-weight: 700; margin: 0; }
+  h2 { font-size: var(--ik-text-xl); margin: var(--ik-space-7) 0 var(--ik-space-3); }
+  main { padding: var(--ik-space-6); max-width: 1100px; }
+
+  .side { background: var(--ik-night); color: var(--ik-text-on-dark-muted); padding: var(--ik-space-5) var(--ik-space-3); }
+  .side img { height: 40px; display: block; margin: 0 var(--ik-space-3) var(--ik-space-5); }
+  .side hr { border: 0; border-top: 1px solid var(--ik-line-on-dark); margin: 0 0 var(--ik-space-3); }
+  .item { position: relative; display: block; padding: 10px var(--ik-space-3) 10px var(--ik-space-4); border-radius: var(--ik-radius-sm); font-size: var(--ik-text-sm); font-weight: 500; }
+  .item:hover { background: var(--ik-hover-on-dark); color: var(--ik-text-on-dark); }
+  .item.active { background: var(--ik-night-raised); color: var(--ik-text-on-dark); font-weight: 600; }
+  .item.active::before { content: ""; position: absolute; left: 2px; top: 30%; bottom: 18%; width: 3px; border-radius: 2px; background: var(--ik-yellow); }
+  .item.active::after { content: ""; position: absolute; left: 0; top: calc(30% - 10px); width: 7px; height: 7px; border-radius: 50%; background: var(--ik-yellow); }
+
+  .hero { display: flex; gap: var(--ik-space-6); align-items: center; }
+  .face { width: 88px; height: 88px; border-radius: var(--ik-radius-lg); background: var(--ik-yellow); display: grid; place-items: center; font: 700 var(--ik-text-3xl)/1 var(--ik-font); font-stretch: var(--ik-wide); }
+  .muted { color: var(--ik-text-muted); font-size: var(--ik-text-sm); margin: 0; }
+  .hero h1 { font-size: var(--ik-text-3xl); margin-top: var(--ik-space-1); }
+  .pills { display: flex; flex-wrap: wrap; gap: var(--ik-space-2); margin-top: var(--ik-space-6); }
+  .pill { padding: var(--ik-space-2) var(--ik-space-4); border-radius: var(--ik-radius-pill); border: 1px solid var(--ik-line); background: var(--ik-surface); font-size: var(--ik-text-sm); font-weight: 600; white-space: nowrap; }
+
+  .figures { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--ik-space-4); margin-top: var(--ik-space-6); }
+  .fig { display: grid; grid-template-rows: 1fr auto; min-height: 148px; padding: var(--ik-space-5); border-radius: var(--ik-radius-lg); background: var(--ik-surface); border: 1px solid var(--ik-line); }
+  .fig b { align-self: end; font: 700 40px/1 var(--ik-font); font-stretch: var(--ik-wide); font-variant-numeric: tabular-nums; }
+  .fig span { font-size: var(--ik-text-sm); color: var(--ik-text-muted); font-weight: 500; }
+  .fig.y { background: var(--ik-yellow); border-color: var(--ik-yellow); } .fig.y span { color: var(--ik-black); }
+  .fig.n { background: var(--ik-night); border-color: var(--ik-night); } .fig.n b { color: var(--ik-yellow); } .fig.n span { color: var(--ik-text-on-dark-muted); }
+
+  .row { display: flex; flex-wrap: wrap; gap: var(--ik-space-3); align-items: center; }
+  .btn { font: 600 var(--ik-text-md) var(--ik-font); padding: 9px 16px; border-radius: var(--ik-radius-sm); border: 1px solid var(--ik-field-line); background: var(--ik-surface); color: var(--ik-text); cursor: pointer; }
+  .btn.primary { background: var(--ik-yellow); border-color: var(--ik-yellow); color: var(--ik-black); }
+  .btn.primary:hover { background: var(--ik-yellow-strong); }
+  .btn:focus-visible, input:focus-visible { outline: 0; box-shadow: var(--ik-focus); }
+  .btn.danger { color: var(--ik-danger); border-color: var(--ik-danger); }
+  label { display: grid; gap: var(--ik-space-1); color: var(--ik-text-muted); font-size: var(--ik-text-sm); font-weight: 500; }
+  input { font: var(--ik-text-md) var(--ik-font); height: 36px; padding: 0 var(--ik-space-3); border: 1px solid var(--ik-field-line); border-radius: var(--ik-radius-sm); color: var(--ik-text); width: 260px; }
+  input.focus { border-color: var(--ik-black); box-shadow: 0 0 0 3px var(--ik-yellow-soft); }
+
+  .table { background: var(--ik-surface); border: 1px solid var(--ik-line); border-radius: var(--ik-radius-md); overflow: hidden; }
+  .tr { display: grid; grid-template-columns: 2fr 1fr 1fr; padding: 10px var(--ik-space-4); border-top: 1px solid var(--ik-line); font-variant-numeric: tabular-nums; }
+  .tr.head { background: var(--ik-surface-sunk); color: var(--ik-text-muted); font-weight: 600; border-top: 0; }
+  .tr.sel { background: var(--ik-yellow-soft); }
+  .badge { justify-self: start; padding: 2px 10px; border-radius: var(--ik-radius-pill); font-size: var(--ik-text-xs); font-weight: 600; }
+  .ok { background: var(--ik-success-soft); color: var(--ik-success); } .bad { background: var(--ik-danger-soft); color: var(--ik-danger); } .info { background: var(--ik-info-soft); color: var(--ik-info); }
+
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--ik-space-3); }
+  .sw { border-radius: var(--ik-radius-md); overflow: hidden; border: 1px solid var(--ik-line); background: var(--ik-surface); font-size: var(--ik-text-xs); }
+  .sw i { display: block; height: 56px; }
+  .sw div { padding: var(--ik-space-2) var(--ik-space-3); }
+  .scale p { margin: 0 0 var(--ik-space-2); }
+
+  @media (max-width: 760px) {
+    .shell { grid-template-columns: minmax(0, 1fr); }
+    .side { display: none; }
+    .figures { grid-template-columns: repeat(2, 1fr); }
+    .fig { min-height: 120px; padding: var(--ik-space-4); border-radius: var(--ik-radius-md); }
+    .fig b { font-size: var(--ik-text-3xl); }
+    .hero { gap: var(--ik-space-4); }
+    .face { width: 64px; height: 64px; border-radius: var(--ik-radius-md); }
+    .pills { flex-wrap: nowrap; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side" aria-label="Menu utama">
+    <img src="../inkasakti_theme/public/brand/logo-horizontal-on-dark.png" alt="Inkasakti">
+    <hr>
+    <a class="item active">Beranda</a>
+    <a class="item">Aplikasi</a>
+    <a class="item">Penjualan</a>
+    <a class="item">Pembelian</a>
+    <a class="item">Stok</a>
+    <a class="item">Manufaktur</a>
+    <a class="item">Karyawan dan absensi</a>
+    <a class="item">Penggajian</a>
+  </aside>
+  <main>
+    <header class="hero">
+      <div class="face">CL</div>
+      <div>
+        <p class="muted">Rabu, 9 Desember 2026</p>
+        <h1>Selamat siang, Claudya</h1>
+      </div>
+    </header>
+    <nav class="pills">
+      <span class="pill">Pesanan penjualan baru</span><span class="pill">Faktur penjualan baru</span><span class="pill">Entri stok</span><span class="pill">Perintah kerja baru</span><span class="pill">Saldo stok</span><span class="pill">Ajukan cuti</span>
+    </nav>
+    <div class="figures">
+      <div class="fig y"><b>24</b><span>Pesanan penjualan aktif</span></div>
+      <div class="fig n"><b>7</b><span>Perintah kerja berjalan</span></div>
+      <div class="fig"><b>31</b><span>Hadir hari ini</span></div>
+      <div class="fig"><b>12</b><span>Faktur penjualan belum lunas</span></div>
+    </div>
+
+    <h2>Tombol dan isian</h2>
+    <div class="row">
+      <button class="btn primary">Simpan</button>
+      <button class="btn">Batal</button>
+      <button class="btn danger">Hapus</button>
+      <label>Nama kain<input value="Katun combed 30s"></label>
+      <label>Saat fokus<input class="focus" value="Drill 20x10"></label>
+    </div>
+
+    <h2>List</h2>
+    <div class="table">
+      <div class="tr head"><span>Pesanan</span><span>Total</span><span>Status</span></div>
+      <div class="tr"><span>Seragam batch Maret (SO-0001)</span><span>Rp 18.400.000</span><span class="badge ok">Selesai</span></div>
+      <div class="tr sel"><span>Kemeja custom (SO-0002)</span><span>Rp 6.250.000</span><span class="badge info">Diproses</span></div>
+      <div class="tr"><span>Rompi kerja (SO-0003)</span><span>Rp 3.900.000</span><span class="badge bad">Terlambat</span></div>
+    </div>
+
+    <h2>Warna</h2>
+    <div class="swatches">
+      <div class="sw"><i style="background:var(--ik-yellow)"></i><div>--ik-yellow</div></div>
+      <div class="sw"><i style="background:var(--ik-yellow-soft)"></i><div>--ik-yellow-soft</div></div>
+      <div class="sw"><i style="background:var(--ik-yellow-ink)"></i><div>--ik-yellow-ink</div></div>
+      <div class="sw"><i style="background:var(--ik-black)"></i><div>--ik-black</div></div>
+      <div class="sw"><i style="background:var(--ik-night)"></i><div>--ik-night</div></div>
+      <div class="sw"><i style="background:var(--ik-canvas)"></i><div>--ik-canvas</div></div>
+      <div class="sw"><i style="background:var(--ik-text-muted)"></i><div>--ik-text-muted</div></div>
+      <div class="sw"><i style="background:var(--ik-line)"></i><div>--ik-line</div></div>
+    </div>
+
+    <h2>Huruf</h2>
+    <div class="scale">
+      <p style="font-size:var(--ik-text-3xl);font-weight:700;font-stretch:var(--ik-wide)">Judul 32: Archivo lebar</p>
+      <p style="font-size:var(--ik-text-xl);font-weight:700;font-stretch:var(--ik-wide)">Judul 20: stok kain per gudang</p>
+      <p style="font-size:var(--ik-text-md)">Isi 14: kain diterima dari pemasok dicatat per batch dengan nomor gulungan.</p>
+      <p class="muted">Label 13: terakhir diperbarui 5 menit lalu</p>
+    </div>
+  </main>
+</div>
+</body>
+</html>

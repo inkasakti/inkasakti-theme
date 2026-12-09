@@ -1,0 +1,58 @@
+/* POS, CRM, Helpdesk and the HR app. They are separate pages built with frappe-ui, so inject.py adds
+   tokens.css and this file to them. Only colours, type and corners change. Light mode only. */
+html:not([data-theme="dark"]) {
+  body, body :is(button, input, select, textarea) { font-family: var(--ik-font); }
+  body :is(h1, h2, h3) { font-family: var(--ik-font); font-stretch: var(--ik-wide); }
+  ::selection { background: var(--ik-yellow-soft); color: var(--ik-text); }
+
+  /* primary buttons: frappe-ui draws them dark grey or blue; ours are yellow with black text */
+  body :is(button, a):is(.bg-surface-gray-10, .bg-surface-gray-7.text-ink-white, .bg-gray-900, .bg-blue-600, .bg-blue-500) {
+    background-color: var(--ik-yellow) !important; /* frappe-ui utility classes use !important-strength specificity */
+    color: var(--ik-black) !important; /* white text on yellow fails contrast */
+    box-shadow: none;
+  }
+  body :is(button, a):is(.bg-surface-gray-10, .bg-surface-gray-7.text-ink-white, .bg-gray-900, .bg-blue-600, .bg-blue-500):hover:not(:disabled) {
+    background-color: var(--ik-yellow-strong) !important; /* see above */
+  }
+  body :is(button, a):is(.bg-surface-gray-10, .bg-surface-gray-7.text-ink-white, .bg-gray-900, .bg-blue-600, .bg-blue-500) :is(svg, span) { color: var(--ik-black); }
+  body :is(button, a):is(.bg-surface-gray-10, .bg-surface-gray-7.text-ink-white, .bg-gray-900, .bg-blue-600, .bg-blue-500):disabled { opacity: .45; }
+  body button.rounded { border-radius: var(--ik-radius-sm); }
+  body :is(input, textarea, select):not([type="checkbox"], [type="radio"], [type="range"]):focus {
+    border-color: var(--ik-black) !important; /* frappe-ui sets focus colour with !important */
+    box-shadow: 0 0 0 3px var(--ik-yellow-soft) !important; /* frappe-ui sets focus ring with !important */
+    outline: 0;
+  }
+  body :is(button, a, [tabindex]):focus-visible { outline: 0; box-shadow: var(--ik-focus); }
+  body :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--ik-black); color: var(--ik-black); }
+
+  /* CRM and Helpdesk sidebar: night, like the desk */
+  body [data-slot="sidebar"] {
+    --surface-sidebar: var(--ik-night);
+    --surface-base: var(--ik-night);
+    --surface-gray-1: var(--ik-hover-on-dark);
+    --surface-gray-2: var(--ik-hover-on-dark);
+    --surface-gray-3: var(--ik-night-raised);
+    --surface-gray-4: var(--ik-night-raised);
+    --surface-elevation-2: var(--ik-night-raised);
+    --surface-elevation-3: var(--ik-night-raised);
+    --ink-gray-4: var(--ik-text-on-dark-muted);
+    --ink-gray-5: var(--ik-text-on-dark-muted);
+    --ink-gray-6: var(--ik-text-on-dark-muted);
+    --ink-gray-7: var(--ik-text-on-dark-muted);
+    --ink-gray-8: var(--ik-text-on-dark);
+    --ink-gray-9: var(--ik-text-on-dark);
+    --outline-gray-1: var(--ik-line-on-dark);
+    --outline-gray-2: var(--ik-line-on-dark);
+    background: var(--ik-night) !important; /* frappe-ui sets the sidebar surface with !important */
+    color: var(--ik-text-on-dark-muted);
+  }
+  body [data-slot="sidebar"] [data-slot="sidebar-item"] { position: relative; border-radius: var(--ik-radius-sm); height: 2rem; }
+  body [data-slot="sidebar"] [data-slot="sidebar-item"][data-state="active"] {
+    background: var(--ik-night-raised) !important; /* frappe-ui sets the active item with !important */
+    color: var(--ik-text-on-dark); box-shadow: inset 3px 0 0 var(--ik-yellow);
+  }
+  body [data-slot="sidebar"] [data-slot="sidebar-item"][data-state="active"] * { color: var(--ik-text-on-dark); }
+
+  /* surfaces */
+  body :is(table thead, .bg-surface-menu-bar) { background-color: var(--ik-surface-sunk); }
+}

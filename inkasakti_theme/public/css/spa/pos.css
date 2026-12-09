@@ -1,0 +1,42 @@
+/* POS screen. Builds on spa.css; added to /pos only. Light mode only. */
+html:not([data-theme="dark"]) {
+  body .bg-gray-50 { background-color: var(--ik-canvas); }
+
+  /* category tabs */
+  body button.snap-start.flex-shrink-0 {
+    border-radius: var(--ik-radius-pill) !important; /* POS sets tab shape with !important */
+    border: 1px solid var(--ik-field-line) !important; /* POS sets tab border with !important */
+    background: var(--ik-surface); color: var(--ik-text); font-weight: 600; padding: .5rem 1rem; gap: .35rem;
+  }
+  body button.snap-start.flex-shrink-0:hover { border-color: var(--ik-black) !important; /* see above */ color: var(--ik-text); }
+  body button.snap-start.flex-shrink-0.border-blue-500 {
+    background: var(--ik-night) !important; /* POS marks the chosen tab with !important */
+    border-color: var(--ik-night) !important; /* see above */
+    color: var(--ik-text-on-dark) !important; /* see above */
+  }
+
+  /* product tiles */
+  body div.group.relative.cursor-pointer.rounded-lg {
+    border-radius: var(--ik-radius-md); border-color: var(--ik-line); padding: .5rem; box-shadow: none;
+    transition: border-color var(--ik-dur-fast) var(--ik-ease);
+  }
+  body div.group.relative.cursor-pointer.rounded-lg:hover { border-color: var(--ik-black); }
+  body div.group.relative.cursor-pointer.rounded-lg .aspect-square { border-radius: var(--ik-radius-sm); }
+  body div.group.relative.cursor-pointer.rounded-lg h3 { font-weight: 600; color: var(--ik-text); }
+
+  /* search and fields */
+  body :is(input[type="text"], input[type="search"], input[type="number"]) { border-radius: var(--ik-radius-sm); }
+
+  /* pay button: the one yellow action */
+  body button.flex-1.font-bold.bg-blue-600 {
+    border-radius: var(--ik-radius-sm); min-height: 48px; font-size: 14px;
+    background: var(--ik-yellow) !important; /* POS paints this button with !important */
+    color: var(--ik-black) !important; /* white text on yellow fails contrast */
+    box-shadow: none !important; /* POS adds a shadow with !important */
+  }
+  body .bg-gradient-to-r.from-blue-50.to-indigo-50 { background: var(--ik-night); border-radius: var(--ik-radius-sm); color: var(--ik-text-on-dark); }
+  body .bg-gradient-to-r.from-blue-50.to-indigo-50 * { color: var(--ik-text-on-dark) !important; /* POS colours totals with !important */ }
+
+  /* dialogs */
+  body [role="dialog"] .rounded-lg, body [role="dialog"].rounded-lg { border-radius: var(--ik-radius-md); }
+}

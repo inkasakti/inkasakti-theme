@@ -1,0 +1,76 @@
+/* Layer 2: Frappe's own CSS variables pointed at Inkasakti tokens.
+   Most of the desk changes from here alone, and these variable names are what Frappe itself styles with,
+   so this is the part that survives ERPNext updates best. Light mode only; dark mode keeps Frappe's colours. */
+html:not([data-theme="dark"]) {
+  --font-stack: var(--ik-font);
+
+  --primary: var(--ik-yellow);
+  --primary-color: var(--ik-yellow);
+  --brand-color: var(--ik-yellow);
+  --btn-primary: var(--ik-yellow);
+
+  --bg-color: var(--ik-canvas);
+  --subtle-accent: var(--ik-surface-sunk);
+  --subtle-fg: var(--ik-surface-sunk);
+  --highlight-color: var(--ik-yellow-soft);
+  --border-color: var(--ik-line);
+  --dark-border-color: var(--ik-field-line);
+  --table-border-color: var(--ik-line);
+
+  --text-color: var(--ik-text);
+  --heading-color: var(--ik-text);
+  --text-muted: var(--ik-text-muted);
+  --text-light: var(--ik-text-muted);
+
+  --control-bg: var(--ik-surface);
+  --control-bg-on-gray: var(--ik-surface);
+  --btn-default-bg: var(--ik-surface);
+  --btn-default-hover-bg: var(--ik-surface-sunk);
+  --btn-ghost-hover-bg: var(--ik-surface-sunk);
+
+  --date-active-bg: var(--ik-yellow);
+  --date-active-text: var(--ik-black);
+  --date-range-bg: var(--ik-yellow-soft);
+
+  --checkbox-gradient: linear-gradient(180deg, var(--ik-black), var(--ik-black));
+  --checkbox-focus-shadow: var(--ik-focus);
+
+  --card-shadow: var(--ik-shadow-1);
+  --modal-shadow: var(--ik-shadow-2);
+
+  /* sidebar shell; the details live in desk/sidebar.css */
+  --surface-menu-bar: var(--ik-night);
+  --sidebar-active-color: var(--ik-night-raised);
+
+  /* charts, datatable, calendar */
+  --charts-label-color: var(--ik-text-muted);
+  --charts-axis-line-color: var(--ik-line);
+  --charts-tooltip-bg: var(--ik-night);
+  --charts-tooltip-label: var(--ik-text-on-dark-muted);
+  --charts-tooltip-title: var(--ik-text-on-dark);
+  --charts-tooltip-value: var(--ik-text-on-dark);
+  --kanban-column-bg: var(--ik-surface-sunk);
+  --kanban-new-card-bg: var(--ik-line);
+  --timeline-badge-bg: var(--ik-yellow-soft);
+
+  .datatable {
+    --dt-primary-color: var(--ik-black);
+    --dt-border-color: var(--ik-line);
+    --dt-header-cell-bg: var(--ik-surface-sunk);
+    --dt-selection-highlight-color: var(--ik-yellow-soft);
+    --dt-cell-bg: var(--ik-surface);
+  }
+  .fc {
+    --fc-border-color: var(--ik-line);
+    --fc-today-bg-color: var(--ik-yellow-soft);
+    --fc-button-bg-color: var(--ik-surface);
+    --fc-button-border-color: var(--ik-field-line);
+    --fc-button-text-color: var(--ik-text);
+    --fc-button-hover-bg-color: var(--ik-surface-sunk);
+    --fc-button-hover-border-color: var(--ik-black);
+    --fc-button-active-bg-color: var(--ik-yellow);
+    --fc-button-active-border-color: var(--ik-yellow);
+    --fc-event-bg-color: var(--ik-night);
+    --fc-event-border-color: var(--ik-night);
+  }
+}

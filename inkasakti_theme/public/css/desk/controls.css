@@ -1,0 +1,93 @@
+/* Buttons, fields, checkboxes, menus, dialogs, pills. */
+html:not([data-theme="dark"]) {
+  /* top bar and page title */
+  :is(.navbar, .page-head) { background: var(--ik-surface); border-bottom: 1px solid var(--ik-line); }
+  .navbar :is(.search-bar input, .desktop-navbar-modal-search) { border-radius: var(--ik-radius-pill); }
+
+  /* buttons */
+  .btn {
+    border-radius: var(--ik-radius-sm);
+    font-weight: 600;
+    transition: background-color var(--ik-dur-fast) var(--ik-ease), border-color var(--ik-dur-fast) var(--ik-ease), color var(--ik-dur-fast) var(--ik-ease);
+  }
+
+  /* primary: yellow with black text. Frappe paints primary text white, which fails contrast on yellow. */
+  .btn-primary, .btn.btn-primary:focus {
+    background: var(--ik-yellow);
+    border-color: var(--ik-yellow);
+    color: var(--ik-black);
+    box-shadow: none;
+  }
+  .btn-primary:hover, .btn-primary:active {
+    background: var(--ik-yellow-strong) !important; /* beats Frappe's hover rule */
+    border-color: var(--ik-yellow-strong) !important; /* beats Frappe's hover rule */
+    color: var(--ik-black) !important; /* beats Frappe's white hover text */
+  }
+  .btn-primary:focus-visible { color: var(--ik-black); box-shadow: var(--ik-focus); }
+  .btn-primary:disabled, .btn-primary.disabled { color: var(--ik-black); opacity: .45; }
+  .btn-primary :is(.icon, svg) { stroke: var(--ik-black); }
+
+  :is(.btn-default, .btn-secondary) {
+    background: var(--ik-surface);
+    border: 1px solid var(--ik-field-line);
+    color: var(--ik-text);
+    box-shadow: none;
+  }
+  :is(.btn-default, .btn-secondary):hover { background: var(--ik-surface-sunk); border-color: var(--ik-black); color: var(--ik-text); }
+
+  .btn-danger { background: var(--ik-surface); border: 1px solid var(--ik-danger); color: var(--ik-danger); }
+  .btn-danger:hover { background: var(--ik-danger); border-color: var(--ik-danger); color: var(--ik-text-on-dark); }
+  .btn-link { color: var(--ik-text); text-decoration: underline; text-decoration-color: var(--ik-yellow); text-underline-offset: 3px; }
+
+  /* fields */
+  :is(.form-layout, .modal-body, .web-form) {
+    .frappe-control:not(.grid-row .frappe-control) :is(input.form-control, textarea.form-control, select.form-control, .ql-container, .link-field input) {
+      background-color: var(--ik-surface);
+      border: 1px solid var(--ik-field-line);
+      border-radius: var(--ik-radius-sm);
+      color: var(--ik-text);
+    }
+    .frappe-control input.form-control:not(.input-xs) { min-height: 36px; }
+    .frappe-control:hover :is(input.form-control, textarea.form-control, select.form-control):not(:disabled):not(:focus) { border-color: var(--ik-black); }
+    .control-label { color: var(--ik-text-muted); font-weight: 500; }
+    :is(.like-disabled-input, .control-value.like-disabled-input) {
+      background: var(--ik-surface-sunk);
+      border: 1px solid var(--ik-line);
+      border-radius: var(--ik-radius-sm);
+      color: var(--ik-text);
+    }
+  }
+  :is(.form-control, .frappe-control .form-control):focus, .ql-container:focus-within {
+    border-color: var(--ik-black) !important; /* Frappe sets focus colour with !important */
+    box-shadow: 0 0 0 3px var(--ik-yellow-soft) !important; /* Frappe sets focus shadow with !important */
+    background-color: var(--ik-surface);
+  }
+  .frappe-control.has-error .form-control {
+    border-color: var(--ik-danger) !important; /* error must win over focus */
+    box-shadow: 0 0 0 3px var(--ik-danger-soft) !important; /* error must win over focus */
+  }
+  & :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--ik-black); }
+  & input[type="checkbox"] { border-radius: 5px; border-color: var(--ik-field-line); }
+
+  /* menus, pop-ups, search */
+  :is(.dropdown-menu, .frappe-menu, .awesomplete > ul, .datepicker, .popover, .filter-popover) {
+    border: 1px solid var(--ik-line);
+    border-radius: var(--ik-radius-md);
+    box-shadow: var(--ik-shadow-2);
+  }
+  :is(.dropdown-item, .dropdown-menu-item) { border-radius: var(--ik-radius-sm); }
+  :is(.dropdown-item:hover, .dropdown-item:focus, .dropdown-menu-item:hover, .awesomplete li[aria-selected="true"], .awesomplete li:hover) {
+    background: var(--ik-yellow-soft);
+    color: var(--ik-text);
+  }
+
+  /* dialogs */
+  .modal-content { border: 0; border-radius: var(--ik-radius-md); box-shadow: var(--ik-shadow-2); }
+  .modal-backdrop.show { background: var(--ik-black); opacity: .45; }
+
+  /* pills and progress */
+  .indicator-pill { border-radius: var(--ik-radius-pill); font-weight: 600; padding-inline: 10px; }
+  .nav-pills .nav-link.active { background: var(--ik-night); color: var(--ik-text-on-dark); }
+  :is(.progress-bar, .rating-progress-bar, .progress-bar-cosmetic) { background-color: var(--ik-yellow); }
+  :is(.msg-box, .no-result) { color: var(--ik-text-muted); }
+}
