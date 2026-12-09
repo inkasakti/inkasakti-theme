@@ -6,7 +6,7 @@ app_publisher = "PT Inkasakti"
 app_description = "Inkasakti design system for ERPNext v16: desk, login and HR app"
 app_email = "it@inkasakti.co.id"
 app_license = "mit"
-required_apps = ["erpnext"]
+required_apps = ["erpnext", "hrms"]
 
 # cache key: raise __version__ in __init__.py after changing any file in public/
 V = __version__
@@ -20,3 +20,8 @@ app_logo_url = f"{A}/brand/mark.svg"  # square spots (navbar, splash); login swa
 website_context = {"favicon": f"{A}/brand/mark.svg", "splash_image": f"{A}/brand/logo.png"}
 
 after_request = ["inkasakti_theme.inject.after_request"]
+
+# Selfie check-in (inkasakti_theme/selfie): see docs/superpowers/specs/2026-12-09-selfie-checkin-design.md
+doc_events = {"Employee Checkin": {"validate": "inkasakti_theme.selfie.rules.validate"}}
+scheduler_events = {"daily": ["inkasakti_theme.selfie.retention.purge"]}
+fixtures = [{"dt": "Custom Field", "filters": [["dt", "=", "Employee Checkin"], ["fieldname", "like", "ik_%"]]}]

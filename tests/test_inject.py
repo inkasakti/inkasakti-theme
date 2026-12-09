@@ -41,12 +41,13 @@ class InjectTest(unittest.TestCase):
 
 	def test_hr_title_and_manifest(self):
 		html = self.run_hook()
+		v = __import__("inkasakti_theme").__version__
 		self.assertIn("<title>Inkasakti HR</title>", html)
 		self.assertIn('name="apple-mobile-web-app-title" content="Inkasakti HR"', html)
 		self.assertIn(f'name="theme-color" content="{self.brand.THEME_COLOR}"', html)
-		self.assertIn('href="/assets/inkasakti_theme/hrms/manifest.webmanifest?v=1.0.0"', html)
-		self.assertIn("/assets/inkasakti_theme/hrms/apple-splash-750-1334.jpg?v=1.0.0", html)
-		self.assertIn("/assets/inkasakti_theme/hrms/favicon-196.png?v=1.0.0", html)
+		self.assertIn(f'href="/assets/inkasakti_theme/hrms/manifest.webmanifest?v={v}"', html)
+		self.assertIn(f"/assets/inkasakti_theme/hrms/apple-splash-750-1334.jpg?v={v}", html)
+		self.assertIn(f"/assets/inkasakti_theme/hrms/favicon-196.png?v={v}", html)
 
 	def test_inject_is_idempotent(self):
 		once = self.run_hook()

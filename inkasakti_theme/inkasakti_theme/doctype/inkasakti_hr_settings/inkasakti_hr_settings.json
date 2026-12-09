@@ -1,0 +1,97 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-09 16:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "selfie_section",
+  "require_selfie",
+  "exempt_device_logs",
+  "exempt_manual_entry",
+  "exempt_roles",
+  "retention_section",
+  "selfie_retention_days"
+ ],
+ "fields": [
+  {
+   "fieldname": "selfie_section",
+   "fieldtype": "Section Break",
+   "label": "Absen swafoto"
+  },
+  {
+   "fieldname": "require_selfie",
+   "fieldtype": "Check",
+   "label": "Wajib swafoto",
+   "default": "1",
+   "description": "Check-in dan check-out dari app HR dan desk harus lewat kamera."
+  },
+  {
+   "fieldname": "exempt_device_logs",
+   "fieldtype": "Check",
+   "label": "Kecualikan absen dari mesin",
+   "default": "1",
+   "description": "Absen dari mesin fingerprint (ada Device ID) diterima tanpa foto, bila dikirim oleh user dengan peran HR di bawah."
+  },
+  {
+   "fieldname": "exempt_manual_entry",
+   "fieldtype": "Check",
+   "label": "Kecualikan input/upload manual",
+   "default": "1",
+   "description": "Input lewat form dan upload (Data Import) oleh user dengan peran HR di bawah diterima tanpa foto."
+  },
+  {
+   "fieldname": "exempt_roles",
+   "fieldtype": "Small Text",
+   "label": "Peran HR",
+   "default": "System Manager\nHR Manager",
+   "description": "Satu peran per baris. User yang dipakai mesin fingerprint harus punya salah satu peran ini."
+  },
+  {
+   "fieldname": "retention_section",
+   "fieldtype": "Section Break",
+   "label": "Penyimpanan foto"
+  },
+  {
+   "fieldname": "selfie_retention_days",
+   "fieldtype": "Int",
+   "label": "Simpan foto (hari)",
+   "default": "30",
+   "non_negative": 1,
+   "description": "Foto dihapus otomatis setelah sekian hari. Catatan absennya tetap ada."
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-09 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inkasakti Theme",
+ "name": "Inkasakti HR Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
