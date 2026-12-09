@@ -65,6 +65,9 @@ class FakeDoc(_dict):
 		for hook in hooks:
 			hook(self)
 		self.setdefault("name", f"{self.get('doctype', 'DOC').replace(' ', '-').upper()}-{len(FakeDoc.inserted) + 1:04d}")
+		if self.get("doctype") == "File" and not self.get("file_url"):
+			folder = "/private/files/" if self.get("is_private") else "/files/"
+			self["file_url"] = folder + self.get("file_name", self["name"])
 		self["__saved"] = True
 		FakeDoc.inserted.append(self)
 		return self
