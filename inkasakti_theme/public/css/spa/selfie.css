@@ -1,0 +1,44 @@
+/* Selfie camera screen in the HR app (js/selfie_camera.js). Needs tokens.css, which inject.py loads first. */
+.ik-cam {
+  position: fixed; inset: 0; z-index: 40000; display: flex; flex-direction: column; gap: var(--ik-space-3);
+  padding: calc(var(--ik-space-4) + env(safe-area-inset-top)) var(--ik-space-4) calc(var(--ik-space-5) + env(safe-area-inset-bottom));
+  background: var(--ik-night); color: var(--ik-text-on-dark); font-family: var(--ik-font);
+}
+.ik-cam [hidden] { display: none !important; /* the hidden attribute must beat display rules below */ }
+.ik-cam header { display: flex; align-items: center; justify-content: space-between; }
+.ik-cam-title { font-size: var(--ik-text-xl); font-weight: 700; font-stretch: var(--ik-wide); }
+.ik-cam-close {
+  width: 44px; height: 44px; border: 0; border-radius: var(--ik-radius-pill); font-size: var(--ik-text-2xl); line-height: 1;
+  color: var(--ik-text-on-dark); background: var(--ik-hover-on-dark);
+}
+.ik-cam-body { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+/* aspect-ratio is set from the camera by selfie_camera.js, so the oval matches the area the face check uses */
+.ik-cam-stage {
+  position: relative; max-width: min(100%, 480px); max-height: 100%; aspect-ratio: 3 / 4;
+  border-radius: var(--ik-radius-lg); overflow: hidden; background: var(--ik-black);
+}
+.ik-cam-stage :is(video, img) { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+.ik-cam-stage img { transform: none; }
+/* 68% x 90.7% of the frame = the CIRCLE_RX / CIRCLE_RY area in selfie_camera.js */
+.ik-cam-oval {
+  position: absolute; left: 50%; top: 50%; width: 68%; height: 90.7%; transform: translate(-50%, -50%);
+  border: 3px solid var(--ik-yellow); border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--ik-night) 55%, transparent);
+}
+.ik-cam-status { min-height: 2.8em; margin: 0; text-align: center; font-size: var(--ik-text-lg); font-weight: 600; }
+.ik-cam-status[data-tone="err"] { color: var(--ik-yellow); }
+.ik-cam-meta { display: flex; justify-content: center; gap: var(--ik-space-4); margin: 0; font-size: var(--ik-text-sm); color: var(--ik-text-on-dark-muted); }
+.ik-cam-name { color: var(--ik-text-on-dark); font-weight: 600; }
+.ik-cam-actions { display: flex; gap: var(--ik-space-3); max-width: 480px; width: 100%; margin: 0 auto; }
+.ik-cam-actions button {
+  flex: 1; min-height: 52px; border-radius: var(--ik-radius-sm); font: 600 var(--ik-text-lg) var(--ik-font);
+  border: 1px solid var(--ik-line-on-dark); color: var(--ik-text-on-dark); background: transparent;
+}
+.ik-cam-actions :is(.ik-cam-send, .ik-cam-shutter) { border-color: var(--ik-yellow); background: var(--ik-yellow); color: var(--ik-black); }
+.ik-cam-actions button:disabled { opacity: .5; }
+.ik-cam :is(button):focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--ik-yellow); }
+.ik-toast {
+  position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 40001;
+  padding: var(--ik-space-3) var(--ik-space-5); border-radius: var(--ik-radius-pill);
+  background: var(--ik-night); color: var(--ik-text-on-dark); font: 600 var(--ik-text-md) var(--ik-font); box-shadow: var(--ik-shadow-2);
+}

@@ -75,6 +75,18 @@ class InjectTest(unittest.TestCase):
 		self.assertLess(a, b)
 		self.assertLess(b, c)
 
+	def test_hrms_gets_selfie_camera(self):
+		html = self.run_hook()
+		v = __import__("inkasakti_theme").__version__
+		self.assertIn(f'<link rel="stylesheet" href="/assets/inkasakti_theme/css/spa/selfie.css?v={v}">', html)
+		self.assertIn(f'<script src="/assets/inkasakti_theme/js/selfie_core.js?v={v}"></script>', html)
+		self.assertIn(f'<script type="module" src="/assets/inkasakti_theme/js/selfie_camera.js?v={v}"></script>', html)
+		self.assertLess(html.index("selfie_core.js"), html.index("selfie_camera.js"))
+
+	def test_other_apps_without_camera(self):
+		html = self.run_hook(path="/pos")
+		self.assertNotIn("selfie", html)
+
 	def test_hook_never_raises(self):
 		class Broken(Response):
 			def get_data(self, as_text=False):

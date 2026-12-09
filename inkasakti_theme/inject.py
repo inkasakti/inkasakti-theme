@@ -9,7 +9,7 @@ from inkasakti_theme.brand import HR_NAME, THEME_COLOR
 from inkasakti_theme.hooks import A, V
 
 APPS = {"pos", "crm", "helpdesk", "hrms", "hr"}
-EXTRA = {"pos": ("pos",), "hrms": ("hrms",)}
+EXTRA = {"pos": ("pos",), "hrms": ("hrms", "selfie")}
 
 
 def links(app):
@@ -17,6 +17,9 @@ def links(app):
 	tags = "".join(f'<link rel="stylesheet" href="{A}/css/{name}.css?v={V}">' for name in names)
 	if app == "hrms":
 		tags += f'<script src="{A}/js/hrms_install.js?v={V}"></script>'
+		# live selfie for check-in (inkasakti_theme/selfie): helpers first, then the camera module
+		tags += f'<script src="{A}/js/selfie_core.js?v={V}"></script>'
+		tags += f'<script type="module" src="{A}/js/selfie_camera.js?v={V}"></script>'
 	return tags
 
 

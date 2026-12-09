@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="/assets/inkasakti_theme/css/tokens.css">
+<link rel="stylesheet" href="/assets/inkasakti_theme/css/spa/selfie.css">
+<script>
+window.csrf_token = "tok";
+window.calls = [];
+window.hrmsModalOpened = false;
+const realFetch = window.fetch;
+window.fetch = async (url, opts) => {
+  if (String(url).startsWith("/api/method/")) {
+    const body = JSON.parse(opts.body || "{}");
+    window.calls.push({ url, body: { ...body, image: body.image ? body.image.length : undefined } });
+    const msg = url.endsWith(".start") ? { token: "T1", next_action: "IN", employee: "HR-EMP-1", employee_name: "Budi" } : { name: "CK-1", log_type: "IN", time: "now" };
+    return new Response(JSON.stringify({ message: msg }), { status: 200, headers: { "Content-Type": "application/json" } });
+  }
+  return realFetch(url, opts);
+};
+</script>
+<script src="/assets/inkasakti_theme/js/selfie_core.js"></script>
+<script type="module" src="/assets/inkasakti_theme/js/selfie_camera.js"></script>
+</head><body>
+<button id="open-checkin-modal" onclick="window.hrmsModalOpened = true"><span>Check In</span></button>
+</body></html>
