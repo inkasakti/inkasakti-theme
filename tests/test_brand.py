@@ -66,5 +66,22 @@ class BrandTest(unittest.TestCase):
 		self.assertTrue(text.index("PT Inkasakti") < text.index("FizMoh"), "Inkasakti is the primary copyright holder")
 
 
+	def test_notice_credits_selfie_sources(self):
+		notice = (ROOT / "NOTICE.md").read_text()
+		self.assertIn("suhana-3311", notice)
+		self.assertIn("employee_attendance_customization", notice)
+		self.assertIn("MediaPipe", notice)
+		self.assertIn("Apache License 2.0", notice)
+		self.assertIn("Apache License", (ROOT / "LICENSE-MEDIAPIPE.txt").read_text())
+		self.assertIn("suhana-3311", (PUBLIC / "js" / "selfie_camera.js").read_text())
+
+	def test_readme_explains_selfie(self):
+		text = (ROOT / "README.md").read_text()
+		self.assertIn("## Absen swafoto", text)
+		self.assertIn("bench --site site1.local migrate", text)
+		self.assertIn("Inkasakti HR Settings", text)
+		self.assertIn("HTTPS", text)
+
+
 if __name__ == "__main__":
 	unittest.main()

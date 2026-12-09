@@ -69,6 +69,12 @@ Semua yang bisa dicapai keyboard menampilkan `--ik-focus`: cincin hitam dengan j
 | Kartu angka beranda | Kuning (utama), night (kedua, angka kuning), putih (sisanya) |
 | Header modul | Putih, ikon kuning-tinta di lingkaran kuning-lembut. Aksi pertama kuning |
 
+## Layar kamera swafoto
+
+Latar `--ik-night`, bingkai wajah oval kuning (`--ik-yellow`), area di luar oval digelapkan. Tombol **Kirim** dan **Ambil foto**
+kuning dengan teks hitam; **Ulangi** bergaris. Status di bawah kamera dalam kalimat pendek berbahasa Indonesia, dan pesan
+kesalahan berwarna kuning di atas night. Notifikasi hasil berupa pil night di atas tab bawah.
+
 ## Logo
 
 | File | Pakai di |
