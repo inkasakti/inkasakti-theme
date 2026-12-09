@@ -12,7 +12,8 @@ def defined_tokens():
 
 
 def code_files():
-	return [p for p in PUBLIC.rglob("*") if p.suffix in (".css", ".js")]
+	"""Theme code only; third-party files in public/vendor keep their own values."""
+	return [p for p in PUBLIC.rglob("*") if p.suffix in (".css", ".js") and "vendor" not in p.relative_to(PUBLIC).parts]
 
 
 class TokensTest(unittest.TestCase):

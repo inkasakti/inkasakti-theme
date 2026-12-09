@@ -10,7 +10,7 @@ Theme ini adalah app Frappe biasa. **Tidak ada file inti Frappe, ERPNext, atau H
 |---|---|
 | App | `inkasakti_theme` |
 | Versi | lihat `inkasakti_theme/__init__.py` |
-| Butuh | Frappe v16, ERPNext v16. HRMS, POS, CRM, Helpdesk opsional |
+| Butuh | Frappe v16, ERPNext v16, Frappe HR v16. POS, CRM, Helpdesk opsional |
 | Dark mode | tidak disentuh (tetap tampilan standar Frappe) |
 
 ## Pasang di server
@@ -21,6 +21,7 @@ Ambil backup dulu, lalu jalankan dari folder bench:
 bench --site site1.local backup
 bench get-app https://github.com/inkasakti/inkasakti-theme --branch main
 bench --site site1.local install-app inkasakti_theme
+bench --site site1.local migrate
 bench build --app inkasakti_theme
 bench --site site1.local clear-cache
 bench restart
@@ -39,12 +40,38 @@ Lalu muat ulang browser dengan `Ctrl+Shift+R` (`Cmd+Shift+R` di Mac).
 
 ```bash
 cd apps/inkasakti_theme && git pull && cd ../..
+bench --site site1.local migrate
 bench build --app inkasakti_theme
 bench --site site1.local clear-cache
 bench restart
 ```
 
 Update ERPNext seperti biasa (`bench update`). Setelah update besar, cek daftar di bagian **Cek setelah update**.
+
+## Absen swafoto
+
+Check-in dan check-out dari app HR (`/hrms`) dan desk **wajib swafoto langsung dari kamera depan**. Tombol Check In
+bawaan app HR diambil alih oleh layar kamera Inkasakti; tidak ada pilihan foto dari galeri. Foto, jam server, dan GPS
+tersimpan di Employee Checkin (kolom **Swafoto** dan **Sumber absen**: Kamera, Mesin, atau Manual).
+
+Pengaturan di **Inkasakti HR Settings** (cari di kolom pencarian):
+
+| Pengaturan | Default | Arti |
+|---|---|---|
+| Wajib swafoto | aktif | Absen dari app dan desk harus lewat kamera |
+| Kecualikan absen dari mesin | aktif | Data mesin fingerprint (ada Device ID) diterima tanpa foto |
+| Kecualikan input/upload manual | aktif | Input form dan Data Import oleh HR diterima tanpa foto |
+| Peran HR | System Manager, HR Manager | Yang boleh memakai dua pengecualian di atas. **User mesin fingerprint harus punya salah satu peran ini.** |
+| Simpan foto (hari) | 30 | Foto dihapus otomatis tiap hari setelah sekian hari; catatan absen tetap ada |
+
+Catatan:
+- Kamera di browser hanya jalan di **HTTPS** (situs sudah HTTPS lewat Cloudflare Tunnel).
+- Panduan wajah (MediaPipe, sekitar 18 MB) diunduh sekali saat kamera pertama kali dibuka, lalu disimpan browser. Kalau gagal
+  dimuat (sinyal lemah), setelah 10 detik muncul tombol **Ambil foto**: foto tetap langsung dari kamera.
+- Sistem memastikan ada satu wajah asli di depan kamera, **bukan** mencocokkan siapa orangnya (bukan face recognition).
+- Foto yang persis sama dengan foto sebelumnya ditolak.
+- Setelah memasang atau memperbarui theme ini, jalankan `bench --site site1.local migrate` agar pengaturan dan kolom baru dibuat.
+- Coba hapus foto lama sekarang: `bench --site site1.local execute inkasakti_theme.selfie.retention.purge`.
 
 ## Struktur
 
@@ -54,6 +81,8 @@ inkasakti_theme/
   inject.py             CSS ke POS/CRM/Helpdesk/HR app + nama dan ikon app HR
   brand.py              nama dan warna untuk Python
   translations/id.csv   terjemahan Indonesia
+  selfie/               absen swafoto: pengaturan, aturan, API kamera, hapus foto lama
+  fixtures/             kolom tambahan di Employee Checkin
   public/
     css/tokens.css      ← SEMUA nilai warna, font, jarak, radius, bayangan
     css/frappe-map.css  variabel bawaan Frappe → token
@@ -66,6 +95,8 @@ inkasakti_theme/
     js/modules.js       menggambar header modul
     brand/              logo (mark.svg, logo.png, logo-horizontal*.png)
     hrms/               ikon dan splash app HR (dibuat oleh scripts/make_icons.py)
+    js/selfie_*.js      layar kamera swafoto di app HR
+    vendor/mediapipe/   deteksi wajah (Apache-2.0)
 docs/design-system.md   katalog token dan aturan pakai
 docs/preview.html       contoh visual tanpa ERPNext
 ```

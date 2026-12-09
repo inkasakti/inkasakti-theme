@@ -17,11 +17,11 @@ class HooksTest(unittest.TestCase):
 		self.assertEqual(h.app_title, "Inkasakti Theme")
 		self.assertEqual(h.app_publisher, "PT Inkasakti")
 		self.assertEqual(h.app_email, "it@inkasakti.co.id")
-		self.assertEqual(h.required_apps, ["erpnext"])
+		self.assertEqual(h.required_apps, ["erpnext", "hrms"])
 
 	def test_version_drives_cache_key(self):
 		pkg = load_app_module("hooks") and __import__("inkasakti_theme")
-		self.assertEqual(pkg.__version__, "1.0.0")
+		self.assertRegex(pkg.__version__, r"^\d+\.\d+\.\d+$")
 		self.assertEqual(self.hooks.V, pkg.__version__)
 
 	def test_every_included_asset_exists(self):

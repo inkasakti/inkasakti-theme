@@ -41,12 +41,13 @@ class InjectTest(unittest.TestCase):
 
 	def test_hr_title_and_manifest(self):
 		html = self.run_hook()
+		v = __import__("inkasakti_theme").__version__
 		self.assertIn("<title>Inkasakti HR</title>", html)
 		self.assertIn('name="apple-mobile-web-app-title" content="Inkasakti HR"', html)
 		self.assertIn(f'name="theme-color" content="{self.brand.THEME_COLOR}"', html)
-		self.assertIn('href="/assets/inkasakti_theme/hrms/manifest.webmanifest?v=1.0.0"', html)
-		self.assertIn("/assets/inkasakti_theme/hrms/apple-splash-750-1334.jpg?v=1.0.0", html)
-		self.assertIn("/assets/inkasakti_theme/hrms/favicon-196.png?v=1.0.0", html)
+		self.assertIn(f'href="/assets/inkasakti_theme/hrms/manifest.webmanifest?v={v}"', html)
+		self.assertIn(f"/assets/inkasakti_theme/hrms/apple-splash-750-1334.jpg?v={v}", html)
+		self.assertIn(f"/assets/inkasakti_theme/hrms/favicon-196.png?v={v}", html)
 
 	def test_inject_is_idempotent(self):
 		once = self.run_hook()
@@ -73,6 +74,18 @@ class InjectTest(unittest.TestCase):
 		a, b, c = (html.index(f"/assets/inkasakti_theme/css/{n}.css") for n in ("tokens", "spa/spa", "spa/pos"))
 		self.assertLess(a, b)
 		self.assertLess(b, c)
+
+	def test_hrms_gets_selfie_camera(self):
+		html = self.run_hook()
+		v = __import__("inkasakti_theme").__version__
+		self.assertIn(f'<link rel="stylesheet" href="/assets/inkasakti_theme/css/spa/selfie.css?v={v}">', html)
+		self.assertIn(f'<script src="/assets/inkasakti_theme/js/selfie_core.js?v={v}"></script>', html)
+		self.assertIn(f'<script type="module" src="/assets/inkasakti_theme/js/selfie_camera.js?v={v}"></script>', html)
+		self.assertLess(html.index("selfie_core.js"), html.index("selfie_camera.js"))
+
+	def test_other_apps_without_camera(self):
+		html = self.run_hook(path="/pos")
+		self.assertNotIn("selfie", html)
 
 	def test_hook_never_raises(self):
 		class Broken(Response):
