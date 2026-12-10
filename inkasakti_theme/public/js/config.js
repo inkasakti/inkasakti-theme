@@ -172,12 +172,25 @@
 					"filters": {
 						"docstatus": 1
 					}
+				},
+				{
+					"label": "Unpaid kasbon",
+					"doctype": "Kasbon",
+					"filters": {
+						"docstatus": 1,
+						"repayment_status": "Belum lunas"
+					}
 				}
 			],
 			"actions": [
 				{
 					"label": "New payroll run",
 					"doctype": "Payroll Entry",
+					"create": true
+				},
+				{
+					"label": "New kasbon",
+					"doctype": "Kasbon",
 					"create": true
 				},
 				{

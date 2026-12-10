@@ -97,6 +97,27 @@ Pengaturannya ada di bagian **Lokasi kantor** pada Inkasakti HR Settings:
 
 Cari absen yang menunggu: Employee Checkin → filter **Status lokasi** = Menunggu persetujuan.
 
+## Kasbon
+
+Pinjaman karyawan yang dicicil dari gaji. Cari **Kasbon** di kolom pencarian, atau buka modul Payroll.
+
+1. Karyawan atau HR membuat Kasbon: jumlah, **dicicil berapa kali** (1–36), **mulai potong gaji**, dan keperluan.
+   Jadwal cicilan dibuat otomatis (contoh: Rp8.000.000 × 8 = Rp1.000.000 per bulan; sisa pembulatan masuk cicilan terakhir).
+2. Penyetuju diisi otomatis (atasan di *Reports to*; kalau kosong, *Leave Approver*) dan mendapat notifikasi.
+   Atasan, HR Manager, HR User, atau System Manager memilih **Disetujui** atau **Ditolak**, lalu **Submit**.
+   Karyawan tidak bisa menyetujui kasbonnya sendiri. Karyawan diberi tahu hasilnya.
+3. Saat disetujui:
+   - **Kalau karyawan punya Salary Structure Assignment**: tiap cicilan dibuat sebagai *Additional Salary* dengan komponen
+     potongan **Kasbon** (dibuat otomatis bila belum ada). Saat slip gaji disubmit, cicilan tercentang **Sudah dipotong**.
+   - **Kalau gaji masih dihitung di luar ERPNext**: tidak ada potongan otomatis. HR mencentang **Sudah dipotong** di tiap
+     cicilan setelah gaji dipotong.
+4. **Sisa kasbon** dan **Status cicilan** (Belum lunas / Lunas) dihitung otomatis.
+
+Catatan:
+- Kasbon yang sudah mulai dipotong tidak bisa dibatalkan.
+- Atur akun (Accounts) komponen gaji **Kasbon** per perusahaan sebelum menjalankan Payroll Entry.
+- Belum tampil di app HR di HP (`/hrms`); pengajuan lewat desk.
+
 ## Struktur
 
 ```
@@ -106,6 +127,8 @@ inkasakti_theme/
   brand.py              nama dan warna untuk Python
   translations/id.csv   terjemahan Indonesia
   selfie/               absen swafoto: pengaturan, aturan, API kamera, radius kantor, persetujuan, hapus foto lama
+  kasbon/               kasbon: jadwal cicilan, centang lunas dari slip gaji
+  inkasakti_theme/doctype/  Inkasakti HR Settings, Kasbon, Kasbon Cicilan
   fixtures/             kolom tambahan di Employee Checkin
   public/
     css/tokens.css      ← SEMUA nilai warna, font, jarak, radius, bayangan

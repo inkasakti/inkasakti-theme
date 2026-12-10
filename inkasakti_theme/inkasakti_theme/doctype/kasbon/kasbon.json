@@ -1,0 +1,232 @@
+{
+ "actions": [],
+ "autoname": "format:KSB-{YYYY}-{####}",
+ "creation": "2026-12-10 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "is_submittable": 1,
+ "track_changes": 1,
+ "title_field": "employee_name",
+ "show_title_field_in_link": 1,
+ "search_fields": "employee_name,status",
+ "field_order": [
+  "employee",
+  "employee_name",
+  "company",
+  "posting_date",
+  "col_1",
+  "status",
+  "approver",
+  "repayment_status",
+  "kasbon_section",
+  "amount",
+  "installments",
+  "col_2",
+  "first_deduction_date",
+  "reason",
+  "schedule_section",
+  "schedule",
+  "paid_amount",
+  "outstanding_amount",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Karyawan",
+   "options": "Employee",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "label": "Nama karyawan",
+   "fetch_from": "employee.employee_name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Perusahaan",
+   "options": "Company",
+   "fetch_from": "employee.company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Tanggal pengajuan",
+   "default": "Today",
+   "reqd": 1
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Persetujuan",
+   "options": "Menunggu persetujuan\nDisetujui\nDitolak",
+   "default": "Menunggu persetujuan",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Atasan atau HR memilih Disetujui atau Ditolak, lalu menekan Submit."
+  },
+  {
+   "fieldname": "approver",
+   "fieldtype": "Link",
+   "label": "Penyetuju",
+   "options": "User",
+   "read_only": 1,
+   "description": "Diisi otomatis: atasan (Reports to), atau Leave Approver."
+  },
+  {
+   "fieldname": "repayment_status",
+   "fieldtype": "Select",
+   "label": "Status cicilan",
+   "options": "\nBelum lunas\nLunas",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "kasbon_section",
+   "fieldtype": "Section Break",
+   "label": "Kasbon"
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Jumlah kasbon",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "installments",
+   "fieldtype": "Int",
+   "label": "Dicicil berapa kali",
+   "default": "1",
+   "reqd": 1,
+   "description": "1 sampai 36 bulan. 1 berarti langsung dipotong penuh."
+  },
+  {
+   "fieldname": "col_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "first_deduction_date",
+   "fieldtype": "Date",
+   "label": "Mulai potong gaji",
+   "reqd": 1,
+   "description": "Tanggal di periode gaji pertama yang dipotong. Cicilan berikutnya tiap bulan."
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Keperluan",
+   "reqd": 1
+  },
+  {
+   "fieldname": "schedule_section",
+   "fieldtype": "Section Break",
+   "label": "Jadwal cicilan"
+  },
+  {
+   "fieldname": "schedule",
+   "fieldtype": "Table",
+   "label": "Cicilan",
+   "options": "Kasbon Cicilan",
+   "allow_on_submit": 1,
+   "cannot_add_rows": 1,
+   "cannot_delete_rows": 1
+  },
+  {
+   "fieldname": "paid_amount",
+   "fieldtype": "Currency",
+   "label": "Sudah dipotong",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "outstanding_amount",
+   "fieldtype": "Currency",
+   "label": "Sisa kasbon",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "Kasbon",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "modified": "2026-12-10 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inkasakti Theme",
+ "name": "Kasbon",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "Employee",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "HR User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "HR Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "delete": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

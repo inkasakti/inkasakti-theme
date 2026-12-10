@@ -23,7 +23,11 @@ after_request = ["inkasakti_theme.inject.after_request"]
 
 # Selfie check-in (inkasakti_theme/selfie): see docs/superpowers/specs/2026-12-09-selfie-checkin-design.md
 # Office radius + approval: docs/superpowers/specs/2026-12-10-geofence-approval-design.md
-doc_events = {"Employee Checkin": {"validate": "inkasakti_theme.selfie.rules.validate"}}
+doc_events = {
+	"Employee Checkin": {"validate": "inkasakti_theme.selfie.rules.validate"},
+	# Kasbon (doctype Kasbon): installments paid when the salary slip deducting them is submitted
+	"Salary Slip": {"on_submit": "inkasakti_theme.kasbon.payroll.on_submit", "on_cancel": "inkasakti_theme.kasbon.payroll.on_cancel"},
+}
 scheduler_events = {"daily": ["inkasakti_theme.selfie.retention.purge"]}
 doctype_js = {"Employee Checkin": "public/js/employee_checkin.js"}
 fixtures = [{"dt": "Custom Field", "filters": [["dt", "=", "Employee Checkin"], ["fieldname", "like", "ik_%"]]}]
