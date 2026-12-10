@@ -1,12 +1,12 @@
-# Radius kantor 500 m + persetujuan absen luar area — desain
+# Radius kantor 350 m + persetujuan absen luar area — desain
 
-Tanggal: 2026-12-10 · Versi target: 1.2.0 · Pendekatan: **A** (absen tetap masuk, menunggu persetujuan)
+Tanggal: 2026-12-10 · Disetujui (radius 350 m) · Versi target: 1.2.0 · Pendekatan: **A** (absen tetap masuk, menunggu persetujuan)
 
 ## Tujuan dan alasan
 
 Absen swafoto (1.1.0) sudah membuktikan *siapa* yang absen. Versi ini menambahkan *di mana*.
 
-- Absen di dalam radius 500 m dari kantor Inkasakti otomatis valid.
+- Absen di dalam radius 350 m dari kantor Inkasakti otomatis valid.
 - Absen di luar radius tetap masuk, tapi hanya boleh untuk perjalanan dinas atau kerja lapangan, dan wajib disetujui penanggung jawab sebelum dihitung hadir.
 
 Selain itu, oval panduan wajah dikecilkan supaya latar belakang ikut terekam sebagai bukti lokasi.
@@ -16,7 +16,7 @@ Selain itu, oval panduan wajah dikecilkan supaya latar belakang ikut terekam seb
 2. Radius kantor bisa diatur di **Inkasakti HR Settings**:
    - Lat: -2.559865
    - Lon: 140.714109
-   - Radius: 500 m
+   - Radius: 350 m
 3. Status lokasi setiap absen kamera:
    - **Di area kantor**: jarak ≤ radius, langsung dihitung hadir.
    - **Menunggu persetujuan**: di luar radius atau GPS tidak terbaca. Absen tidak dihitung hadir dulu (`skip_auto_attendance = 1`).
@@ -53,7 +53,7 @@ Selain itu, oval panduan wajah dikecilkan supaya latar belakang ikut terekam seb
 
 **Settings (Inkasakti HR Settings, bagian "Lokasi kantor")**
 - `office_latitude`, `office_longitude` (Float)
-- `office_radius_m` (Int, default 500)
+- `office_radius_m` (Int, default 350)
 - `require_office_radius` (Check, default 1)
 - `approval_notify_users` (Small Text, satu user per baris, default `Administrator`)
 
