@@ -34,7 +34,7 @@ SMS_NOTIFICATION = "EP Demo - SMS Receipt"
 CASH_ROW = {"mode_of_payment": CASH, "default": 1, "automatically_calculated": 0}
 
 # (profile_name, payments, extra_fields)
-# payments: list of {mode_of_payment, default, automatically_calculated, gateway}
+# payments: list of {mode_of_payment, default, automatically_calculated}
 PROFILES = [
 	(
 		"EP Demo - Standard Counter",
@@ -55,7 +55,7 @@ PROFILES = [
 		"EP Demo - Gateway Counter",
 		[
 			CASH_ROW,
-			{"mode_of_payment": CREDIT_CARD, "automatically_calculated": 1, "gateway": "Razorpay"},
+			{"mode_of_payment": CREDIT_CARD, "automatically_calculated": 1},
 		],
 		{},
 	),
@@ -210,7 +210,6 @@ def _ensure_pos_profile(name, company, warehouse, price_list, company_defaults, 
 				"mode_of_payment": row["mode_of_payment"],
 				"default": row.get("default", 0),
 				"ep_automatically_calculated": row.get("automatically_calculated", 1),
-				"ep_payment_gateway": row.get("gateway", ""),
 			}
 		)
 

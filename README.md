@@ -11,7 +11,7 @@ Theme ini adalah app Frappe biasa. **Tidak ada file inti Frappe, ERPNext, atau H
 | App | `inkasakti_theme` |
 | Versi | lihat `inkasakti_theme/__init__.py` |
 | Butuh | Frappe v16, ERPNext v16, Frappe HR v16. POS, CRM, Helpdesk opsional |
-| Dark mode | tidak disentuh (tetap tampilan standar Frappe) |
+| Dark mode | ikut warna Inkasakti (latar hitam, kartu night) |
 
 ## Pasang di server
 
@@ -35,6 +35,10 @@ bench remove-app fizmoh_theme
 ```
 
 Lalu muat ulang browser dengan `Ctrl+Shift+R` (`Cmd+Shift+R` di Mac).
+
+## POS kasir (`/posapp`)
+
+Terminal kasir ada di folder `terminal/` sebagai app Frappe terpisah (`easy_pos`), diadaptasi dari EasyPOS. Theme ini tidak berubah karenanya. Semua fitur EasyPOS ikut, kecuali pembayaran online (payment gateway). Cara pasang dan daftar fitur ada di [terminal/README.md](terminal/README.md).
 
 ## Update theme
 

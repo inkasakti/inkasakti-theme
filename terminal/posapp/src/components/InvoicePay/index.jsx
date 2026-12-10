@@ -3,11 +3,8 @@ import "./style.css";
 import { postPaymentInvoice } from "../../api/Invoice";
 import { updateQueuedInvoice } from "../../engine/outbox";
 import { fetchProfile } from "../../api/POSProfile";
-import { fetchPaymentGatewayConfig } from "../../api/Payment";
-import { getPaymentGateway } from "../PaymentGateways";
 import usePOSSessionStore from "../../store/posSessionStore";
 import useCartStore from "../../store/cartStore";
-import useConnectivityStore from "../../engine/connectivity";
 import { Modal, CurrencyField, NumberField, CheckboxField, ErrorAlert } from "../common";
 import { roundCurrency } from "../../utils/number";
 import { getServerMessage } from "../../utils/serverError";
@@ -20,7 +17,6 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
   const [error, setError] = useState("");
   const [paymentModes, setPaymentModes] = useState([]);
   const [loadingModes, setLoadingModes] = useState(true);
-  const [gatewayConfig, setGatewayConfig] = useState(null);
   const openingDetail = usePOSSessionStore((s) => s.openingDetail);
   const money = useCurrencyFormatter();
   const currencyPrecision = usePOSSessionStore((s) => s.currencyPrecision);
@@ -33,18 +29,12 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
   const floatPrecision = usePOSSessionStore((s) => s.floatPrecision);
   const printReceiptOnOrderComplete = usePOSSessionStore((s) => s.printReceiptOnOrderComplete);
   const printFormat = usePOSSessionStore((s) => s.printFormat);
-  const isOnline = useConnectivityStore((s) => s.isOnline);
 
   useEffect(() => {
     fetchProfile(openingDetail.pos_profile).then((data) => {
       const modes = data?.payments ?? [];
       setPaymentModes(modes);
       setLoadingModes(false);
-
-      const gatewayName = modes.find((row) => row.ep_payment_gateway)?.ep_payment_gateway;
-      if (gatewayName) {
-        fetchPaymentGatewayConfig(gatewayName).then((data) => setGatewayConfig(data));
-      }
     });
   }, [openingDetail.pos_profile]);
 
@@ -54,7 +44,6 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
   const freeItems = useCartStore((s) => s.freeItems);
   const payments = useCartStore((s) => s.payments);
   const salesInvoiceName = useCartStore((s) => s.salesInvoiceName);
-  const setSalesInvoiceName = useCartStore((s) => s.setSalesInvoiceName);
   const pendingOfflineId = useCartStore((s) => s.pendingOfflineId);
   const setPendingOfflineId = useCartStore((s) => s.setPendingOfflineId);
   const discountOn = useCartStore((s) => s.discountOn);
@@ -93,23 +82,6 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
 
   const getPaymentAmount = (mode_of_payment) =>
     payments.find((row) => row.mode_of_payment === mode_of_payment)?.amount ?? "";
-
-  // At most one POS Payment Method row is flagged ep_payment_gateway per the
-  // add_payment_gateway_fields patch — if the cashier has routed any amount to
-  // it, checkout goes through that gateway (via PaymentGateways' registry)
-  // instead of a direct submit. Swapping/adding gateways only touches that
-  // registry + the backend's easy_pos.api.payment_gateways registry, never here.
-  const gatewayRow = paymentModes.find((row) => row.ep_payment_gateway);
-  const gatewayName = gatewayRow?.ep_payment_gateway;
-  const gatewayAmount = gatewayRow ? parseFloat(getPaymentAmount(gatewayRow.mode_of_payment)) || 0 : 0;
-  // A gateway checkout needs a live round trip to the payment provider — with
-  // no connection, the row stays visible (so a cashier can see why) but is
-  // disabled and never selectable, so createPaymentInvoice always falls
-  // through to the manual/offline-queue path instead. Also excluded while
-  // resuming a still-queued offline draft (pendingOfflineId) — that sale was
-  // rung up offline in the first place, so it stays on the manual/local-queue
-  // path even if connectivity happens to be back by the time it's finished.
-  const payingViaGateway = !!(gatewayConfig?.enabled && isOnline && !pendingOfflineId && gatewayAmount > 0);
 
   const buildCleanItems = () => [
     ...items.map(
@@ -188,9 +160,7 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
     </body></html>`;
   };
 
-  // Shared by both the manual and the gateway-confirmed completion paths —
-  // prints the receipt (if enabled) and closes out the cart the same way
-  // regardless of how the invoice got submitted.
+  // Prints the receipt (if enabled) and closes out the cart.
   const finishCheckout = (data, receiptTab) => {
     const invoiceName = data?.name;
     if (invoiceName) {
@@ -282,67 +252,9 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
       });
   };
 
-  const payWithGateway = () => {
-    setError("");
-    setSubmitting(true);
-
-    // Opened synchronously, inside the actual "Pay with Razorpay" click, same
-    // as submitManualPayment's receiptTab — a window.open() called later from
-    // inside Razorpay's own `handler` callback (fired via postMessage from its
-    // checkout iframe, not a direct continuation of the click) isn't treated
-    // as user-gesture-initiated by the browser and gets silently popup-blocked.
-    // That's why this used to only work for the manual/cash flow. Refocusing
-    // immediately after keeps the Razorpay modal in front instead of the
-    // cashier getting yanked to the new (mostly blank, "finishing up") tab.
-    const receiptTab = printReceiptOnOrderComplete ? window.open("", "_blank") : null;
-    if (receiptTab) {
-      receiptTab.document.write(
-        `<title>${__("Receipt")}</title><body style="font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;color:#666;text-align:center;padding:0 24px">${__(
-          "Finishing up — your receipt will print here once it's confirmed.",
-        )}</body>`,
-      );
-      window.focus();
-    }
-
-    getPaymentGateway(gatewayName)
-      .pay({
-        invoicePayload: buildInvoicePayload(),
-        openingDetail,
-        amount: gatewayAmount,
-        couponCode: couponCode || undefined,
-        // Lets a retry (after a dismissed/failed payment) update the same Draft
-        // invoice instead of create_payment_gateway_order minting a new one —
-        // see buildInvoicePayload's sales_invoice field.
-        onOrderCreated: setSalesInvoiceName,
-        // A failed attempt doesn't end the checkout — Razorpay's modal lets the
-        // cashier/customer immediately retry with another method — so just
-        // surface a non-blocking notice rather than tearing down the flow.
-        onAttemptFailed: () =>
-          setError(__("That attempt failed — you can try another payment method in the {gateway} window.", { gateway: gatewayName })),
-      })
-      .then((data) => {
-        setSubmitting(false);
-        setError("");
-        finishCheckout(data, receiptTab);
-      })
-      .catch((err) => {
-        setSubmitting(false);
-        receiptTab?.close();
-        // A dismissed checkout modal isn't an error — the invoice is left as a
-        // Draft, retrievable the same way any other held sale is.
-        if (!err?.cancelled) {
-          setError(err?.message || __("Failed to complete payment"));
-        }
-      });
-  };
-
   const createPaymentInvoice = () => {
     if (!validatePayment()) return;
-    if (payingViaGateway) {
-      payWithGateway();
-    } else {
-      submitManualPayment();
-    }
+    submitManualPayment();
   };
 
   return (
@@ -364,10 +276,8 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
             {submitting ? (
               <>
                 <span className="spinner-border spinner-border-sm" role="status" />
-                {payingViaGateway ? __("Waiting for {gateway}…", { gateway: gatewayName }) : __("Submitting…")}
+                {__("Submitting…")}
               </>
-            ) : payingViaGateway ? (
-              __("Pay with {gateway}", { gateway: gatewayName })
             ) : (
               __("Complete Payment")
             )}
@@ -438,30 +348,12 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
             <div className="invoice-pay-row" key={row.mode_of_payment}>
               <div className="invoice-pay-row-label">
                 {tData(row.mode_of_payment)}
-                {row.ep_payment_gateway && (
-                  <span
-                    className={`badge ms-2 ${!isOnline ? "bg-secondary-subtle text-secondary" : "bg-primary-subtle text-primary"}`}
-                    style={{ fontSize: 10, fontWeight: 500 }}
-                    title={
-                      !isOnline
-                        ? __("{gateway} needs a connection — unavailable while offline.", { gateway: row.ep_payment_gateway })
-                        : gatewayConfig?.enabled
-                        ? __("Cashier enters the amount to charge; a {gateway} checkout opens on Complete Payment.", {
-                            gateway: row.ep_payment_gateway,
-                          })
-                        : __("{gateway} is not configured yet.", { gateway: row.ep_payment_gateway })
-                    }
-                  >
-                    {!isOnline ? __("{gateway} — offline", { gateway: row.ep_payment_gateway }) : row.ep_payment_gateway}
-                  </span>
-                )}
               </div>
               <div className="invoice-pay-row-field">
                 <CurrencyField
                   className="mb-0"
                   placeholder="0"
                   min={0}
-                  disabled={row.ep_payment_gateway && (!gatewayConfig?.enabled || !isOnline)}
                   value={getPaymentAmount(row.mode_of_payment)}
                   onChange={(value) => updatePayment(row.mode_of_payment, value === "" ? 0 : value)}
                 />

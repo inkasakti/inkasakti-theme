@@ -234,7 +234,7 @@ const ChildTable = ({
                         padding: "10px 14px",
                         // "start", not "center" — several columns can carry a wrapped
                         // helper line under a field (e.g. the payments editor's
-                        // "Automatically Calculated"/"Payment Gateway" descriptions),
+                        // "Automatically Calculated" description),
                         // so centering against the row's tallest cell shoves short
                         // single-line cells and the expand/move icon buttons to an
                         // inconsistent vertical spot. Top-aligning keeps every cell

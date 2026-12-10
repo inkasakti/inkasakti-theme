@@ -172,8 +172,6 @@ def get_taxes_and_charges_template(taxes_and_charges: str | None = None) -> list
 def _save_sales_invoice(invoice: dict, opening_details: dict, ep_offline_id: str | None = None):
 	"""Builds/updates the Sales Invoice doc from cart payload + opening details and
 	inserts/saves it (Draft, since callers decide separately whether to submit).
-	Shared by create_invoice and the Razorpay order flow so a gateway-backed
-	checkout constructs the exact same Draft a manual-cash checkout would.
 
 	ep_offline_id is only meaningful on the insert path (a new invoice being
 	created from the POS Terminal's offline write queue, see
@@ -332,9 +330,7 @@ def _save_sales_invoice(invoice: dict, opening_details: dict, ep_offline_id: str
 
 
 def _finalize_invoice(sales_invoice, pos_profile, coupon_code: str | None = None) -> None:
-	"""Submit + coupon redemption + receipt notifications — the tail end shared by
-	a normal create_invoice(submit=True) and a payment gateway order being confirmed
-	(see easy_pos.api.payment.verify_payment_gateway_order)."""
+	"""Submit + coupon redemption + receipt notifications, the tail end of create_invoice(submit=True)."""
 	sales_invoice.submit()
 	if coupon_code:
 		from erpnext.accounts.doctype.pricing_rule.utils import update_coupon_code_count

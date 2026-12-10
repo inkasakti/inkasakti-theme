@@ -6,13 +6,15 @@ Dari direktori bench di server Linux, jalankan:
 
 ```bash
 git -C apps/inkasakti_theme pull --ff-only origin main
-python3 apps/inkasakti_theme/integrations/easypos/install.py erp.inkasakti.co.id
+python3 apps/inkasakti_theme/integrations/easypos/install.py site1.local
 bench restart
 ```
 
-Pemasang menghubungkan `apps/easy_pos` ke folder `terminal` pada checkout tema. Pada migrasi pertama, checkout EasyPOS lama beserta perubahan lokal disimpan di `archived/inkasakti-pos/`. Perubahan lokal pada checkout lama dapat ditinjau dari salinan itu. Semua site yang memakai app pada bench ini berbagi kode terminal. Aplikasi Frappe Payments dan paket build Yarn tetap diperlukan.
+Pemasang menghubungkan `apps/easy_pos` ke folder `terminal` pada checkout tema. Pada migrasi pertama, checkout EasyPOS lama beserta perubahan lokal disimpan di `archived/inkasakti-pos/`. Perubahan lokal pada checkout lama dapat ditinjau dari salinan itu. Semua site yang memakai app pada bench ini berbagi kode terminal. Paket build Yarn (Node.js) diperlukan di server.
 
 Buka `/posapp` dan pilih profil kasir. Ambil Sendiri mewajibkan nama pengambil dan nomor HP. Dikirim juga mewajibkan alamat. Gunakan menu terminal untuk penjualan, diskon, loyalitas, pelanggan, riwayat faktur, retur, shift, laporan, pengaturan, tampilan pelanggan dan sinkronisasi. Pengaturan PWA dan mode gelap tersedia di frontend.
+
+Pembayaran online (payment gateway Razorpay dari EasyPOS) sengaja dibuang karena tidak dipakai, begitu juga ketergantungan ke app Frappe Payments. Kasir tetap mencatat pembayaran per cara bayar (tunai, transfer, QRIS, kartu) sesuai daftar Mode of Payment di POS Profile, termasuk pembayaran terpisah di beberapa cara bayar.
 
 ## Asal sumber dan lisensi
 

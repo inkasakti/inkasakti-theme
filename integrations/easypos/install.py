@@ -42,8 +42,6 @@ def install(bench, site):
     installed = {line.split()[0] for line in result.splitlines() if line.strip()}
     if not {"erpnext", "inkasakti_theme"}.issubset(installed):
         raise SystemExit("Site memerlukan ERPNext dan Inkasakti Theme.")
-    if not (bench / "apps" / "payments").exists():
-        run("bench", "get-app", "https://github.com/frappe/payments.git")
 
     link_terminal(bench)
     run("bench", "pip", "install", "-e", str(SOURCE))
@@ -52,9 +50,8 @@ def install(bench, site):
     if "easy_pos" not in registered:
         with apps_file.open("a") as out:
             out.write("\neasy_pos\n")
-    for app in ("payments", "easy_pos"):
-        if app not in installed:
-            run("bench", "--site", site, "install-app", app)
+    if "easy_pos" not in installed:
+        run("bench", "--site", site, "install-app", "easy_pos")
     run("bench", "--site", site, "migrate")
     run("yarn", "install", "--frozen-lockfile", cwd=SOURCE / "posapp")
     run("yarn", "build", cwd=SOURCE / "posapp")
