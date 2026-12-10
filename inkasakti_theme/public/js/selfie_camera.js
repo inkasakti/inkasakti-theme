@@ -18,9 +18,9 @@ const SUBMIT = "/api/method/inkasakti_theme.selfie.api.submit";
 const REQUIRED_GOOD_FRAMES = 3;
 const MAX_BAD_FRAMES = 2;
 const WARMUP_MS = 300;
-const MIN_FACE_HEIGHT = 0.28;
-const CIRCLE_RX = 0.34;
-const CIRCLE_RY = 0.34 * (4 / 3);
+const MIN_FACE_HEIGHT = 0.2; // face may be small so the background shows where the photo was taken
+const CIRCLE_RX = 0.24;
+const CIRCLE_RY = 0.32;
 const CIRCLE_TOLERANCE = 1.08;
 const BURST_FRAMES = 3;
 const SHARPNESS_GOOD = 55;
@@ -158,6 +158,11 @@ function build() {
 		</div></div>
 		<p class="ik-cam-status" aria-live="polite"></p>
 		<p class="ik-cam-meta"><span class="ik-cam-name"></span> <span class="ik-cam-gps"></span></p>
+		<fieldset class="ik-cam-reason" hidden>
+			<legend>${T.reasonTitle}</legend>
+			<div class="ik-cam-reasons">${C.REASONS.map((r) => `<button type="button" aria-pressed="false" data-reason="${r}">${r}</button>`).join("")}</div>
+			<textarea rows="2" maxlength="${C.NOTE_MAX}" placeholder="${T.notePlaceholder}" aria-label="Keterangan"></textarea>
+		</fieldset>
 		<div class="ik-cam-actions">
 			<button type="button" class="ik-cam-shutter" hidden>Ambil foto</button>
 			<button type="button" class="ik-cam-retake" hidden>Ulangi</button>
@@ -167,6 +172,17 @@ function build() {
 	root.querySelector(".ik-cam-retake").addEventListener("click", () => startCamera());
 	root.querySelector(".ik-cam-send").addEventListener("click", send);
 	root.querySelector(".ik-cam-shutter").addEventListener("click", () => capture(true));
+	root.querySelectorAll("[data-reason]").forEach((b) =>
+		b.addEventListener("click", () => {
+			state.reason = b.dataset.reason;
+			root.querySelectorAll("[data-reason]").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+			refreshSend();
+		}),
+	);
+	root.querySelector(".ik-cam-reason textarea").addEventListener("input", (e) => {
+		state.note = e.target.value;
+		refreshSend();
+	});
 	root.addEventListener("keydown", (e) => e.key === "Escape" && close());
 	document.body.appendChild(root);
 }
@@ -186,6 +202,21 @@ function mode(name) {
 	$(".ik-cam-send").hidden = name === "camera";
 	$(".ik-cam-send").disabled = $(".ik-cam-retake").disabled = name === "busy";
 	$(".ik-cam-shutter").hidden = !(name === "camera" && state && state.manual);
+	refreshSend();
+}
+
+// Outside the office (or no GPS): the photo can only be sent with a reason and a note.
+function currentZone() {
+	const z = C.zone(state.office, state.lat, state.lng);
+	return state.forceReason ? { ...z, inside: false } : z;
+}
+function refreshSend() {
+	if (!root || !state) return;
+	const reviewing = root.dataset.mode === "review";
+	const waiting = state.office && !state.locDone; // GPS still searching
+	const z = currentZone();
+	$(".ik-cam-reason").hidden = !(reviewing && !waiting && !z.inside);
+	$(".ik-cam-send").disabled = root.dataset.mode === "busy" || (reviewing && (waiting || !C.canSend({ ...z, reason: state.reason, note: state.note })));
 }
 
 function toast(text) {
@@ -213,16 +244,16 @@ function close() {
 	root = null;
 }
 
-async function open() {
+async function open(forceReason) {
 	if (root) return;
 	build();
-	state = { session: 0, lat: null, lng: null, manual: false };
+	state = { session: 0, lat: null, lng: null, manual: false, office: null, locDone: false, reason: "", note: "", forceReason: !!forceReason };
 	status(T.loading);
 	$(".ik-cam-close").focus();
 	try {
 		const info = await post(START);
 		if (!state) return;
-		Object.assign(state, { token: info.token, action: info.next_action });
+		Object.assign(state, { token: info.token, action: info.next_action, office: info.office || null });
 		$(".ik-cam-title").textContent = C.nextLabel(info.next_action);
 		$(".ik-cam-name").textContent = info.employee_name || "";
 	} catch (error) {
@@ -235,16 +266,23 @@ async function open() {
 
 function locate() {
 	const gps = $(".ik-cam-gps");
-	if (!navigator.geolocation) return (gps.textContent = T.noLocation);
+	const done = () => {
+		if (!state) return;
+		state.locDone = true;
+		gps.textContent = (state.office && C.locationText(currentZone())) || (state.lat == null ? T.noLocation : T.located);
+		gps.dataset.tone = state.office && !currentZone().inside ? "warn" : "";
+		refreshSend();
+	};
+	if (!navigator.geolocation) return done();
 	gps.textContent = T.locating;
 	navigator.geolocation.getCurrentPosition(
 		(p) => {
 			if (!state) return;
 			state.lat = p.coords.latitude;
 			state.lng = p.coords.longitude;
-			gps.textContent = T.located;
+			done();
 		},
-		() => root && (gps.textContent = T.noLocation),
+		() => root && done(),
 		{ enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
 	);
 }
@@ -394,14 +432,24 @@ async function send() {
 	status(T.sending);
 	try {
 		const image = await toBase64(state.photo);
-		const result = await post(SUBMIT, { token: state.token, image, latitude: state.lat, longitude: state.lng });
+		const inside = currentZone().inside;
+		const result = await post(SUBMIT, {
+			token: state.token,
+			image,
+			latitude: state.lat,
+			longitude: state.lng,
+			reason: inside ? null : state.reason,
+			note: inside ? null : state.note,
+		});
 		close();
-		toast(C.successMessage(result.log_type));
+		toast(C.successMessage(result.log_type, result.status));
 	} catch (error) {
 		// the token is single-use: start over so the next attempt gets a fresh one
 		const message = error.server ? error.message : T.network;
+		// the server measured the distance and found us outside: ask for the reason this time
+		const outside = /di luar area kantor/i.test(message);
 		close();
-		await open();
+		await open(outside);
 		if (state) status(message, "err");
 	}
 }

@@ -10,7 +10,8 @@ window.fetch = async (url, opts) => {
   if (String(url).startsWith("/api/method/")) {
     const body = JSON.parse(opts.body || "{}");
     window.calls.push({ url, body: { ...body, image: body.image ? body.image.length : undefined } });
-    const msg = url.endsWith(".start") ? { token: "T1", next_action: "IN", employee: "HR-EMP-1", employee_name: "Budi" } : { name: "CK-1", log_type: "IN", time: "now" };
+    const msg = url.endsWith(".start") ? { token: "T1", next_action: "IN", employee: "HR-EMP-1", employee_name: "Budi", office: { lat: -2.559865, lon: 140.714109, radius: 350 } }
+      : { name: "CK-1", log_type: "IN", time: "now", status: body.reason ? "Menunggu persetujuan" : "Di area kantor" };
     return new Response(JSON.stringify({ message: msg }), { status: 200, headers: { "Content-Type": "application/json" } });
   }
   return realFetch(url, opts);

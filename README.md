@@ -73,6 +73,30 @@ Catatan:
 - Setelah memasang atau memperbarui theme ini, jalankan `bench --site site1.local migrate` agar pengaturan dan kolom baru dibuat.
 - Coba hapus foto lama sekarang: `bench --site site1.local execute inkasakti_theme.selfie.retention.purge`.
 
+### Radius kantor dan persetujuan
+
+Absen kamera dicek jaraknya ke kantor. Jarak dihitung di server dari GPS HP, jadi tidak bisa diakali dari browser.
+
+- **Di area kantor** (≤ 350 m): langsung dihitung hadir.
+- **Di luar area kantor**, atau GPS mati: karyawan memilih **Perjalanan dinas** atau **Kerja lapangan** dan menulis
+  keterangan singkat. Absen tersimpan dengan status **Menunggu persetujuan** dan belum dihitung hadir.
+- Penanggung jawab (atasan di kolom *Reports to*; kalau kosong, *Leave Approver*) dan penerima tambahan
+  (default Administrator) mendapat notifikasi. Mereka membuka absen itu lalu menekan **Setujui** atau **Tolak**.
+  HR Manager dan System Manager juga boleh memutuskan. Karyawan diberi tahu hasilnya.
+- **Disetujui**: dihitung hadir. **Ditolak**: tidak dihitung.
+- Absen dari mesin dan input manual HR tidak dicek radiusnya.
+
+Pengaturannya ada di bagian **Lokasi kantor** pada Inkasakti HR Settings:
+
+| Pengaturan | Default | Arti |
+|---|---|---|
+| Wajib di area kantor | aktif | Matikan untuk menerima absen kamera dari mana saja |
+| Latitude / Longitude kantor | -2.559865 / 140.714109 | PT Inkasa Foam Plastik Industri, Hamadi |
+| Radius (meter) | 350 | Batas area kantor |
+| Penerima notifikasi tambahan | Administrator | Satu user per baris; ikut diberi tahu dan boleh menyetujui |
+
+Cari absen yang menunggu: Employee Checkin → filter **Status lokasi** = Menunggu persetujuan.
+
 ## Struktur
 
 ```
@@ -81,7 +105,7 @@ inkasakti_theme/
   inject.py             CSS ke POS/CRM/Helpdesk/HR app + nama dan ikon app HR
   brand.py              nama dan warna untuk Python
   translations/id.csv   terjemahan Indonesia
-  selfie/               absen swafoto: pengaturan, aturan, API kamera, hapus foto lama
+  selfie/               absen swafoto: pengaturan, aturan, API kamera, radius kantor, persetujuan, hapus foto lama
   fixtures/             kolom tambahan di Employee Checkin
   public/
     css/tokens.css      ← SEMUA nilai warna, font, jarak, radius, bayangan

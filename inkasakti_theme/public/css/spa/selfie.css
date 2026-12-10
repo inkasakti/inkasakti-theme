@@ -19,9 +19,9 @@
 }
 .ik-cam-stage :is(video, img) { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
 .ik-cam-stage img { transform: none; }
-/* 68% x 90.7% of the frame = the CIRCLE_RX / CIRCLE_RY area in selfie_camera.js */
+/* 48% x 64% of the frame = the CIRCLE_RX / CIRCLE_RY area in selfie_camera.js (half the 1.1.0 area) */
 .ik-cam-oval {
-  position: absolute; left: 50%; top: 50%; width: 68%; height: 90.7%; transform: translate(-50%, -50%);
+  position: absolute; left: 50%; top: 50%; width: 48%; height: 64%; transform: translate(-50%, -50%);
   border: 3px solid var(--ik-yellow); border-radius: 50%; pointer-events: none;
   box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--ik-night) 55%, transparent);
 }
@@ -29,6 +29,21 @@
 .ik-cam-status[data-tone="err"] { color: var(--ik-yellow); }
 .ik-cam-meta { display: flex; justify-content: center; gap: var(--ik-space-4); margin: 0; font-size: var(--ik-text-sm); color: var(--ik-text-on-dark-muted); }
 .ik-cam-name { color: var(--ik-text-on-dark); font-weight: 600; }
+.ik-cam-gps[data-tone="warn"] { color: var(--ik-yellow); font-weight: 600; }
+/* outside the office: reason + note, shown above the Kirim button */
+.ik-cam-reason { display: grid; gap: var(--ik-space-3); max-width: 480px; width: 100%; margin: 0 auto; padding: 0; border: 0; }
+.ik-cam-reason legend { padding: 0; margin-bottom: var(--ik-space-2); font-size: var(--ik-text-md); font-weight: 600; color: var(--ik-text-on-dark); }
+.ik-cam-reasons { display: flex; gap: var(--ik-space-3); }
+.ik-cam-reasons button {
+  flex: 1; min-height: 48px; border-radius: var(--ik-radius-sm); font: 600 var(--ik-text-md) var(--ik-font);
+  border: 1px solid var(--ik-line-on-dark); color: var(--ik-text-on-dark); background: transparent;
+}
+.ik-cam-reasons button[aria-pressed="true"] { border-color: var(--ik-yellow); color: var(--ik-yellow); box-shadow: inset 0 0 0 1px var(--ik-yellow); }
+.ik-cam-reason textarea {
+  box-sizing: border-box; width: 100%; min-height: 64px; resize: none; padding: var(--ik-space-3); border-radius: var(--ik-radius-sm);
+  border: 1px solid var(--ik-line-on-dark); background: transparent; color: var(--ik-text-on-dark); font: 400 var(--ik-text-md) var(--ik-font);
+}
+.ik-cam-reason textarea:focus-visible { outline: 0; border-color: var(--ik-yellow); }
 .ik-cam-actions { display: flex; gap: var(--ik-space-3); max-width: 480px; width: 100%; margin: 0 auto; }
 .ik-cam-actions button {
   flex: 1; min-height: 52px; border-radius: var(--ik-radius-sm); font: 600 var(--ik-text-lg) var(--ik-font);
