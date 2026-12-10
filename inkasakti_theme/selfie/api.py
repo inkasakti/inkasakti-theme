@@ -62,12 +62,11 @@ def submit(token, image, latitude=None, longitude=None, reason=None, note=None):
 	_ = frappe._
 	status, distance, reason, note = _location(latitude, longitude, reason, note)
 	owner = frappe.cache.get_value(_key(token)) if token else None
-	if token:
-		frappe.cache.delete_value(_key(token))
 	if not owner:
 		frappe.throw(_("Sesi kamera sudah habis. Silakan buka kamera lagi."))
 	if owner != frappe.session.user:
 		frappe.throw(_("Sesi kamera ini bukan milik Anda."), frappe.PermissionError)
+	frappe.cache.delete_value(_key(token))
 
 	employee = _employee()
 	content, ext = images.decode(image)

@@ -1,6 +1,7 @@
 """Month view of the HR v2 app (rekap + kalender), activity timeline, and today's team attendance for the Manager role."""
 
 import calendar
+from collections import defaultdict
 
 import frappe
 from frappe.utils import add_days, flt, get_datetime, getdate, nowdate
@@ -113,11 +114,14 @@ def team():
 	today = nowdate()
 	people = frappe.get_all("Employee", filters={"status": "Active"}, fields=["name", "employee_name", "designation", "department", "image", "default_shift"], order_by="employee_name asc")
 	logs = frappe.get_all("Employee Checkin", filters={"time": ["between", [f"{today} 00:00:00", f"{today} 23:59:59"]]}, fields=["employee", "log_type", "time", "ik_location_status"], order_by="time asc")
+	logs_by_employee = defaultdict(list)
+	for log in logs:
+		logs_by_employee[log.employee].append(log)
 	leave = {r.employee: r.leave_type for r in frappe.get_all("Leave Application", filters={"docstatus": 1, "status": "Approved", "from_date": ["<=", today], "to_date": [">=", today]}, fields=["employee", "leave_type"])}
 	starts = {}
 	out = []
 	for p in people:
-		mine = [r for r in logs if r.employee == p.name]
+		mine = logs_by_employee[p.name]
 		first_in = next((r for r in mine if r.log_type == "IN"), None)
 		last_out = next((r for r in reversed(mine) if r.log_type == "OUT"), None)
 		if p.default_shift not in starts:

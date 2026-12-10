@@ -17,7 +17,7 @@ def setup(rows, files=(), **settings):
 			batch, rows[:] = rows[:limit], rows[limit:]
 			return batch
 		if doctype == "File":
-			return [f for f in files if f["attached_to_name"] == filters["attached_to_name"]]
+			return [f for f in files if all(f.get(key) == value for key, value in filters.items())]
 		return []
 
 	frappe.db.get_all = get_all
@@ -36,10 +36,16 @@ class RetentionTest(unittest.TestCase):
 
 	def test_deletes_file_and_marks_checkin(self):
 		rows = [frappe_stub._dict(name="CK-1", ik_selfie="/private/files/ik-selfie-a.jpg")]
-		files = [{"name": "FILE-A", "attached_to_name": "CK-1"}]
+		files = [
+			{"name": "FILE-A", "attached_to_doctype": "Employee Checkin", "attached_to_name": "CK-1",
+				"attached_to_field": "ik_selfie", "file_url": "/private/files/ik-selfie-a.jpg"},
+			{"name": "FILE-B", "attached_to_doctype": "Employee Checkin", "attached_to_name": "CK-1",
+				"attached_to_field": None, "file_url": "/private/files/attachment.pdf"},
+		]
 		frappe, retention, _ = setup(rows, files)
 		self.assertEqual(retention.purge(), 1)
 		self.assertIn(("File", "FILE-A"), frappe.deleted)
+		self.assertNotIn(("File", "FILE-B"), frappe.deleted)
 		self.assertIn(("Employee Checkin", "CK-1", {"ik_selfie": None, "ik_selfie_removed_on": "2026-12-09"}, None, False), frappe.db.set_calls)
 
 	def test_missing_file_still_clears_field(self):
