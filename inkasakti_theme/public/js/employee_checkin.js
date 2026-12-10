@@ -4,7 +4,7 @@
 	const METHOD = "inkasakti_theme.selfie.approval.review";
 	const PENDING = "Menunggu persetujuan";
 	const COLOURS = { "Di area kantor": "green", Disetujui: "green", [PENDING]: "orange", Ditolak: "red" };
-	const REVIEWER_ROLES = ["HR Manager", "System Manager"];
+	const REVIEWER_ROLES = ["HR Manager", "HR User", "System Manager"]; // = HR_ROLES in selfie/approval.py
 
 	const indicator = (status) => (status && COLOURS[status] ? [status, COLOURS[status]] : null);
 

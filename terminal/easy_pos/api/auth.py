@@ -1,4 +1,5 @@
 import frappe
+from frappe import _
 from frappe.auth import LoginManager
 
 
@@ -17,9 +18,15 @@ def get_csrf_token() -> str:
 # via Frappe's own LoginManager before any session/user data is returned.
 @frappe.whitelist(allow_guest=True)  # nosemgrep: guest-whitelisted-method
 def pos_login(usr: str, pwd: str) -> dict:
+	# login(), not authenticate() + post_login(): it also runs two-factor login, a forced password reset and the
+	# "no password login" setting. It reads usr and pwd from the request.
+	frappe.form_dict.update(usr=usr, pwd=pwd)
 	login_manager = LoginManager()
-	login_manager.authenticate(user=usr, pwd=pwd)
-	login_manager.post_login()
+	if login_manager.login() is False:
+		frappe.throw(
+			_("Finish signing in at /login first (verification code or new password), then open the POS again."),
+			frappe.AuthenticationError,
+		)
 
 	from frappe.translate import get_user_lang
 

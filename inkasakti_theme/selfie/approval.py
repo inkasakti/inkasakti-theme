@@ -1,11 +1,11 @@
 """Approval of camera check-ins taken outside the office radius."""
 
 import frappe
-from frappe.utils import now_datetime
+from frappe.utils import escape_html, now_datetime
 
 from inkasakti_theme.selfie import geo, settings
 
-REVIEWER_ROLES = {"HR Manager", "System Manager"}
+HR_ROLES = {"HR Manager", "HR User", "System Manager"}  # may decide every request, kasbon and check-in
 DECISIONS = {"approve": geo.APPROVED, "reject": geo.REJECTED}
 
 
@@ -27,30 +27,41 @@ def recipients(doc):
 	return out
 
 
-def _notify(users, doc, subject, body):
+def may_decide(employee, approvers, user=None):
+	"""The one approval rule of the HR app: never your own request; else Administrator, a named approver or an HR role."""
+	user = user or frappe.session.user
+	if user == frappe.db.get_value("Employee", employee, "user_id"):
+		return False
+	return user == "Administrator" or user in approvers or bool(HR_ROLES & set(frappe.get_roles(user)))
+
+
+def notify(users, doctype, name, subject, body=None):
+	"""An alert in the bell of each user. A failed alert never undoes the decision that sent it."""
 	for user in users:
+		if not user:
+			continue
 		try:
 			frappe.get_doc({
 				"doctype": "Notification Log",
 				"for_user": user,
 				"type": "Alert",
-				"document_type": "Employee Checkin",
-				"document_name": doc.get("name"),
+				"document_type": doctype,
+				"document_name": name,
 				"subject": subject,
 				"email_content": body,
 			}).insert(ignore_permissions=True)
 		except Exception:
-			frappe.log_error(title="Inkasakti: notifikasi absen gagal")
+			frappe.log_error(title="Inkasakti: notifikasi gagal")
 
 
 def _details(doc):
-	note = doc.get("ik_reason_note") or "-"
+	note = escape_html(doc.get("ik_reason_note") or "-")  # typed by the employee
 	return f"Alasan: {doc.get('ik_reason') or '-'}<br>Keterangan: {note}<br>Jarak dari kantor: {geo.label(doc.get('ik_distance_m'))}"
 
 
 def notify_pending(doc):
 	subject = f"Absen {doc.get('log_type') or ''} {doc.get('employee_name') or doc.get('employee')} di luar area kantor menunggu persetujuan"
-	_notify(recipients(doc), doc, " ".join(subject.split()), _details(doc))
+	notify(recipients(doc), "Employee Checkin", doc.get("name"), " ".join(subject.split()), _details(doc))
 
 
 def _employee_user(doc):
@@ -58,12 +69,7 @@ def _employee_user(doc):
 
 
 def can_review(doc, user=None):
-	user = user or frappe.session.user
-	if user == _employee_user(doc):
-		return False
-	if user == "Administrator" or user in recipients(doc):
-		return True
-	return bool(REVIEWER_ROLES & set(frappe.get_roles(user)))
+	return may_decide(doc.get("employee"), recipients(doc), user)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -86,5 +92,5 @@ def review(name, decision):
 	user = _employee_user(doc)
 	if user:
 		word = "disetujui" if status == geo.APPROVED else "ditolak"
-		_notify([user], doc, f"Absen {doc.get('log_type') or ''} Anda di luar area kantor {word}".replace("  ", " "), _details(doc))
+		notify([user], "Employee Checkin", name, f"Absen {doc.get('log_type') or ''} Anda di luar area kantor {word}".replace("  ", " "), _details(doc))
 	return {"name": name, "status": status}

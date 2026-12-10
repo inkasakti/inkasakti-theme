@@ -51,19 +51,21 @@ def slips():
 @frappe.whitelist(methods=["POST"])
 def unlock(pin):
 	_ = frappe._
-	fails = int(frappe.cache.get_value(_key("fail")) or 0)
-	if fails >= FAIL_LIMIT:
-		frappe.throw(_("PIN salah 5 kali. Coba lagi 15 menit lagi."))
 	me = _employee()
 	expected = pin_of(frappe.db.get_value("Employee", me.name, "date_of_birth"))
 	if not expected:
 		frappe.throw(_("Tanggal lahir Anda belum diisi. Hubungi HR."))
+	# Count the try before checking it, in one atomic Redis step: guesses sent in parallel each get their own number,
+	# so none of them can slip past the limit.
+	key = frappe.cache.make_key(_key("fail"))
+	tries = frappe.cache.incr(key)
+	frappe.cache.expire(key, LOCK_SECONDS)
+	if tries > FAIL_LIMIT:
+		frappe.throw(_("PIN salah 5 kali. Coba lagi 15 menit lagi."))
 	if str(pin or "").strip() != expected:
-		fails += 1
-		frappe.cache.set_value(_key("fail"), fails, expires_in_sec=LOCK_SECONDS)
-		left = FAIL_LIMIT - fails
+		left = FAIL_LIMIT - tries
 		frappe.throw(_("PIN salah. Sisa {0} kali coba.").format(left) if left else _("PIN salah 5 kali. Coba lagi 15 menit lagi."))
-	frappe.cache.delete_value(_key("fail"))
+	frappe.cache.delete(key)
 	frappe.cache.set_value(_key("ok"), 1, expires_in_sec=UNLOCK_SECONDS)
 	return {"locked": False, "slips": _slips(me.name)}
 

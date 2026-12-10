@@ -13,7 +13,7 @@ from inkasakti_theme.kasbon import api as kasbon_api
 from inkasakti_theme.selfie import approval, geo
 from inkasakti_theme.selfie.api import _employee
 
-HR_ROLES = {"HR Manager", "HR User", "System Manager"}
+HR_ROLES = approval.HR_ROLES
 DECISIONS = ("approve", "reject")
 WAIT, OK, BAD, IDLE = "wait", "ok", "bad", "idle"
 ATTENDANCE_REASONS = {"Dinas luar": "On Duty", "Kerja dari rumah": "Work From Home"}
@@ -120,15 +120,6 @@ def _approver(employee, field):
 	return approval.approver_for(employee)
 
 
-def _notify(user, doctype, name, subject):
-	if not user:
-		return
-	try:
-		frappe.get_doc({"doctype": "Notification Log", "for_user": user, "type": "Alert", "document_type": doctype, "document_name": name, "subject": subject}).insert(ignore_permissions=True)
-	except Exception:
-		frappe.log_error(title="Inkasakti: notifikasi pengajuan gagal")
-
-
 def _require(data, *keys):
 	for k in keys:
 		if not str(data.get(k) or "").strip():
@@ -178,7 +169,7 @@ def submit(kind, data):
 	approver = _approver_of(kind, saved)
 	if approver and approver != frappe.session.user:
 		frappe.share.add_docshare(saved.doctype, saved.name, approver, read=1, write=1, submit=1, flags={"ignore_share_permission": True})
-		_notify(approver, saved.doctype, saved.name, f"{LABEL[kind]} {me.employee_name} menunggu persetujuan Anda")
+		approval.notify([approver], saved.doctype, saved.name, f"{LABEL[kind]} {me.employee_name} menunggu persetujuan Anda")
 	return {"name": saved.name}
 
 
@@ -192,10 +183,7 @@ def _is_hr(user):
 
 
 def can_decide(kind, doc, user=None):
-	user = user or frappe.session.user
-	if user == frappe.db.get_value("Employee", doc.employee, "user_id"):
-		return False
-	return user == "Administrator" or user == _approver_of(kind, doc) or _is_hr(user)
+	return approval.may_decide(doc.employee, [_approver_of(kind, doc)], user)
 
 
 # open requests per kind: (filters, field holding the approver or None)
@@ -208,20 +196,30 @@ OPEN = {
 }
 
 
+def _team(user, me):
+	"""Employees whose approver_for() is this user: the few who name them, checked with the same rule."""
+	names = set(frappe.get_all("Employee", filters={"leave_approver": user}, pluck="name"))
+	if me:
+		names |= set(frappe.get_all("Employee", filters={"reports_to": me}, pluck="name"))
+	return [e for e in names - {me} if approval.approver_for(e) == user]
+
+
 def pending_rows(user=None):
 	user = user or frappe.session.user
 	hr = _is_hr(user)
 	me = frappe.db.get_value("Employee", {"user_id": user}, "name")
 	out = []
+	team = None if hr else _team(user, me)
 	for kind, filters in OPEN.items():
 		field = KINDS[kind][1]
 		f = dict(filters, employee=["!=", me or ""])
 		if field and not hr:
 			f[field] = user
-		rows = _list(kind, f, 100)
-		if not field and not hr:
-			rows = [r for r in rows if approval.approver_for(r["employee"]) == user]
-		out += rows
+		elif not hr:
+			if not team:
+				continue
+			f["employee"] = ["in", team]  # in the query, so the 100-row limit never hides a team member's request
+		out += _list(kind, f, 100)
 	f = {"docstatus": 0, "status": kasbon_api.PENDING, "employee": ["!=", me or ""]}
 	if not hr:
 		f["approver"] = user
@@ -279,5 +277,5 @@ def decide(kind, name, decision):
 		doc.add_comment("Comment", f"Ditolak oleh {frappe.session.user}")
 		frappe.db.set_value(doc.doctype, doc.name, "docstatus", 2)
 	user = frappe.db.get_value("Employee", doc.employee, "user_id")
-	_notify(user, doc.doctype, doc.name, f"{LABEL[kind]} Anda {'disetujui' if approve else 'ditolak'}")
+	approval.notify([user], doc.doctype, doc.name, f"{LABEL[kind]} Anda {'disetujui' if approve else 'ditolak'}")
 	return {"name": doc.name, "status": "Disetujui" if approve else "Ditolak"}

@@ -108,6 +108,15 @@ class ReviewTest(unittest.TestCase):
 		_, a = setup(user="Administrator", checkin=pending())
 		self.assertEqual(a.review("EMP-CKIN-1", "approve")["status"], "Disetujui")
 
+	def test_hr_user_may_review(self):
+		"""Same roles as leave and kasbon: the Persetujuan list shows HR User these check-ins, so they must be decidable."""
+		_, a = setup(user="hr@inkasakti.co.id", roles=("HR User",), checkin=pending())
+		self.assertEqual(a.review("EMP-CKIN-1", "approve")["status"], "Disetujui")
+
+	def test_note_is_escaped(self):
+		_, a = setup(checkin=pending())
+		self.assertIn("&lt;b&gt;", a._details({"ik_reason_note": "<b>x</b>"}))
+
 	def test_other_employee_cannot_review(self):
 		_, a = setup(user="other@inkasakti.co.id", checkin=pending())
 		with self.assertRaises(frappe_stub.PermissionError):

@@ -8,11 +8,11 @@
  "fields": [
   {"fieldname": "due_date", "fieldtype": "Date", "label": "Potong gaji bulan", "in_list_view": 1, "read_only": 1},
   {"fieldname": "amount", "fieldtype": "Currency", "label": "Jumlah", "in_list_view": 1, "read_only": 1},
-  {"fieldname": "paid", "fieldtype": "Check", "label": "Sudah dipotong", "in_list_view": 1, "allow_on_submit": 1, "description": "Otomatis tercentang saat slip gaji disubmit. Centang manual bila gaji dihitung di luar ERPNext."},
+  {"fieldname": "paid", "fieldtype": "Check", "label": "Sudah dipotong", "in_list_view": 1, "allow_on_submit": 1, "permlevel": 1, "description": "Otomatis tercentang saat slip gaji disubmit. Centang manual bila gaji dihitung di luar ERPNext."},
   {"fieldname": "additional_salary", "fieldtype": "Link", "label": "Potongan gaji", "options": "Additional Salary", "in_list_view": 1, "read_only": 1, "allow_on_submit": 1}
  ],
  "istable": 1,
- "modified": "2026-12-10 12:00:00.000000",
+ "modified": "2026-12-11 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Inkasakti Theme",
  "name": "Kasbon Cicilan",

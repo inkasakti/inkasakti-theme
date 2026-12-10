@@ -76,3 +76,18 @@ class KasbonTest(unittest.TestCase):
 
 if __name__ == "__main__":
 	unittest.main()
+
+
+class PaidTickTest(unittest.TestCase):
+	def test_only_hr_writes_paid_tick(self):
+		"""Employees may edit their own kasbon, so the after-submit 'Sudah dipotong' tick sits on permlevel 1."""
+		import json
+
+		from tests.helpers import APP
+
+		folder = APP / "inkasakti_theme" / "doctype"
+		child = json.loads((folder / "kasbon_cicilan" / "kasbon_cicilan.json").read_text(encoding="utf-8"))
+		self.assertEqual(next(f for f in child["fields"] if f["fieldname"] == "paid")["permlevel"], 1)
+		perms = json.loads((folder / "kasbon" / "kasbon.json").read_text(encoding="utf-8"))["permissions"]
+		writers = {p["role"] for p in perms if p.get("permlevel") == 1 and p.get("write")}
+		self.assertEqual(writers, {"HR User", "HR Manager", "System Manager"})

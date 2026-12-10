@@ -1,4 +1,5 @@
 """A small in-memory stand-in for the parts of Frappe the selfie module uses. No database, no Redis."""
+import html as _html
 import datetime as _dt
 import sys
 import types
@@ -46,6 +47,22 @@ class Cache:
 
 	def delete_value(self, key):
 		self.data.pop(key, None)
+
+	# raw redis commands, as frappe.cache (a redis client) has them
+	def make_key(self, key):
+		return key
+
+	def incr(self, key):
+		value = (self.get_value(key) or 0) + 1
+		self.data[key] = (value, self.data.get(key, (None, None))[1])
+		return value
+
+	def expire(self, key, seconds):
+		if key in self.data:
+			self.data[key] = (self.data[key][0], self.clock.now + _dt.timedelta(seconds=seconds))
+
+	def delete(self, key):
+		return int(self.data.pop(key, None) is not None)
 
 
 class FakeDoc(_dict):
@@ -147,6 +164,7 @@ def install(user="emp@inkasakti.co.id", roles=("Employee",), settings=None):
 	utils.add_days = lambda d, n: (d if isinstance(d, (_dt.date, _dt.datetime)) else _dt.date.fromisoformat(str(d))) + _dt.timedelta(days=n)
 	utils.cint = lambda v, default=0: int(v) if str(v or "").strip().lstrip("-").isdigit() else default
 	utils.flt = lambda v, precision=None: float(v or 0)
+	utils.escape_html = lambda s: _html.escape(str(s or ""))
 	frappe.utils = utils
 
 	model = types.ModuleType("frappe.model")

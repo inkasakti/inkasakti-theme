@@ -107,6 +107,8 @@ def get_offline_snapshot(pos_profile: str) -> dict:
 	needs the server anyway) — a cached item's rate is the generic, non-customer price.
 	"""
 	profile = frappe.get_doc("POS Profile", pos_profile)
+	# Everything below is read with get_all (no permission check), so the caller must be a user of this POS Profile.
+	profile.check_permission("read")
 
 	items = get_items(
 		warehouse=profile.warehouse, price_list=profile.selling_price_list, pos_profile=pos_profile

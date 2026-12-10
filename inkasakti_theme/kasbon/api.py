@@ -4,12 +4,12 @@ import frappe
 from frappe.utils import cint, flt, getdate
 
 from inkasakti_theme.kasbon.schedule import MAX_INSTALLMENTS
+from inkasakti_theme.selfie.approval import HR_ROLES
 from inkasakti_theme.selfie.api import _employee
 
 PENDING, APPROVED, REJECTED = "Menunggu persetujuan", "Disetujui", "Ditolak"
 DECISIONS = {"approve": APPROVED, "reject": REJECTED}
 PAYDAY = 28  # the company pays salaries on the 28th; each installment is deducted on that payday
-HR_ROLES = {"HR Manager", "HR User", "System Manager"}
 MINE = ["name", "amount", "installments", "status", "docstatus", "repayment_status", "outstanding_amount", "posting_date", "reason"]
 TEAM = ["name", "employee", "employee_name", "amount", "installments", "first_deduction_date", "reason", "posting_date"]
 

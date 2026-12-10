@@ -32,6 +32,8 @@ def get_precision_settings() -> dict:
 
 @frappe.whitelist()
 def check_opening_entry(user: str) -> dict:
+	if user != frappe.session.user:
+		frappe.throw(_("You can only open your own shift"), frappe.PermissionError)
 	open_vouchers = frappe.get_all(
 		"EP Opening Entry",
 		filters={"user": user, "ep_closing_entry": ["in", ["", None]], "docstatus": 1},
@@ -40,12 +42,17 @@ def check_opening_entry(user: str) -> dict:
 		limit=1,
 	)
 
-	return frappe.get_doc("EP Opening Entry", open_vouchers[0].get("name")).as_dict() if open_vouchers else {}
+	if not open_vouchers:
+		return {}
+	doc = frappe.get_doc("EP Opening Entry", open_vouchers[0].get("name"))
+	doc.check_permission("read")
+	return doc.as_dict()
 
 
 @frappe.whitelist()
 def get_closing_entry(opening_details: dict) -> dict:
 	open_voucher = frappe.get_doc("EP Opening Entry", opening_details.get("name"))
+	open_voucher.check_permission("read")  # the totals below are read straight from the tables
 	pos_profile = frappe.get_doc("POS Profile", opening_details.get("pos_profile"))
 
 	SalesInvoice = frappe.qb.DocType("Sales Invoice")
@@ -132,6 +139,7 @@ def create_closing_entry(closing_details: dict) -> dict:
 	)
 
 	if closing_details.get("pos_opening_entry"):
+		frappe.get_doc("EP Opening Entry", closing_details.get("pos_opening_entry")).check_permission("write")
 		frappe.db.set_value(
 			"EP Opening Entry",
 			closing_details.get("pos_opening_entry"),
@@ -329,8 +337,40 @@ def _save_sales_invoice(invoice: dict, opening_details: dict, ep_offline_id: str
 	return sales_invoice, pos_profile
 
 
+def _check_price_lock(sales_invoice, pos_profile, coupon_code: str | None = None) -> None:
+	"""The POS Profile's "Allow User to Edit Rate" and "Allow User to Edit Discount", enforced on the server: the
+	terminal only hides those fields, and the invoice rates come from the browser.
+
+	shortcut: an offline sale is checked against today's prices when it syncs, so a price raised mid-shift rejects it;
+	move the check to the price the terminal cached if that happens."""
+	if not pos_profile.allow_discount_change and (
+		flt(sales_invoice.additional_discount_percentage) or flt(sales_invoice.discount_amount)
+	):
+		frappe.throw(_("This POS Profile does not allow an invoice discount"), frappe.PermissionError)
+	lines = [row for row in sales_invoice.items if not row.is_free_item]
+	if pos_profile.allow_rate_change or not lines:
+		return
+
+	from easy_pos.api.pricing import get_cart_pricing
+
+	expected = get_cart_pricing(
+		[{"item_code": row.item_code, "qty": row.qty} for row in lines],
+		pos_profile.name,
+		sales_invoice.customer,
+		coupon_code,
+	)["items"]
+	tolerance = 10 ** -get_currency_precision()
+	for row, server in zip(lines, expected):
+		if flt(row.rate) < flt(server["rate"]) - tolerance:
+			frappe.throw(
+				_("Row {0}: the price of {1} cannot be lowered on this POS Profile").format(row.idx, row.item_code),
+				frappe.PermissionError,
+			)
+
+
 def _finalize_invoice(sales_invoice, pos_profile, coupon_code: str | None = None) -> None:
 	"""Submit + coupon redemption + receipt notifications, the tail end of create_invoice(submit=True)."""
+	_check_price_lock(sales_invoice, pos_profile, coupon_code)
 	sales_invoice.submit()
 	if coupon_code:
 		from erpnext.accounts.doctype.pricing_rule.utils import update_coupon_code_count
@@ -430,6 +470,15 @@ def create_credit_note(name: str, items: list, taxes: list | None = None) -> dic
 			}
 		)
 
+	# The refund leaves the drawer of the shift that is open now, so the return counts there, not in the
+	# original sale's shift (often closed already). No open shift: keep the original one, as before.
+	open_shift = frappe.db.get_value(
+		"EP Opening Entry",
+		{"user": frappe.session.user, "ep_closing_entry": ["in", ["", None]], "docstatus": 1},
+		"name",
+		order_by="period_start_date desc",
+	)
+
 	credit_note = frappe.get_doc(
 		{
 			"doctype": "Sales Invoice",
@@ -454,7 +503,7 @@ def create_credit_note(name: str, items: list, taxes: list | None = None) -> dic
 			# with is_pos unset silently disappeared from the list page.
 			"is_pos": original.is_pos,
 			"pos_profile": original.pos_profile,
-			"custom_ep_opening_entry": original.custom_ep_opening_entry,
+			"custom_ep_opening_entry": open_shift or original.custom_ep_opening_entry,
 		}
 	)
 	credit_note.insert()
@@ -517,6 +566,7 @@ def get_sales_report(
 	if scope == "shift":
 		if not opening_entry:
 			frappe.throw(_("opening_entry is required for shift scope"))
+		frappe.get_doc("EP Opening Entry", opening_entry).check_permission("read")
 		condition &= SalesInvoice.custom_ep_opening_entry == opening_entry
 	else:
 		condition &= SalesInvoice.owner == frappe.session.user

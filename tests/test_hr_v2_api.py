@@ -105,3 +105,12 @@ class MonthTest(unittest.TestCase):
 			self.m.team()
 		self.frappe.roles = ["Employee", "Manager"]
 		self.assertTrue(self.m.can_see_team())
+
+
+class TeamTest(unittest.TestCase):
+	def test_team_follows_approver_rule(self):
+		frappe, r = load("requests", user="boss@x")
+		frappe.get_all = lambda doctype, filters=None, pluck=None, **kw: {"leave_approver": ["E-1", "E-2"], "reports_to": ["E-3", "ME"]}[next(iter(filters))]
+		approver = {"E-1": "boss@x", "E-2": "other@x", "E-3": "boss@x", "ME": "boss@x"}
+		r.approval.approver_for = approver.get  # E-2 reports to someone else, so their leave approver is not asked
+		self.assertEqual(sorted(r._team("boss@x", "ME")), ["E-1", "E-3"])

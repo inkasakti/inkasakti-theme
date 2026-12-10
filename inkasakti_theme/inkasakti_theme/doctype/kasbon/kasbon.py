@@ -6,11 +6,10 @@ from frappe.model.document import Document
 from frappe.utils import flt, getdate
 
 from inkasakti_theme.kasbon import schedule
-from inkasakti_theme.selfie.approval import approver_for
+from inkasakti_theme.selfie.approval import approver_for, may_decide, notify
 
 PENDING, APPROVED, REJECTED = "Menunggu persetujuan", "Disetujui", "Ditolak"
 COMPONENT = "Kasbon"
-REVIEWER_ROLES = {"HR Manager", "HR User", "System Manager"}
 
 
 class Kasbon(Document):
@@ -58,10 +57,7 @@ class Kasbon(Document):
 		self.update_totals()
 
 	def can_review(self, user=None):
-		user = user or frappe.session.user
-		if user == frappe.db.get_value("Employee", self.employee, "user_id"):
-			return False
-		return user in ("Administrator", self.approver) or bool(REVIEWER_ROLES & set(frappe.get_roles(user)))
+		return may_decide(self.employee, [self.approver], user)
 
 	def update_totals(self):
 		approved = self.status == APPROVED
@@ -96,14 +92,7 @@ class Kasbon(Document):
 		if not user:
 			return
 		word = "disetujui" if self.status == APPROVED else "ditolak"
-		frappe.get_doc({
-			"doctype": "Notification Log",
-			"for_user": user,
-			"type": "Alert",
-			"document_type": self.doctype,
-			"document_name": self.name,
-			"subject": f"Kasbon Anda Rp{flt(self.amount):,.0f} {word}".replace(",", "."),
-		}).insert(ignore_permissions=True)
+		notify([user], self.doctype, self.name, f"Kasbon Anda Rp{flt(self.amount):,.0f} {word}".replace(",", "."))
 
 
 def ensure_component():

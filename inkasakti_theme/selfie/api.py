@@ -66,7 +66,9 @@ def submit(token, image, latitude=None, longitude=None, reason=None, note=None):
 		frappe.throw(_("Sesi kamera sudah habis. Silakan buka kamera lagi."))
 	if owner != frappe.session.user:
 		frappe.throw(_("Sesi kamera ini bukan milik Anda."), frappe.PermissionError)
-	frappe.cache.delete_value(_key(token))
+	# Redis DEL answers how many keys it removed: of two sends with one token, only the first gets 1.
+	if not frappe.cache.delete(frappe.cache.make_key(_key(token))):
+		frappe.throw(_("Sesi kamera sudah habis. Silakan buka kamera lagi."))
 
 	employee = _employee()
 	content, ext = images.decode(image)

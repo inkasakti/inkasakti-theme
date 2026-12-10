@@ -81,6 +81,15 @@ class SubmitTest(unittest.TestCase):
 		with self.assertRaises(frappe_stub.ValidationError):
 			api.submit(token, img_b64(size=(65, 65)), **IN_OFFICE)
 
+	def test_token_spent_by_a_parallel_send(self):
+		"""Both sends read the token before either deletes it: only the one whose delete removes it goes on."""
+		frappe, api = setup()
+		token = api.start()["token"]
+		read = frappe.cache.get_value
+		frappe.cache.get_value = lambda key: (read(key), frappe.cache.data.pop(key))[0]  # the other send deletes it now
+		with self.assertRaises(frappe_stub.ValidationError):
+			api.submit(token, img_b64(), **IN_OFFICE)
+
 	def test_submit_token_other_user(self):
 		frappe, api = setup()
 		token = api.start()["token"]
