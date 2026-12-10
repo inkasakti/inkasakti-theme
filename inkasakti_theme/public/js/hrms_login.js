@@ -15,7 +15,7 @@
 		if (!field || field.dataset.ikLabel) return;
 		field.dataset.ikLabel = "1";
 		field.placeholder = "nama@inkasakti.co.id atau username";
-		const label = field.closest("div")?.parentElement?.querySelector("label");
+		const label = field.closest("label")?.querySelector("span"); // frappe-ui Input: <label><span>Email</span><div><input>
 		if (label) label.textContent = LABEL;
 		field.setAttribute("aria-label", LABEL);
 	}

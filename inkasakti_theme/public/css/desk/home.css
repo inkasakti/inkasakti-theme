@@ -1,5 +1,5 @@
 /* Home screen drawn by js/home.js: greeting, shortcuts, figures, app tiles, side menu. */
-html:not([data-theme="dark"]) {
+html[data-theme] {
   .desktop-wrapper:has(.ik-home) { background: var(--ik-canvas); min-height: 100vh; }
   :is(.ik-home, .ik-side) svg { width: 18px; height: 18px; flex: none; }
 

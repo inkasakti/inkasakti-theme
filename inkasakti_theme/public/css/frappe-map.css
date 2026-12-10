@@ -1,7 +1,7 @@
 /* Layer 2: Frappe's own CSS variables pointed at Inkasakti tokens.
    Most of the desk changes from here alone, and these variable names are what Frappe itself styles with,
-   so this is the part that survives ERPNext updates best. Light mode only; dark mode keeps Frappe's colours. */
-html:not([data-theme="dark"]) {
+   so this is the part that survives ERPNext updates best. Both modes: in dark the --ik tokens are aliased (tokens.css). */
+html[data-theme] {
   --font-stack: var(--ik-font);
 
   --primary: var(--ik-yellow);
@@ -72,5 +72,34 @@ html:not([data-theme="dark"]) {
     --fc-button-active-border-color: var(--ik-yellow);
     --fc-event-bg-color: var(--ik-night);
     --fc-event-border-color: var(--ik-night);
+  }
+}
+
+/* Dark mode: Frappe draws every dark surface, text and line from its neutral --gray-* scale (espresso/colors.css).
+   Pointing that scale at the Inkasakti night tones turns the whole desk warm and on-brand, including screens this
+   theme does not style one by one. Steps between two tokens are mixes of them, like the -soft tokens. */
+html[data-theme="dark"] {
+  --gray-950: var(--ik-black);
+  --gray-900: var(--ik-night);
+  --gray-800: color-mix(in oklch, var(--ik-night), var(--ik-night-raised) 50%);
+  --gray-700: var(--ik-night-raised);
+  --gray-600: color-mix(in oklch, var(--ik-night-raised), var(--ik-text-on-dark) 8%);
+  --gray-500: color-mix(in oklch, var(--ik-night-raised), var(--ik-text-on-dark) 16%);
+  --gray-450: color-mix(in oklch, var(--ik-night-raised), var(--ik-text-on-dark-muted) 35%);
+  --gray-400: color-mix(in oklch, var(--ik-text-on-dark-muted), var(--ik-night-raised) 25%);
+  --gray-300: var(--ik-text-on-dark-muted);
+  --gray-200: color-mix(in oklch, var(--ik-text-on-dark-muted), var(--ik-text-on-dark) 45%);
+  --gray-100: color-mix(in oklch, var(--ik-text-on-dark-muted), var(--ik-text-on-dark) 75%);
+  --gray-50: var(--ik-text-on-dark);
+  --surface-menu-bar: var(--ik-night);
+  --surface-sidebar: var(--ik-night);
+  --desk-sidebar-bg: var(--ik-night);
+  /* checked boxes: yellow with Frappe's dark (black) tick, since a black box vanishes on night */
+  --checkbox-gradient: linear-gradient(180deg, var(--ik-yellow), var(--ik-yellow));
+
+  .fc {
+    --fc-event-bg-color: var(--ik-night-raised);
+    --fc-event-border-color: var(--ik-line-on-dark);
+    --fc-button-hover-border-color: var(--ik-yellow);
   }
 }

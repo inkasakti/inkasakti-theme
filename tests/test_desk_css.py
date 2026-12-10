@@ -4,8 +4,8 @@ import unittest
 from tests.helpers import PUBLIC, strip_comments
 
 CSS = PUBLIC / "css"
-LIGHT = 'html:not([data-theme="dark"])'
-DARK_GUARD = 'html[data-theme="dark"] :is(.ik-home, .ik-side, .ik-module)'
+DESK = "html[data-theme]"  # Frappe's desk sets data-theme to light or dark; the theme styles both
+DARK = 'html[data-theme="dark"]'
 MAPPED = [
 	"--primary", "--primary-color", "--brand-color", "--btn-primary", "--bg-color", "--subtle-accent",
 	"--highlight-color", "--border-color", "--table-border-color", "--text-color", "--heading-color",
@@ -49,15 +49,26 @@ class DeskCssTest(unittest.TestCase):
 			self.assertIsNotNone(rule, state)
 			self.assertRegex(rule.group(1), r"(?<!-)color\s*:\s*var\(--ik-black\)", state)
 
-	def test_desk_overrides_scoped_to_light_mode(self):
+	def test_desk_overrides_scoped_to_desk(self):
+		"""Every rule hangs off html[data-theme], so the theme never leaks into pages Frappe does not theme."""
 		for p in desk_files():
 			for sel in top_level_selectors(p.read_text()):
-				self.assertTrue(sel in (LIGHT, DARK_GUARD) or sel.startswith("@media"), f"{p.name}: top-level rule '{sel}' outside light mode")
+				self.assertTrue(sel.startswith(DESK) or sel.startswith(DARK) or sel.startswith("@media"), f"{p.name}: top-level rule '{sel}' outside the desk")
 
-	def test_theme_additions_hidden_in_dark_mode(self):
-		"""Dark mode keeps Frappe's look, so the theme's own home, side menu and module header must not show unstyled."""
-		text = strip_comments((CSS / "desk" / "base.css").read_text())
-		self.assertRegex(text, re.escape(DARK_GUARD) + r"\s*\{\s*display\s*:\s*none")
+	def test_dark_mode_is_inkasakti(self):
+		"""Dark mode aliases the tokens and turns Frappe's gray scale into night tones, all from tokens."""
+		tokens = strip_comments((CSS / "tokens.css").read_text())
+		block = re.search(re.escape(DARK) + r"\s*\{([^}]*)\}", tokens)
+		self.assertIsNotNone(block)
+		for name in ("--ik-canvas", "--ik-surface", "--ik-text", "--ik-text-muted", "--ik-line"):
+			self.assertRegex(block.group(1), rf"{name}\s*:\s*var\(--ik-")
+		mapping = strip_comments((CSS / "frappe-map.css").read_text())
+		block = re.search(re.escape(DARK) + r"\s*\{(.*?)\n\}", mapping, re.S)
+		self.assertIsNotNone(block)
+		for step in ("950", "900", "700", "400", "300", "50"):
+			m = re.search(rf"--gray-{step}\s*:\s*([^;]+);", block.group(1))
+			self.assertIsNotNone(m, step)
+			self.assertIn("var(--ik-", m.group(1))
 
 	def test_focus_visible_and_reduced_motion(self):
 		text = strip_comments((CSS / "desk" / "base.css").read_text())

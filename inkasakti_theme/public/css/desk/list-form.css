@@ -1,5 +1,5 @@
 /* Forms, lists, reports, dashboards and the other views. White surfaces on the canvas; yellow only marks selection. */
-html:not([data-theme="dark"]) {
+html[data-theme] {
   /* forms and tabs */
   :is(.form-page, .form-dashboard, .new-timeline) { color: var(--ik-text); }
   :is(.std-form-layout > .form-layout > .form-page, .form-page > .form-tab-content) { border-radius: var(--ik-radius-md); }

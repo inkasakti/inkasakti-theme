@@ -1,5 +1,5 @@
 /* Buttons, fields, checkboxes, menus, dialogs, pills. */
-html:not([data-theme="dark"]) {
+html[data-theme] {
   /* top bar and page title */
   :is(.navbar, .page-head) { background: var(--ik-surface); border-bottom: 1px solid var(--ik-line); }
   .navbar :is(.search-bar input, .desktop-navbar-modal-search) { border-radius: var(--ik-radius-pill); }

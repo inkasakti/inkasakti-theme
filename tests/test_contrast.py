@@ -32,6 +32,10 @@ PAIRS = [
 	("--ik-info-on-dark", "--ik-night-raised", 4.5),
 	("--ik-success-on-dark", "--ik-night", 4.5),
 	("--ik-danger-on-dark", "--ik-night", 4.5),
+	# desk dark mode (html[data-theme="dark"]): canvas = black, surface = night, sunk = night-raised
+	("--ik-text-on-dark-muted", "--ik-black", 4.5),
+	("--ik-info-on-dark", "--ik-night", 4.5),
+	("--ik-yellow", "--ik-black", 4.5),
 ]
 
 

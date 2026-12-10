@@ -1,5 +1,6 @@
 import importlib
 import json
+import re
 import unittest
 
 from tests.helpers import PUBLIC, load_app_module, stub_frappe
@@ -31,6 +32,11 @@ class ShellTest(unittest.TestCase):
 		self.assertIn("/assets/inkasakti_theme/hr/app.js", html)
 		self.assertIn("vendor/vue/vue.esm-browser.prod.js", html)
 		self.assertNotIn("t</script>", html)
+		v = __import__("inkasakti_theme").__version__
+		for name in self.shell.MODULES:  # every module app.js imports must be pinned to the release
+			self.assertIn(f'"/assets/inkasakti_theme/hr/{name}.js": "/assets/inkasakti_theme/hr/{name}.js?v={v}"', html)
+		app = (PUBLIC / "hr/app.js").read_text(encoding="utf-8")
+		self.assertEqual(sorted(re.findall(r'from "\./(\w+)\.js"', app)), sorted(self.shell.MODULES))
 		self.assertLess(html.index("selfie_core.js"), html.index("hr/app.js"))
 		for path in ("hr/app.js", "hr/core.js", "hr/icons.js", "css/hr/app.css", "vendor/vue/vue.esm-browser.prod.js"):
 			self.assertTrue((PUBLIC / path).exists(), path)

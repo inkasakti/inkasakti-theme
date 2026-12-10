@@ -1,5 +1,5 @@
 /* Module header drawn by js/modules.js, and the link cards on workspace pages. One look for every module. */
-html:not([data-theme="dark"]) {
+html[data-theme] {
   .ik-module { margin: var(--ik-space-1) 0 var(--ik-space-5); }
   .ik-module-head {
     display: flex; flex-wrap: wrap; align-items: center; gap: var(--ik-space-4);

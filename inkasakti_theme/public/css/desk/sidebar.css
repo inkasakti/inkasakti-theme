@@ -1,5 +1,5 @@
 /* Frappe's own left sidebar: night surface, quiet text, the current item marked by the pillar. */
-html:not([data-theme="dark"]) {
+html[data-theme] {
   .body-sidebar {
     --sidebar-hover-color: var(--ik-hover-on-dark);
     --sidebar-border-color: var(--ik-night);
@@ -51,3 +51,24 @@ html:not([data-theme="dark"]) {
     }
   }
 }
+
+/* The dock: Frappe's strip of module icons left of the sidebar. Black, one step darker than the night sidebar,
+   with a hairline between them; the open module is the one yellow tile. */
+html[data-theme] .dock {
+  --dock-bg: var(--ik-black);
+  --dock-ink: var(--ik-text-on-dark-muted);
+  --dock-ink-hover: var(--ik-text-on-dark);
+  --dock-ink-active: var(--ik-black);
+  --outline-gray-1: var(--ik-line-on-dark);
+  background: var(--ik-black);
+  color: var(--ik-text-on-dark-muted);
+
+  .dock-item:hover { background: var(--ik-hover-on-dark); color: var(--ik-text-on-dark); }
+  .dock-item.active { background: var(--ik-yellow); color: var(--ik-black); box-shadow: none; }
+  .dock-utilities .dock-item { color: var(--ik-text-on-dark-muted); }
+  .dock-utilities .dock-item:hover, .dock-utilities .dock-item[aria-expanded="true"] { background: var(--ik-hover-on-dark); color: var(--ik-text-on-dark); box-shadow: none; }
+  .dock-item-dot { background: var(--ik-yellow); border-color: var(--ik-black); }
+  .dock-item:focus-visible { outline: 2px solid var(--ik-yellow); }
+  :is(.dock-user, .dock-user-button, .avatar-frame) { color: var(--ik-text-on-dark); }
+}
+html[data-theme] body.dock-pinned .dock { border-right: 1px solid var(--ik-line-on-dark); }

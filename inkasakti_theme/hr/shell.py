@@ -23,6 +23,18 @@ def wants_v2(mode, user, roles):
 	return mode == EVERYONE or TESTER_ROLE in roles
 
 
+# app.js imports these as ./core.js and ./icons.js; /assets is cached for a year, so the import map pins each to the
+# release. Without it a phone keeps the old helpers next to a new app.js and shows a blank screen.
+MODULES = ("core", "icons")
+
+
+def imports():
+	out = {"vue": VUE}
+	for name in MODULES:
+		out[f"{A}/hr/{name}.js"] = f"{A}/hr/{name}.js?v={V}"
+	return out
+
+
 def render(boot):
 	css = "".join(f'<link rel="stylesheet" href="{A}/css/{n}.css?v={V}">' for n in ("tokens", "spa/selfie", "spa/kasbon", "hr/app"))
 	data = json.dumps(boot).replace("</", "<\\/")
@@ -39,7 +51,7 @@ def render(boot):
 <link rel="manifest" href="{A}/hrms/manifest.webmanifest?v={V}">
 {css}
 <script>window.ik_boot = {data}; window.csrf_token = window.ik_boot.csrf_token;</script>
-<script type="importmap">{{"imports": {{"vue": "{VUE}"}}}}</script>
+<script type="importmap">{json.dumps({"imports": imports()})}</script>
 <script src="{A}/js/selfie_core.js?v={V}"></script>
 <script type="module" src="{A}/js/selfie_camera.js?v={V}"></script>
 <script src="{A}/js/kasbon.js?v={V}"></script>

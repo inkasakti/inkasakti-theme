@@ -1,5 +1,5 @@
 /* Desk foundations: type, page background, focus, selection and the pillar marker. */
-html:not([data-theme="dark"]) {
+html[data-theme] {
   & body {
     font-family: var(--ik-font);
     color: var(--ik-text);
@@ -52,11 +52,9 @@ html:not([data-theme="dark"]) {
   }
 }
 
-/* Dark mode keeps Frappe's own look: hide what this theme adds, in case it was drawn before the theme was switched. */
-html[data-theme="dark"] :is(.ik-home, .ik-side, .ik-module) { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-theme="dark"]) *, html:not([data-theme="dark"]) *::before, html:not([data-theme="dark"]) *::after {
+  html[data-theme] *, html[data-theme] *::before, html[data-theme] *::after {
     transition: none !important; /* user asked the system for less motion */
     animation: none !important; /* user asked the system for less motion */
     scroll-behavior: auto !important; /* user asked the system for less motion */

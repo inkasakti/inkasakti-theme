@@ -104,6 +104,27 @@
   --ik-dur: 200ms;
 }
 
+/* Desk dark mode (Frappe's theme switcher sets data-theme="dark"). Aliases only: the page is black, cards and forms
+   are night, so the night sidebar still stands apart. */
+html[data-theme="dark"] {
+  --ik-canvas: var(--ik-black);
+  --ik-surface: var(--ik-night);
+  --ik-surface-sunk: var(--ik-night-raised);
+  --ik-text: var(--ik-text-on-dark);
+  --ik-text-muted: var(--ik-text-on-dark-muted);
+  --ik-line: var(--ik-line-on-dark);
+  --ik-field-line: var(--ik-text-on-dark-muted);
+  --ik-yellow-ink: var(--ik-yellow);
+  --ik-yellow-soft: var(--ik-night-raised);
+  --ik-success: var(--ik-success-on-dark);
+  --ik-success-soft: var(--ik-night-raised);
+  --ik-danger: var(--ik-danger-on-dark);
+  --ik-danger-soft: var(--ik-night-raised);
+  --ik-info: var(--ik-info-on-dark);
+  --ik-info-soft: var(--ik-night-raised);
+  --ik-focus: 0 0 0 2px var(--ik-black), 0 0 0 4px var(--ik-yellow);
+}
+
 /* Dark mode of the HR v2 app (public/hr), switched by data-ik-theme on its root. Only aliases of the tokens above:
    no new colours. The desk keeps Frappe's own dark mode, which uses data-theme, not this attribute. */
 [data-ik-theme="dark"] {
