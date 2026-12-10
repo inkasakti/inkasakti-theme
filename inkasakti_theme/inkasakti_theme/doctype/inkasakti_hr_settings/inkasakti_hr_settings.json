@@ -12,7 +12,14 @@
   "exempt_manual_entry",
   "exempt_roles",
   "retention_section",
-  "selfie_retention_days"
+  "selfie_retention_days",
+  "office_section",
+  "require_office_radius",
+  "office_latitude",
+  "office_longitude",
+  "office_radius_m",
+  "office_col",
+  "approval_notify_users"
  ],
  "fields": [
   {
@@ -60,11 +67,56 @@
    "default": "30",
    "non_negative": 1,
    "description": "Foto dihapus otomatis setelah sekian hari. Catatan absennya tetap ada."
+  },
+  {
+   "fieldname": "office_section",
+   "fieldtype": "Section Break",
+   "label": "Lokasi kantor",
+   "description": "Absen kamera di dalam radius langsung dihitung hadir. Di luar radius, karyawan memilih alasan (Perjalanan dinas / Kerja lapangan) dan absennya menunggu persetujuan atasan."
+  },
+  {
+   "fieldname": "require_office_radius",
+   "fieldtype": "Check",
+   "label": "Wajib di area kantor",
+   "default": "1",
+   "description": "Matikan untuk menerima absen kamera dari mana saja tanpa persetujuan."
+  },
+  {
+   "fieldname": "office_latitude",
+   "fieldtype": "Float",
+   "label": "Latitude kantor",
+   "default": "-2.559865",
+   "precision": "6"
+  },
+  {
+   "fieldname": "office_longitude",
+   "fieldtype": "Float",
+   "label": "Longitude kantor",
+   "default": "140.714109",
+   "precision": "6"
+  },
+  {
+   "fieldname": "office_radius_m",
+   "fieldtype": "Int",
+   "label": "Radius (meter)",
+   "default": "350",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "office_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "approval_notify_users",
+   "fieldtype": "Small Text",
+   "label": "Penerima notifikasi tambahan",
+   "default": "Administrator",
+   "description": "Satu user per baris. Selain atasan karyawan, user ini ikut diberi tahu dan boleh menyetujui absen di luar area."
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-09 16:00:00.000000",
+ "modified": "2026-12-10 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Inkasakti Theme",
  "name": "Inkasakti HR Settings",
