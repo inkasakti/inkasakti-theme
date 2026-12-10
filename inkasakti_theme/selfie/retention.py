@@ -20,7 +20,13 @@ def purge(batch_size: int = 500) -> int:
 		if not rows:
 			break
 		for row in rows:
-			for f in frappe.db.get_all("File", filters={"attached_to_doctype": "Employee Checkin", "attached_to_name": row.name}, fields=["name", "attached_to_name"]):
+			files = frappe.db.get_all("File", filters={
+				"attached_to_doctype": "Employee Checkin",
+				"attached_to_name": row.name,
+				"attached_to_field": "ik_selfie",
+				"file_url": row.ik_selfie,
+			}, fields=["name"])
+			for f in files:
 				frappe.delete_doc("File", f["name"], ignore_permissions=True, force=True)
 			frappe.db.set_value("Employee Checkin", row.name, {"ik_selfie": None, "ik_selfie_removed_on": nowdate()}, update_modified=False)
 			removed += 1
