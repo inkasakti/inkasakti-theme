@@ -1,0 +1,40 @@
+import frappe
+
+
+def install_fields():
+	from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+
+	fields = []
+	insert_after = "customer"
+	for key, label, fieldtype, options in (
+		("fulfillment", "Cara Pengambilan POS", "Select", "\nAmbil Sendiri\nDikirim"),
+		("recipient", "Nama Penerima POS", "Data", None),
+		("phone", "Nomor Kontak POS", "Data", None),
+		("address", "Alamat Pengiriman POS", "Small Text", None),
+	):
+		fieldname = f"custom_ik_pos_{key}"
+		fields.append({
+			"fieldname": fieldname, "label": label, "fieldtype": fieldtype,
+			"options": options, "insert_after": insert_after, "no_copy": 1, "print_hide": 1,
+		})
+		insert_after = fieldname
+	create_custom_fields({"Sales Invoice": fields}, update=False)
+
+
+def validate_before_submit(invoice, method=None):
+	if not invoice.is_pos or not invoice.pos_profile or invoice.is_return:
+		return
+
+	mode = invoice.get("custom_ik_pos_fulfillment")
+	if mode == "Ambil Sendiri":
+		return
+	if mode != "Dikirim":
+		frappe.throw("Pilih Ambil Sendiri atau Dikirim sebelum checkout.")
+
+	fields = (
+		"custom_ik_pos_recipient",
+		"custom_ik_pos_phone",
+		"custom_ik_pos_address",
+	)
+	if any(not (invoice.get(field) or "").strip() for field in fields):
+		frappe.throw("Isi nama penerima, nomor kontak, dan alamat pengiriman sebelum checkout.")
