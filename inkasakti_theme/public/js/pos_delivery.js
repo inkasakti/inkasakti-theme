@@ -24,7 +24,9 @@
 		if (invoice.is_return || !invoice.pos_profile) {
 			return saveAndCheckout.call(pos);
 		}
+		if (pos.deliveryDialog) return;
 
+		let paymentStarted = false;
 		const shippingField = (fieldname, label, fieldtype) => ({
 			fieldname,
 			label,
@@ -60,11 +62,16 @@
 					return;
 				}
 				await pos.frm.set_value({ [mode]: values[mode], ...shipping });
+				paymentStarted = true;
 				dialog.hide();
 				await saveAndCheckout.call(pos);
 			},
 		});
-		dialog.$wrapper.one("hidden.bs.modal", () => pos.cart.toggle_checkout_btn(true));
+		pos.deliveryDialog = dialog;
+		dialog.$wrapper.one("hidden.bs.modal", () => {
+			delete pos.deliveryDialog;
+			if (!paymentStarted) pos.cart.toggle_checkout_btn(true);
+		});
 		dialog.show();
 	}
 })();
