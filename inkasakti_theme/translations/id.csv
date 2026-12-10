@@ -17,7 +17,7 @@ Appraisal cycles,Siklus penilaian
 Appraisals,Penilaian kinerja
 "Appraisals, goals and training","Penilaian, sasaran, dan pelatihan"
 Approved,Disetujui
-Approved claims,Klaim disetujui
+Approved claims,Reimburse disetujui
 Approved payslips,Slip gaji disetujui
 Asset categories,Kategori aset
 Assets,Aset
@@ -33,7 +33,7 @@ CRM deals,Kesepakatan CRM
 CRM leads,Prospek CRM
 Chart of accounts,Bagan akun
 Check-ins,Check-in
-"Claims, advances and travel","Klaim, uang muka, dan perjalanan dinas"
+"Claims, advances and travel","Reimburse, uang muka, dan perjalanan dinas"
 Company,Perusahaan
 Completed tasks,Tugas selesai
 Counter selling,Penjualan di kasir
@@ -41,7 +41,7 @@ Customer tickets,Tiket pelanggan
 Customers,Pelanggan
 Deliveries,Pengiriman
 Delivery notes,Surat jalan
-Draft claims,Draf klaim
+Draft claims,Draf reimburse
 Draft payslips,Draf slip gaji
 Employee lifecycle,Siklus karyawan
 Employees,Karyawan
@@ -89,7 +89,7 @@ New asset,Aset baru
 New bill,Tagihan baru
 New customer,Pelanggan baru
 New employee,Karyawan baru
-New expense claim,Klaim baru
+New expense claim,Reimburse baru
 New goal,Sasaran baru
 New inspection,Inspeksi baru
 New invoice,Faktur baru
@@ -180,7 +180,7 @@ Training events,Pelatihan
 Transfers,Mutasi
 Travel requests,Pengajuan perjalanan dinas
 Unpaid bills,Tagihan belum dibayar
-Unpaid claims,Klaim belum dibayar
+Unpaid claims,Reimburse belum dibayar
 Unpaid invoices,Faktur belum lunas
 Unpaid sales invoices,Faktur penjualan belum lunas
 Urgent tickets,Tiket mendesak
@@ -193,3 +193,19 @@ Work orders in progress,Perintah kerja berjalan
 Setujui,Setujui
 Tolak,Tolak
 "Tolak absen ini? Absen tidak akan dihitung hadir.","Tolak absen ini? Absen tidak akan dihitung hadir."
+Expense Claim,Reimburse
+Expense Claims,Reimburse
+New Expense Claim,Reimburse Baru
+Expense Claim Type,Jenis Reimburse
+Expense Claim Detail,Rincian Reimburse
+Expense Claim Advance,Uang Muka pada Reimburse
+Expense Claim Account,Akun Reimburse
+Expense Claim Summary,Ringkasan Reimburse
+Unpaid Expense Claim,Reimburse Belum Dibayar
+Expense Approver,Penyetuju Reimburse
+Claim an Expense,Ajukan Reimburse
+My Claims,Reimburse Saya
+Team Claims,Reimburse Tim
+Add Expense,Tambah Biaya
+Update Expense,Ubah Biaya
+Total Claimed Amount,Total Diajukan
