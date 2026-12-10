@@ -1,0 +1,2482 @@
+/* Sidebar */
+.pos-sidebar {
+  width: var(--sidebar-width);
+  background: var(--color-dark-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0;
+  flex-shrink: 0;
+}
+
+.pos-sidebar-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+.pos-sidebar-logo i {
+  color: var(--color-on-primary);
+  font-size: 18px;
+}
+
+.pos-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  width: 100%;
+}
+
+.pos-sidebar-item {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 9px 0;
+  cursor: pointer;
+}
+
+.pos-sidebar-item i {
+  color: var(--color-dark-text-muted);
+  font-size: 19px;
+}
+
+.pos-sidebar-item.active {
+  background: var(--color-primary-tint);
+}
+
+.pos-sidebar-item.active i {
+  color: var(--color-primary);
+}
+
+/* Avatar */
+.pos-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-body);
+  background: var(--color-avatar-bg);
+  color: var(--color-avatar-text);
+}
+
+.pos-avatar.pos-avatar-active {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* User menu (topbar avatar dropdown) */
+.pos-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.pos-icon-btn:hover {
+  background: var(--color-surface-alt);
+}
+
+.pos-user-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  padding-block: 4px;
+  padding-inline: 4px 6px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.pos-user-trigger:hover,
+.pos-user-trigger[aria-expanded="true"] {
+  background: var(--color-surface-alt);
+}
+
+.pos-user-trigger-caret {
+  font-size: 10px;
+  color: var(--color-text-faint);
+}
+
+.pos-user-menu {
+  margin-top: 10px;
+  padding: 8px;
+  min-width: 220px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 30px rgba(17, 24, 39, 0.12), var(--shadow-hairline);
+}
+
+.pos-user-menu-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 10px;
+}
+
+.pos-user-menu-avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.pos-user-menu-identity {
+  min-width: 0;
+}
+
+.pos-user-menu-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pos-user-menu-email {
+  font-size: 11.5px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pos-user-menu-divider {
+  margin: 0 0 6px;
+  border-top: 1px solid var(--color-border-faint);
+  opacity: 1;
+}
+
+.pos-user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+}
+
+.pos-user-menu-item i {
+  font-size: 15px;
+  color: var(--color-text-faint);
+}
+
+/* Selected entry (Topbar language menu) — primary-color "active" pattern,
+   readable in both themes (see the Dark Mode notes in CLAUDE.md). */
+.pos-user-menu-item.active,
+.pos-user-menu-item.active:hover,
+.pos-user-menu-item.active:focus {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.pos-user-menu-item.active i {
+  color: inherit;
+}
+
+.pos-user-menu-item-danger:hover,
+.pos-user-menu-item-danger:focus {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.pos-user-menu-item-danger:hover i,
+.pos-user-menu-item-danger:focus i {
+  color: var(--color-danger-icon);
+}
+
+/* Topbar */
+.pos-topbar {
+  height: var(--topbar-height);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  flex-shrink: 0;
+}
+
+.pos-topbar-title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Left group (title + search) shrinks first on narrower tablets; the right
+   group (status/actions/avatar) keeps its size so controls stay tappable. */
+.pos-topbar > .d-flex:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pos-topbar > .d-flex:last-child {
+  flex-shrink: 0;
+}
+
+.pos-search {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 100px;
+  max-width: 260px;
+}
+
+.pos-search.has-scan {
+  max-width: 320px;
+}
+
+.pos-search i {
+  position: absolute;
+  inset-inline-start: 9px;
+  top: 0;
+  bottom: 0;
+  margin: auto 0;
+  height: 14px;
+  line-height: 1;
+  color: var(--color-text-faint);
+  font-size: 14px;
+}
+
+.pos-search input {
+  width: 100%;
+  height: 30px;
+  padding-inline-start: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--color-text-primary);
+  box-sizing: border-box;
+}
+
+.pos-search input.has-scan-btn {
+  padding-inline-end: 40px;
+}
+
+.pos-search-scan-btn {
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 0;
+  bottom: 0;
+  margin: auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-faint);
+  border-radius: var(--radius-sm);
+  line-height: 1;
+}
+
+.pos-search-scan-btn:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-subtle, rgba(0, 0, 0, 0.05));
+}
+
+/* Sync / status pill (dot + label) */
+.pos-status-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.pos-status-pill .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.pos-status-pill.success {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.pos-status-pill.success .dot {
+  background: var(--color-success-icon);
+}
+
+/* Status badges (invoice / entity state) */
+.pos-badge {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 5px;
+  width: fit-content;
+  display: inline-block;
+}
+
+.pos-badge-paid,
+.pos-badge-success {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.pos-badge-unpaid,
+.pos-badge-warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.pos-badge-overdue,
+.pos-badge-danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+/* Filter chip (status filter / category filter) */
+.pos-chip {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pos-chip.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.pos-chip.danger {
+  background: var(--color-danger-bg);
+  border-color: #fecaca;
+  color: var(--color-danger-text);
+}
+
+/* Category chip (POS terminal filters, with icon + count) */
+.pos-category-chip {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.pos-category-chip i {
+  color: var(--color-text-muted);
+  font-size: 16px;
+}
+
+.pos-category-chip span {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.pos-category-chip.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.pos-category-chip.active i,
+.pos-category-chip.active span {
+  color: var(--color-on-primary);
+}
+
+.pos-category-chip .count {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--color-text-faint);
+}
+
+/* Buttons */
+.pos-btn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  border: none;
+}
+
+.pos-btn-primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.pos-btn-primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.pos-btn-secondary {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-input);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.pos-btn-danger {
+  background: var(--color-danger-text);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.pos-btn-danger:hover {
+  background: #991b1b;
+}
+
+.pos-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Card / panel */
+.pos-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-soft);
+}
+
+/* Interactive variant — report/dashboard cards (src/components/common/ReportCard)
+   get a gentle lift on hover so the page reads as explorable, not static. */
+.pos-card-interactive {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.pos-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(16, 20, 28, 0.07);
+  border-color: var(--color-border);
+}
+
+/* Colored icon badge used by ReportCard/StatTile to color-code a section at a
+   glance (accent="primary|success|warning|danger|neutral"). */
+.pos-icon-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.pos-icon-badge.primary {
+  background: var(--color-primary-tint);
+  color: var(--color-primary-hover);
+}
+
+.pos-icon-badge.success {
+  background: var(--color-success-bg);
+  color: var(--color-success-icon);
+}
+
+.pos-icon-badge.warning {
+  background: var(--color-warning-bg-soft);
+  color: var(--color-warning-text-strong);
+}
+
+.pos-icon-badge.danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-icon);
+}
+
+.pos-icon-badge.neutral {
+  background: var(--color-dark-surface);
+  color: var(--color-dark-text);
+}
+
+/* Report/dashboard KPI tile (src/components/common/StatTile) */
+.pos-stat-tile {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.pos-stat-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(16, 20, 28, 0.07);
+  border-color: var(--color-border);
+}
+
+.pos-stat-body {
+  min-width: 0;
+}
+
+.pos-stat-label {
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  margin-bottom: 4px;
+}
+
+.pos-stat-value {
+  font-family: var(--font-heading);
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 0;
+  line-height: 1.2;
+}
+
+/* Rank badge + progress bar (Reports page "Top selling items") */
+.pos-rank-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-surface-alt);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pos-progress-track {
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-faint);
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.pos-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  transition: width 0.3s ease;
+}
+
+/* Payment-mode row (Reports page "Shift summary") */
+.pos-mode-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Reports page empty/no-shift state */
+.pos-report-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.pos-report-empty i {
+  font-size: 30px;
+  color: var(--color-text-faint);
+}
+
+.pos-report-empty p {
+  color: var(--color-text-muted);
+  font-size: 13.5px;
+  margin: 0;
+}
+
+/* Common form fields (src/components/common) */
+.pos-field {
+  margin-bottom: 14px;
+}
+
+/* A field placed inline next to plain text/buttons/chips (not stacked in a
+   form) needs .pos-field's default margin-bottom reset, or align-items:
+   center in the row centers the field's padded box instead of the visible
+   input — see CLAUDE.md's FieldShell alignment gotcha. */
+.pos-inline-fields .pos-field {
+  margin-bottom: 0;
+}
+
+/* Language switchers: 38 languages, so the login picker is a compact select
+   and the Topbar menu scrolls instead of running off-screen. */
+.pos-login-language .form-select {
+  width: auto;
+}
+
+.pos-language-menu {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+/* NumberField: hide native spinner arrows, use the stepper UI instead */
+.pos-field input[type="number"]::-webkit-outer-spin-button,
+.pos-field input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.pos-field input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.pos-field-label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.pos-field-required {
+  color: var(--color-danger-text);
+  margin-inline-start: 2px;
+}
+
+.pos-field-error {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  color: var(--color-danger-text);
+  margin-top: 4px;
+}
+
+.pos-field-help {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  color: var(--color-text-faint);
+  margin-top: 4px;
+}
+
+/* CheckboxField: the spacer reserves the same height as .pos-field-label so
+   the checkbox+label row below lines up with the *input box* of a sibling
+   labeled field in the same grid row, instead of floating vertically
+   centered against it. */
+.pos-checkbox-field-spacer {
+  display: block;
+  height: 20px;
+}
+
+.pos-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 31px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.pos-checkbox-row.disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.pos-checkbox-row .pos-checkbox {
+  margin: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.pos-checkbox-row.disabled .pos-checkbox {
+  cursor: not-allowed;
+}
+
+.pos-checkbox-label {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-text-primary);
+  user-select: none;
+}
+
+/* Read-only label/value pair (FormView detail sections, see DetailField).
+   The label is a small uppercase caption; the value sits in a filled,
+   bordered box so it reads as "data" at a glance instead of a second line
+   of plain text that's easily confused with the label above it. */
+.pos-detail-label {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.pos-detail-value {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  word-break: break-word;
+}
+
+.pos-detail-value.mono {
+  font-family: var(--font-mono);
+}
+
+.pos-detail-value.muted {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+/* Shared grid-table styling — child doctype tables inside a FormView
+   detail section (ChildTable) and list-view pages (ListTable): uppercase
+   caption headers, zebra striping + hover on rows, and monospaced
+   right/center-aligned (numeric) cells so amounts line up like a ledger. */
+.pos-table-head span {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.pos-table-row {
+  transition: background-color 0.12s ease;
+}
+
+.pos-table-row:nth-child(even) {
+  background: var(--color-surface-alt);
+}
+
+.pos-table-row:hover {
+  background: var(--color-primary-tint-soft);
+}
+
+.pos-table-row span {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: var(--color-text-primary);
+}
+
+/* .pos-field's default margin-bottom (14px, meant for stacked form fields)
+   otherwise makes a cell's grid track taller than the actual input box —
+   the row then centers that padded cell differently than a plain/dense cell
+   (e.g. a dense CheckboxField) next to it, throwing off vertical alignment
+   even though both look like they should sit on the same line. */
+.pos-table-row .pos-field {
+  margin-bottom: 0;
+}
+
+.pos-table-row span.num {
+  font-family: var(--font-mono);
+}
+
+.pos-table-footer span {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.pos-table-footer span.num {
+  font-family: var(--font-mono);
+}
+
+/* ChildTable enhancements — scroll-fade edge, footer accent, skeleton
+   loading, empty state, expand/reorder affordances. Scoped under .pos-ct-*
+   so they only ever apply inside ChildTable, never ListTable. */
+.pos-ct-scroll {
+  scrollbar-width: thin;
+}
+
+.pos-ct-fade-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-end: 0;
+  width: 28px;
+  border-start-end-radius: var(--radius-md);
+  border-end-end-radius: var(--radius-md);
+  background: linear-gradient(to left, var(--color-surface), transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.pos-ct-fade-right.show {
+  opacity: 1;
+}
+
+/* Footer totals get real visual weight instead of blending into a regular
+   row — an accent top border + tinted background so "Grand Total" (or any
+   footer row) reads as a summary, not just another line. */
+.pos-table-footer.pos-ct-footer {
+  background: var(--color-primary-tint-soft);
+  border-top: 1.5px solid var(--color-primary);
+}
+
+.pos-ct-expand-btn {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-faint);
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.16s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+.pos-ct-expand-btn:hover {
+  background: var(--color-surface-alt);
+  color: var(--color-text-primary);
+}
+
+.pos-ct-expand-btn.open {
+  transform: rotate(90deg);
+  color: var(--color-primary-hover);
+}
+
+.pos-ct-expand-panel {
+  background: var(--color-surface-alt);
+  border-bottom: 1px solid var(--color-border-faint);
+  padding-block: 8px 12px;
+  padding-inline: 44px 14px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.pos-ct-row-error {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-block: 4px 8px;
+  padding-inline: 16px 14px;
+  font-size: 11px;
+  color: var(--color-danger-text);
+  background: var(--color-danger-bg-soft);
+  border-bottom: 1px solid var(--color-border-faint);
+}
+
+.pos-ct-move {
+  display: inline-flex;
+  gap: 2px;
+  justify-content: flex-end;
+}
+
+/* Skeleton shimmer rows shown while `loading` is true, replacing the plain
+   spinner/blank state so a slow-loading child table doesn't read as broken. */
+@keyframes pos-ct-shimmer {
+  0% { background-position: -120px 0; }
+  100% { background-position: calc(120px + 100%) 0; }
+}
+
+.pos-ct-skel {
+  display: inline-block;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--color-border-faint) 25%, var(--color-border-soft) 37%, var(--color-border-faint) 63%);
+  background-size: 120px 100%;
+  animation: pos-ct-shimmer 1.4s ease infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-ct-skel {
+    animation: none;
+  }
+}
+
+/* Empty state — an icon + message instead of a bare line of muted text. */
+.pos-ct-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 30px 16px;
+  text-align: center;
+}
+
+.pos-ct-empty-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-primary-tint-soft);
+  color: var(--color-primary-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+
+.pos-ct-empty-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.pos-ct-empty-desc {
+  font-size: 11.5px;
+  color: var(--color-text-muted);
+  max-width: 34ch;
+}
+
+/* "+ Add row" as a dashed strip living inside/below the table itself
+   (addRowPosition="bottom"), an alternative to the header button for
+   longer editable tables where the button can scroll out of view. */
+.pos-ct-add-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 14px;
+  border: 1px dashed var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-faint);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.pos-ct-add-strip:hover {
+  color: var(--color-primary-hover);
+  background: var(--color-primary-tint-soft);
+  border-color: var(--color-primary);
+}
+
+/* Small icon-only button — row-hover actions (view/edit/remove), reorder
+   arrows, etc. Reusable anywhere a bare icon needs a hit target + hover
+   state without the weight of a full .pos-btn. */
+.pos-btn-icon {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.pos-btn-icon:hover {
+  background: var(--color-surface-alt);
+  color: var(--color-text-primary);
+}
+
+.pos-btn-icon:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pos-btn-icon.danger:hover {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.pos-checkbox:checked {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* Link field (Frappe Link field autocomplete clone) */
+.pos-link-field {
+  position: relative;
+}
+
+.pos-link-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  z-index: 200;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgba(16, 20, 28, 0.12);
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.pos-link-option {
+  width: 100%;
+  text-align: start;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  cursor: pointer;
+  display: block;
+}
+
+.pos-link-option.active,
+.pos-link-option:hover {
+  background: var(--color-primary-tint-soft);
+}
+
+.pos-link-option-label {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.pos-link-option-desc {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--color-text-faint);
+  margin-top: 1px;
+}
+
+.pos-link-empty {
+  padding: 14px 10px;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--color-text-faint);
+}
+
+/* Login screen */
+.pos-login-shell {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg);
+  padding: 24px;
+}
+
+.pos-login-card {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  width: 100%;
+  max-width: 920px;
+  min-height: 520px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-hairline), 0 20px 60px rgba(16, 20, 28, 0.12);
+}
+
+.pos-login-brand-panel {
+  background: var(--color-dark-surface);
+  padding: 40px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.pos-login-brand-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pos-login-brand-header span {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--color-dark-text);
+  letter-spacing: 0.2px;
+}
+
+.pos-login-heading {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.3;
+  color: var(--color-dark-text);
+  margin: 64px 0 0;
+}
+
+.pos-login-subheading {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--color-dark-text-muted);
+  line-height: 1.6;
+  margin: 16px 0 0;
+  max-width: 320px;
+}
+
+.pos-login-features {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pos-login-feature {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pos-login-feature i {
+  color: var(--color-primary);
+  font-size: 16px;
+}
+
+.pos-login-feature span {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-dark-text-dim);
+}
+
+.pos-login-footer {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--color-dark-text-faint);
+  margin: 0;
+}
+
+.pos-login-form-panel {
+  background: var(--color-bg);
+  padding: 56px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.pos-login-form-inner {
+  max-width: 340px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.pos-login-form-title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 22px;
+  color: var(--color-text-primary);
+  margin: 0 0 6px;
+}
+
+.pos-login-form-subtitle {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-text-muted);
+  margin: 0 0 28px;
+}
+
+.pos-login-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.pos-login-remember {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.pos-login-link {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-warning-text-strong);
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.pos-login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.pos-login-divider-line {
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.pos-login-divider-label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--color-text-faint);
+}
+
+@media (max-width: 720px) {
+  .pos-login-card {
+    grid-template-columns: 1fr;
+  }
+  .pos-login-brand-panel {
+    display: none;
+  }
+}
+
+/* Item card (POS terminal grid) */
+.pos-item-card {
+  min-width: 0;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  text-align: center;
+  position: relative;
+  background: var(--color-surface);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+
+.pos-item-card.in-cart {
+  border: 1.5px solid var(--color-primary);
+}
+
+.pos-item-card.out-of-stock {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.pos-item-check-badge {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+}
+
+.pos-item-bundle-badge {
+  position: absolute;
+  top: 6px;
+  inset-inline-start: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-warning-bg-soft);
+  color: var(--color-warning-text-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+}
+
+.pos-item-icon {
+  width: 100%;
+  height: 44px;
+  background: var(--color-warning-bg-soft);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+  color: var(--color-warning-text-strong);
+  font-size: 18px;
+  overflow: hidden;
+}
+
+.pos-item-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pos-item-name {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* dir="auto" on the element lets an English name truncate at its own end in
+     RTL; match-parent keeps it aligned with the page instead of its own start. */
+  text-align: match-parent;
+}
+
+.pos-item-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.pos-item-price {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.pos-item-stock {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-text-faint);
+  white-space: nowrap;
+}
+
+.pos-item-stock.out {
+  color: var(--color-danger-text);
+}
+
+.pos-item-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pos-item-stepper button {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-input);
+  background: var(--color-surface);
+  font-size: 13px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.pos-item-stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pos-item-stepper span {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 16px;
+  text-align: center;
+}
+
+.pos-variant-chip {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill, 999px);
+  border: 1px solid var(--color-border-input);
+  background: var(--color-surface);
+  font-size: 13px;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.pos-variant-chip.selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.pos-variant-chip:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pos-variant-summary {
+  border-top: 1px solid var(--color-border-soft);
+  padding-top: 12px;
+  margin-top: 4px;
+}
+
+/* Inputs (login form etc.) */
+.pos-input-group {
+  position: relative;
+}
+
+.pos-input-group i {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-faint);
+  font-size: 16px;
+}
+
+.pos-input-group input {
+  width: 100%;
+  height: 42px;
+  padding-inline-start: 38px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-input);
+  background: var(--color-surface);
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--color-text-primary);
+  box-sizing: border-box;
+}
+
+/* Toasts (common/ToastContainer.jsx, store/toastStore.js) — a fixed stack
+   in the top-right corner, independent of AppLayout so it also works on
+   routes that don't use it (e.g. CustomerDisplayPage, LoginPage). Each
+   toast slides/fades in on mount; dismissal (auto-timer or the close
+   button) is handled by the store removing it from the array, so there's
+   no exit-animation state to track here. */
+.pos-toast-viewport {
+  position: fixed;
+  top: 16px;
+  inset-inline-end: 16px;
+  z-index: 2200;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+}
+
+@keyframes pos-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(16px * var(--pos-dir-sign, 1)));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-toast {
+    animation: none !important;
+  }
+}
+
+.pos-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-block: 12px;
+  padding-inline: 14px 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-inline-start: 3px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 20px rgba(16, 20, 28, 0.12);
+  animation: pos-toast-in 0.2s ease;
+}
+
+.pos-toast-icon {
+  font-size: 16px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  color: var(--color-text-faint);
+}
+
+.pos-toast-message {
+  flex: 1;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-text-primary);
+}
+
+.pos-toast-close {
+  border: none;
+  background: transparent;
+  color: var(--color-text-faint);
+  font-size: 16px;
+  line-height: 1;
+  padding: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.pos-toast-close:hover {
+  background: var(--color-surface-alt);
+  color: var(--color-text-primary);
+}
+
+.pos-toast-success {
+  border-inline-start-color: var(--color-success-icon);
+}
+
+.pos-toast-success .pos-toast-icon {
+  color: var(--color-success-icon);
+}
+
+.pos-toast-danger {
+  border-inline-start-color: var(--color-danger-icon);
+}
+
+.pos-toast-danger .pos-toast-icon {
+  color: var(--color-danger-icon);
+}
+
+.pos-toast-warning {
+  border-inline-start-color: var(--color-warning-text-strong);
+}
+
+.pos-toast-warning .pos-toast-icon {
+  color: var(--color-warning-text-strong);
+}
+
+.pos-toast-info {
+  border-inline-start-color: var(--color-primary);
+}
+
+.pos-toast-info .pos-toast-icon {
+  color: var(--color-primary-hover);
+}
+
+/* App shell — 100dvh tracks the *visible* viewport on mobile browsers, where
+   100vh includes the area behind the collapsing address bar and hides the
+   bottom of the page. 100vh stays as the fallback for older browsers. */
+.pos-app-shell {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Mobile foundations (< 640px; see utils/breakpoints.js) */
+@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  /* 44px minimum touch target. !important is deliberate: Bootstrap's own
+     .form-control-sm / .input-group-sm rules (injected after this file by
+     theme/bootstrapDirection.js) and per-component font-size rules would
+     otherwise win on source order or specificity. */
+  .pos-btn,
+  .pos-icon-btn,
+  .pos-btn-icon,
+  .btn,
+  .form-control,
+  .form-select,
+  .form-control-sm,
+  .form-select-sm,
+  .input-group-sm > .form-control,
+  .input-group-sm > .form-select,
+  .input-group-sm > .btn {
+    min-height: 44px !important;
+  }
+
+  .pos-icon-btn,
+  .pos-btn-icon {
+    min-width: 44px !important;
+  }
+
+  /* iOS Safari zooms the page on focus when an input's font is under 16px */
+  input,
+  select,
+  textarea,
+  .form-control,
+  .form-select,
+  .form-control-sm,
+  .form-select-sm,
+  .input-group-sm > .form-control,
+  .input-group-sm > .form-select,
+  .pos-search input {
+    font-size: 16px !important;
+  }
+}
+
+/* Bottom sheet (components/common/BottomSheet.jsx) */
+.pos-sheet-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+}
+
+.pos-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.pos-sheet {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  max-height: 85dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border-start-start-radius: 16px;
+  border-start-end-radius: 16px;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
+  padding-bottom: var(--safe-bottom);
+  animation: pos-sheet-up 0.2s ease-out;
+}
+
+.pos-sheet-full {
+  height: 85dvh;
+}
+
+.pos-sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-border-input);
+  margin: 8px auto 4px;
+  flex-shrink: 0;
+}
+
+.pos-sheet-title {
+  padding: 6px 16px 10px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.pos-sheet-body {
+  padding: 0 16px 16px;
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+}
+
+.pos-sheet-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border-soft);
+  flex-shrink: 0;
+}
+
+.pos-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.pos-sheet-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 6px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.pos-sheet-tile i {
+  font-size: 22px;
+}
+
+.pos-sheet-tile.active {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary);
+  color: var(--color-text-primary);
+}
+
+.pos-sheet-tile-badge {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 8px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--color-danger-text);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@keyframes pos-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-sheet {
+    animation: none;
+  }
+}
+
+/* Bottom tab bar — phones only (the sidebar rail owns tablet/desktop) */
+.pos-bottom-nav,
+.pos-show-mobile {
+  display: none;
+}
+
+@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+  .pos-app-shell {
+    flex-direction: column;
+  }
+
+  .pos-sidebar {
+    display: none;
+  }
+
+  .pos-bottom-nav {
+    order: 2;
+    display: flex;
+    flex-shrink: 0;
+    min-height: var(--bottom-nav-height);
+    padding-bottom: var(--safe-bottom);
+    background: var(--color-dark-surface);
+    border-top: 1px solid var(--color-dark-border);
+  }
+
+  .pos-bottom-nav-item {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 2px;
+    background: none;
+    border: 0;
+    color: var(--color-dark-text-muted);
+    font-size: 10.5px;
+    text-decoration: none;
+  }
+
+  .pos-bottom-nav-item i {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .pos-bottom-nav-item.active {
+    color: var(--color-primary);
+    background: var(--color-primary-tint);
+  }
+
+  .pos-bottom-nav-dot {
+    position: absolute;
+    top: 6px;
+    inset-inline-start: calc(50% + 6px);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-danger-text);
+  }
+
+  .pos-hide-mobile {
+    display: none !important;
+  }
+
+  .pos-show-mobile {
+    display: block;
+  }
+
+  /* Topbar: row 1 = title + actions, row 2 = full-width search */
+  .pos-topbar {
+    height: auto;
+    min-height: var(--topbar-height);
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .pos-topbar > .d-flex:first-child {
+    display: contents !important;
+  }
+
+  .pos-topbar-title {
+    order: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .pos-topbar > .d-flex:last-child {
+    order: 2;
+    gap: 8px !important;
+  }
+
+  .pos-search {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .pos-search.has-scan {
+    max-width: none;
+  }
+
+  .pos-search-scan-btn {
+    width: 36px;
+    height: 36px;
+    right: auto;
+    inset-inline-end: 4px;
+  }
+
+  .pos-search input.has-scan-btn {
+    padding-inline-end: 44px;
+  }
+
+  /* Status pills collapse to just their dot */
+  .pos-status-label {
+    display: none;
+  }
+
+  .pos-status-pill {
+    padding: 8px;
+  }
+
+  .pos-user-trigger-caret {
+    display: none;
+  }
+}
+
+/* POS terminal: items + cart side by side from tablet up; on phones the cart
+   becomes a bottom sheet opened from the CartBar. */
+.pos-terminal-body {
+  flex: 1;
+  display: flex;
+  padding: 12px 16px 16px;
+  gap: 16px;
+  min-height: 0;
+}
+
+.pos-cart-sheet {
+  display: contents;
+}
+
+.pos-cart-sheet-head,
+.pos-cart-sheet-backdrop,
+.pos-cart-bar {
+  display: none;
+}
+
+@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+  .pos-terminal-body {
+    padding: 8px 12px;
+    gap: 0;
+  }
+
+  .pos-cart-sheet {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    height: 92dvh;
+    z-index: 1045;
+    padding: 0 8px calc(8px + var(--safe-bottom));
+    background: var(--color-bg);
+    border-start-start-radius: 16px;
+    border-start-end-radius: 16px;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform 0.22s ease-out, visibility 0s linear 0.22s;
+  }
+
+  /* No transform once open: a transformed ancestor would become the containing
+     block for the position: fixed checkout/draft modals rendered inside Cart. */
+  .pos-cart-sheet.open {
+    transform: none;
+    visibility: visible;
+    transition: none;
+    animation: pos-sheet-up 0.22s ease-out;
+  }
+
+  .pos-cart-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+    padding: 4px 0;
+  }
+
+  .pos-cart-sheet-head .pos-icon-btn {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 0;
+    border: 0;
+  }
+
+  .pos-cart-sheet-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1044;
+    background: rgba(0, 0, 0, 0.45);
+  }
+
+  .pos-cart-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    margin: 0 12px 8px;
+    min-height: 52px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--color-dark-surface);
+    color: var(--color-dark-text);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .pos-cart-bar-count {
+    position: relative;
+    display: flex;
+    font-size: 20px;
+  }
+
+  .pos-cart-bar-badge {
+    position: absolute;
+    top: -6px;
+    inset-inline-start: 12px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pos-cart-bar-label {
+    flex: 1;
+    text-align: start;
+  }
+
+  .pos-cart-bar-total {
+    font-family: var(--font-mono);
+    font-size: 15px;
+  }
+}
+
+/* Shared components on phones (Phase 3) */
+@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+  /* Modal: full-screen sheet, body scrolls, footer pinned. Small confirm /
+     alert / scanner dialogs (.modal-sm) stay as centered cards. */
+  .modal-dialog:not(.modal-sm) {
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    min-height: 0;
+    align-items: stretch;
+  }
+
+  .modal-dialog:not(.modal-sm) .modal-content {
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .modal-dialog:not(.modal-sm) .modal-header {
+    padding-top: calc(0.75rem + var(--safe-top));
+  }
+
+  .modal-dialog:not(.modal-sm) .modal-body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .modal-dialog:not(.modal-sm) .modal-footer {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding-bottom: calc(0.75rem + var(--safe-bottom));
+  }
+
+  .modal-dialog:not(.modal-sm) .modal-footer > * {
+    flex: 1;
+    margin: 0;
+  }
+
+  .modal-dialog.modal-sm {
+    margin-inline: 12px;
+  }
+
+  /* Filter chips scroll sideways instead of wrapping to several rows */
+  .pos-chip-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .pos-chip-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pos-chip {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* Page header: actions take a full-width row of equal buttons */
+  .pos-page-header-actions {
+    flex: 1 1 100%;
+  }
+
+  .pos-page-header-actions > * {
+    flex: 1 1 calc(50% - 4px);
+  }
+
+  /* Pages are sized for a fixed-height desktop viewport (lists scroll inside
+     their own card). On phones let each page take its natural height and the
+     routed area scroll as one column instead. */
+  .pos-page-scroll > * {
+    flex-shrink: 0;
+    min-height: auto !important;
+  }
+
+  /* The POS terminal is the exception: its item grid is virtualized and must
+     fill (and scroll within) the space left above the cart bar. */
+  .pos-page-scroll > .pos-terminal-body {
+    flex-shrink: 1;
+    min-height: 0 !important;
+  }
+
+  .pos-page-scroll > .pos-cart-bar {
+    min-height: 52px !important;
+  }
+
+  /* ListTable cards */
+  /* Same contract as the desktop grid: fills a bounded parent (e.g. a modal
+     body) and scrolls inside it, or takes its natural height on a page. */
+  .pos-list-cards {
+    height: 100%;
+    min-height: 240px;
+    overflow-y: auto;
+  }
+
+  .pos-list-card {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--color-border-faint);
+  }
+
+  .pos-list-card:last-child {
+    border-bottom: 0;
+  }
+
+  .pos-list-card-title {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+  }
+
+  .pos-list-card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+  }
+
+  .pos-list-card-field {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .pos-table-row .pos-list-card-label,
+  .pos-ct-card-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-faint);
+  }
+
+  /* ChildTable cards (6+ columns) */
+  .pos-ct-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pos-ct-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-border-soft);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  .pos-ct-card.has-error {
+    border-color: var(--color-danger-text);
+  }
+
+  .pos-ct-card > .pos-ct-row-error {
+    grid-column: 1 / -1;
+  }
+
+  .pos-ct-card-footer {
+    background: var(--color-surface-alt);
+  }
+
+  .pos-ct-card-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    font-size: 13px;
+  }
+}
+
+/* Phase 4: list pages, editors, reports on phones */
+.pos-filter-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-start: 8px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+  .pos-page-scroll .px-4 {
+    padding-inline: 12px !important;
+  }
+
+  /* Toolbar: chips on their own row, primary action full width underneath */
+  .pos-list-toolbar {
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 10px;
+  }
+
+  .pos-list-toolbar > .pos-btn {
+    width: 100%;
+  }
+
+  /* Filter fields stack full-width inside the sheet */
+  .pos-filter-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .pos-filter-sheet > div {
+    width: 100% !important;
+  }
+
+  .pos-filter-sheet > .pos-btn {
+    margin-bottom: 0 !important;
+    align-self: flex-start;
+  }
+
+  /* Editor / detail pages: one column of fields. The cart's Save/Load Draft
+     pair is a deliberate two-up row, hence the exclusion. */
+  .pos-page-scroll .row:not(.cart-actions .row) > [class*="col-"] {
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Header actions (Save, Cancel invoice, ...) become a bar pinned above the
+     bottom tab bar so they're reachable without scrolling back to the top. */
+  .pos-page-header-actions {
+    position: fixed;
+    inset-inline: 0;
+    bottom: calc(var(--bottom-nav-height) + var(--safe-bottom));
+    z-index: 5;
+    margin: 0;
+    padding: 8px 12px;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border-soft);
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  .pos-page-scroll:has(.pos-page-header-actions)::after {
+    content: "";
+    flex: 0 0 120px;
+  }
+
+  /* Reports KPI tiles: two per row */
+  .pos-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+  /* Sync center: master list stacks above the detail panels */
+  .pos-sync-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pos-sync-split {
+    flex-direction: column;
+    flex: none !important;
+  }
+
+  .pos-sync-list {
+    width: 100% !important;
+  }
+
+  .pos-sync-split > div {
+    flex: none !important;
+  }
+}
+
+/* Phase 5: on-screen keyboard + landscape phones */
+.pos-app-shell {
+  padding-inline: var(--safe-left) var(--safe-right);
+}
+
+/* Set by the keyboard watcher in AppLayout while a text field has focus on a
+   phone: the tab bar and cart bar would otherwise eat the little space the
+   keyboard leaves. */
+.pos-kb-open .pos-bottom-nav,
+.pos-kb-open .pos-cart-bar {
+  display: none;
+}
+
+.pos-kb-open .pos-page-header-actions {
+  bottom: 0;
+}
+
+/* Landscape phone: compact chrome (width is >= 640px, so the portrait phone
+   rules above only apply through the combined query). */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --topbar-height: 44px;
+    --bottom-nav-height: 44px;
+  }
+
+  .pos-topbar {
+    flex-wrap: nowrap;
+    padding: 4px 12px;
+  }
+
+  .pos-topbar-title {
+    flex: 0 0 auto;
+    order: 1;
+  }
+
+  .pos-search,
+  .pos-search.has-scan {
+    order: 2;
+    flex: 1 1 auto;
+    max-width: 360px;
+  }
+
+  .pos-topbar > .d-flex:last-child {
+    order: 3;
+    margin-inline-start: auto;
+  }
+
+  .pos-bottom-nav-item {
+    flex-direction: row;
+    gap: 6px;
+    padding: 4px 2px;
+    font-size: 11px;
+  }
+
+  .pos-bottom-nav-dot {
+    top: 8px;
+  }
+
+  .pos-page-scroll > .pos-cart-bar {
+    min-height: 44px !important;
+    margin-bottom: 6px;
+    padding-block: 4px;
+  }
+
+  .pos-terminal-body {
+    padding-block: 4px;
+  }
+
+  .pos-cart-sheet {
+    height: 96dvh;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  .pos-page-scroll:has(.pos-page-header-actions)::after {
+    flex-basis: 120px;
+  }
+}
+
+@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+  /* Category chips: swipe, no scrollbar eating a row of height */
+  .pos-category-row {
+    scrollbar-width: none;
+  }
+
+  .pos-category-row::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Touch-target pass (found by the mobile sweep): controls that were <40px */
+@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+  .pos-user-trigger {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .pos-search-scan-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .pos-back-link {
+    min-height: 44px;
+  }
+
+  .input-group > .btn {
+    min-width: 44px;
+  }
+
+  .pos-ct-add-strip {
+    min-height: 44px;
+  }
+
+  .pos-item-stepper button {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .pos-user-menu-item {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}
+
+/* Dark mode: the cart bar's near-black fill disappears against the dark page,
+   so it takes the brand color there (light mode keeps the dark bar). */
+:root[data-theme="dark"] .pos-cart-bar {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+:root[data-theme="dark"] .pos-cart-bar-badge {
+  background: var(--color-on-primary);
+  color: var(--color-primary);
+}
+
+/* ── RTL (Arabic/Urdu/...; <html dir="rtl"> set by store/languageStore.js) ──
+   Layout spacing/positioning above uses logical properties, so it flips on
+   its own; these cover what logical properties can't: physical gradients,
+   the toast slide-in direction, and icons whose meaning is directional. */
+:root[dir="rtl"] {
+  --pos-dir-sign: -1;
+}
+
+:root[dir="rtl"] .pos-ct-fade-right {
+  background: linear-gradient(to right, var(--color-surface), transparent);
+}
+
+:root[dir="rtl"] .bi-arrow-left,
+:root[dir="rtl"] .bi-arrow-right,
+:root[dir="rtl"] .bi-chevron-left,
+:root[dir="rtl"] .bi-chevron-right,
+:root[dir="rtl"] .bi-box-arrow-right,
+:root[dir="rtl"] .bi-arrow-return-left {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+/* Long translations (found by the language sweep): labels may wrap inside
+   their box instead of overflowing it. */
+@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+  .pos-bottom-nav-item > span {
+    max-width: 100%;
+    line-height: 1.15;
+    text-align: center;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .pos-stat-label {
+    overflow-wrap: anywhere;
+  }
+}

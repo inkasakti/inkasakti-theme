@@ -1,56 +1,74 @@
-"""Install the pinned Inkasakti POS terminal from the root of a Frappe bench."""
+"""Run from a Linux Frappe bench to install or upgrade the Inkasakti POS terminal."""
 import argparse
+import fcntl
 import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 
 
-UPSTREAM = "https://github.com/aashishvashisht6/EasyPOS.git"
-REVISION = "a637bfca32a108a0ff24445bfdc9de81ed6c9c6f"
-PATCH = Path(__file__).resolve().with_name("inkasakti.patch")
+SOURCE = Path(__file__).resolve().parents[2] / "terminal"
 
 
 def run(*args, cwd=None):
     subprocess.run(args, cwd=cwd, check=True)
 
 
-def install(site):
-    bench = Path.cwd()
-    if not (bench / "sites" / site / "site_config.json").is_file():
-        raise SystemExit("Jalankan dari direktori bench dengan nama site yang terdaftar.")
-    apps = bench / "apps"
-    installed = subprocess.check_output(["bench", "--site", site, "list-apps"], text=True)
-    installed = {line.split()[0] for line in installed.splitlines() if line.strip()}
+def link_terminal(bench):
+    target = bench / "apps" / "easy_pos"
+    if target.resolve() == SOURCE:
+        return
+    if target.exists() or target.is_symlink():
+        if not (target / "easy_pos" / "hooks.py").is_file():
+            raise SystemExit(f"Path {target} tidak dikenali sebagai aplikasi easy_pos.")
+        backup_dir = bench / "archived" / "inkasakti-pos"
+        backup_dir.mkdir(parents=True, exist_ok=True)
+        suffix = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+        backup = backup_dir / f"easy_pos-{suffix}"
+        target.rename(backup)
+        print(f"Checkout sebelumnya disimpan di {backup}", flush=True)
+        try:
+            target.symlink_to(SOURCE, target_is_directory=True)
+        except OSError:
+            backup.rename(target)
+            raise
+    else:
+        target.symlink_to(SOURCE, target_is_directory=True)
+
+
+def install(bench, site):
+    if not (SOURCE / "easy_pos" / "hooks.py").is_file():
+        raise SystemExit("Sumber terminal v3 tidak ditemukan pada checkout tema.")
+    result = subprocess.check_output(["bench", "--site", site, "list-apps"], text=True)
+    installed = {line.split()[0] for line in result.splitlines() if line.strip()}
     if not {"erpnext", "inkasakti_theme"}.issubset(installed):
         raise SystemExit("Site memerlukan ERPNext dan Inkasakti Theme.")
-    if not (apps / "payments").exists():
+    if not (bench / "apps" / "payments").exists():
         run("bench", "get-app", "https://github.com/frappe/payments.git")
-    app = apps / "easy_pos"
-    if not app.exists():
-        run("bench", "get-app", "--skip-assets", "--branch", "develop", UPSTREAM)
-    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=app, text=True).strip()
-    if head != REVISION:
-        dirty = subprocess.check_output(["git", "status", "--porcelain"], cwd=app)
-        if dirty or "easy_pos" in installed:
-            raise SystemExit("Checkout EasyPOS yang sudah ada berbeda dari revisi integrasi. Periksa sebelum mengganti versi.")
-        run("git", "fetch", UPSTREAM, REVISION, cwd=app)
-        run("git", "checkout", "--detach", REVISION, cwd=app)
-    applied = subprocess.run(["git", "apply", "--reverse", "--check", str(PATCH)], cwd=app, capture_output=True)
-    if applied.returncode:
-        run("git", "apply", "--check", str(PATCH), cwd=app)
-        run("git", "apply", str(PATCH), cwd=app)
-    for dependency in ("payments", "easy_pos"):
-        if dependency not in installed:
-            run("bench", "--site", site, "install-app", dependency)
+
+    link_terminal(bench)
+    run("bench", "pip", "install", "-e", str(SOURCE))
+    apps_file = bench / "sites" / "apps.txt"
+    registered = apps_file.read_text().splitlines()
+    if "easy_pos" not in registered:
+        with apps_file.open("a") as out:
+            out.write("\neasy_pos\n")
+    for app in ("payments", "easy_pos"):
+        if app not in installed:
+            run("bench", "--site", site, "install-app", app)
     run("bench", "--site", site, "migrate")
-    run("yarn", "install", "--frozen-lockfile", cwd=app / "posapp")
+    run("yarn", "install", "--frozen-lockfile", cwd=SOURCE / "posapp")
+    run("yarn", "build", cwd=SOURCE / "posapp")
     run("bench", "build", "--app", "easy_pos")
-    entry = app / "easy_pos" / "www" / "posapp.html"
-    if not entry.is_file() or "POS Inkasakti" not in entry.read_text():
-        run("yarn", "build", cwd=app / "posapp")
     run("bench", "--site", site, "clear-cache")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("site")
-    install(parser.parse_args().site)
+    site = parser.parse_args().site
+    bench = Path.cwd()
+    if Path(site).name != site or not (bench / "sites" / site / "site_config.json").is_file():
+        raise SystemExit("Jalankan dari direktori bench dengan nama site yang terdaftar.")
+    with (bench / "sites" / ".inkasakti-pos-install.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        install(bench, site)

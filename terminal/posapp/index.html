@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="manifest" href="/manifest.webmanifest" />
+		<meta name="theme-color" content="#ffba01" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+		<script>
+			(function () {
+				var stored = localStorage.getItem("easy-pos-theme");
+				var theme = stored === "dark" || stored === "light"
+					? stored
+					: (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+				document.documentElement.setAttribute("data-theme", theme);
+				document.documentElement.setAttribute("data-bs-theme", theme);
+			})();
+		</script>
+		<link rel="stylesheet" href="/assets/inkasakti_theme/css/tokens.css" />
+		<title>POS Inkasakti</title>
+	</head>
+	<body>
+		<div id="root"></div>
+		<script type="module" src="/src/main.jsx"></script>
+		<script>
+			window.csrf_token = "{{csrf_token}}";
+			window.pos_boot = {{boot | tojson}};
+		</script>
+	</body>
+</html>
