@@ -14,6 +14,9 @@
 				controller.save_and_checkout = checkoutWithDelivery;
 			}
 			loadPage.call(this, wrapper);
+			if (frappe.boot.versions?.easy_pos && wrapper.page) {
+				wrapper.page.add_inner_button("Terminal Inkasakti", () => window.location.assign("/posapp"));
+			}
 		});
 	};
 
@@ -46,19 +49,19 @@
 					default: invoice[mode] || "",
 					reqd: 1,
 				},
-				shippingField(recipient, "Nama penerima", "Data"),
-				shippingField(phone, "Nomor kontak", "Data"),
+				{ fieldname: recipient, label: "Nama pengambil / penerima", fieldtype: "Data", reqd: 1, default: invoice[recipient] },
+				{ fieldname: phone, label: "Nomor HP", fieldtype: "Data", reqd: 1, default: invoice[phone] },
 				shippingField(address, "Alamat pengiriman", "Small Text"),
 			],
 			primary_action_label: "Lanjut ke Pembayaran",
 			async primary_action(values) {
 				const shipping = Object.fromEntries(
 					[recipient, phone, address].map((field) => [
-						field, values[mode] === "Dikirim" ? (values[field] || "").trim() : "",
+						field, field !== address || values[mode] === "Dikirim" ? (values[field] || "").trim() : "",
 					]),
 				);
-				if (values[mode] === "Dikirim" && Object.values(shipping).some((value) => !value)) {
-					frappe.msgprint("Isi nama penerima, nomor kontak, dan alamat pengiriman.");
+				if (!shipping[recipient] || !shipping[phone] || (values[mode] === "Dikirim" && !shipping[address])) {
+					frappe.msgprint("Isi nama dan nomor HP. Untuk pesanan kirim, isi juga alamat pengiriman.");
 					return;
 				}
 				await pos.frm.set_value({ [mode]: values[mode], ...shipping });

@@ -26,15 +26,13 @@ def validate_before_submit(invoice, method=None):
 		return
 
 	mode = invoice.get("custom_ik_pos_fulfillment")
-	if mode == "Ambil Sendiri":
-		return
-	if mode != "Dikirim":
+	if mode not in ("Ambil Sendiri", "Dikirim"):
 		frappe.throw("Pilih Ambil Sendiri atau Dikirim sebelum checkout.")
 
-	fields = (
-		"custom_ik_pos_recipient",
-		"custom_ik_pos_phone",
-		"custom_ik_pos_address",
-	)
-	if any(not (invoice.get(field) or "").strip() for field in fields):
-		frappe.throw("Isi nama penerima, nomor kontak, dan alamat pengiriman sebelum checkout.")
+	for key, label in (("recipient", "Nama"), ("phone", "Nomor HP")):
+		if not (invoice.get(f"custom_ik_pos_{key}") or "").strip():
+			frappe.throw(f"{label} wajib diisi sebelum checkout.")
+	if mode == "Ambil Sendiri":
+		invoice.custom_ik_pos_address = ""
+	elif not (invoice.get("custom_ik_pos_address") or "").strip():
+		frappe.throw("Alamat pengiriman wajib diisi sebelum checkout.")
