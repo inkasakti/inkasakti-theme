@@ -1,6 +1,6 @@
 # Inkasakti HR v2 — brief UI dan fungsi app HR (`/hrms`)
 
-Tanggal: 2026-12-10 · Status: **fitur disetujui (1–22), menunggu konfirmasi pendekatan** · Versi target: 2.0.0
+Tanggal: 2026-12-10 · Status: **disetujui** (fitur 1–22, pendekatan B, alamat `/hrms`) · Versi target: 2.0.0
 
 Referensi UI: [Hia – HR Management Mobile App (Figma)](https://www.figma.com/design/gagQF0lOWYTx0DExszTRKV/Hia---HR-Management-Mobile-App?node-id=86-2234).
 Hia dipakai **hanya sebagai inspirasi layout dan fitur**, untuk semua app. Warna, font, dan aturan design system lainnya
@@ -139,6 +139,39 @@ Yang perlu ditambahkan ke repo untuk B:
 - `api/` per layar, misalnya `today()` untuk kartu beranda dan `activity()` untuk linimasa, dengan izin dicek di server.
 - Tes: Python dengan stub seperti sekarang, Node untuk logika layar, dan cek tampilan di ukuran HP.
 
+## Rencana kerja
+
+### Cara app v2 tampil di `/hrms`
+
+- `inject.py` sudah mencegat setiap halaman `/hrms` (`after_request`). Di v2, bila pengguna memenuhi saklar
+  di **Inkasakti HR Settings**, isi halaman diganti dengan pintu app v2. Pengguna lain tetap melihat app HRMS lama.
+- Saklar: **App HR v2 untuk** = *Tidak ada* / *Penguji* (role `HR v2 Tester`) / *Semua karyawan*.
+  Fase 1 dan 2 berjalan dengan *Penguji*. Fase 3 = pilih *Semua karyawan*. Kembali ke app lama = pilih *Tidak ada*,
+  tanpa deploy.
+- Alamat `/hr` tidak dipakai karena sudah dipakai HRMS untuk Roster.
+
+### Build
+
+- Kode sumber di `frontend/` (Vue 3 + frappe-ui + Vite, versi sama dengan HRMS v16).
+- Hasil build **disimpan di repo** (`inkasakti_theme/public/hr/`), seperti `vendor/mediapipe`. Server tidak perlu
+  Node atau `yarn`; pemasangan tetap `git pull`, `migrate`, `bench build`, `clear-cache`.
+- Tes memastikan hasil build ada dan sesuai versi di `__init__.py`.
+
+### Fase 1 (fitur 1–6, 9, 13, 14)
+
+1. Kerangka: `frontend/`, router dengan base `/hrms`, saklar v2 di `inject.py` + Inkasakti HR Settings, manifest PWA lama.
+2. Token: blok `[data-theme="dark"]` di `tokens.css`, tes kontras untuk pasangan warna mode gelap.
+3. Ikon garis baru di satu file ikon untuk app v2.
+4. Login + kepala layar + navigasi bawah (Beranda, Rekap, Absen, Aktivitas, Profil). Rekap dan Aktivitas tampil
+   "segera hadir" sampai fase 2.
+5. Beranda: kartu hari ini (API baru `inkasakti_theme.hr.api.today`), grid menu 4 × 2. Menu fase 2 membuka layar HRMS lama.
+6. Absen: layar pembuka, kamera (logika `selfie_camera.js` dipindah tanpa mengubah aturan), layar sukses.
+7. Kasbon: layar 1.4 dipindah ke app v2.
+8. Notifikasi dan Profil (data saya, ganti password, saklar mode gelap, keluar).
+9. Uji di HP dengan role `HR v2 Tester`, lalu rilis 2.0.0-fase1.
+
+Fase 2 disusun rinci setelah fase 1 dipakai penguji.
+
 ## Fitur yang disetujui
 
 Nomor sesuai daftar yang dipilih pemilik produk pada 2026-12-10.
@@ -180,8 +213,9 @@ pengenalan wajah, pilihan bahasa.
 2. **Absen tim dilihat oleh role `Manager`.** Role ini belum ada di situs, jadi dibuat lewat fixture di repo.
    Saat dipasang, role diberikan ke Claudya (HR-EMP-00001). Kalau manager berganti, HR cukup mencabut role dari orang lama
    dan memberikannya ke orang baru di User; kode tidak perlu diubah. Pemegang role melihat absen hari ini semua karyawan aktif.
-3. **Pendekatan:** B (saran), menunggu konfirmasi.
-4. **Alamat app:** tetap `/hrms`, diarahkan ke app v2 di fase 3 (saran), menunggu konfirmasi.
+3. **Pendekatan B:** app HP sendiri di `inkasakti_theme`. **Inti tetap HRMS**: data, DocType, aturan cuti, gaji,
+   dan persetujuan tetap milik HRMS. Yang diganti hanya tampilan dan alur di HP.
+4. **Alamat tetap `/hrms`.** Karyawan tidak perlu memasang ulang app di HP.
 
 ## Di luar cakupan v2
 
