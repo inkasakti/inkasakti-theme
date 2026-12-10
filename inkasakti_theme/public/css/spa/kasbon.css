@@ -1,0 +1,49 @@
+/* Kasbon screen in the HR app (js/kasbon.js). Needs tokens.css, which inject.py loads first. */
+.ik-ksb {
+  position: fixed; inset: 0; z-index: 40000; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--ik-canvas); color: var(--ik-text); font-family: var(--ik-font);
+}
+.ik-ksb[hidden], .ik-ksb [hidden] { display: none !important; /* the hidden attribute must beat display rules below */ }
+html.ik-ksb-open { overflow: hidden; }
+.ik-ksb header {
+  display: flex; align-items: center; justify-content: space-between; flex: none;
+  padding: calc(var(--ik-space-4) + env(safe-area-inset-top)) var(--ik-space-4) var(--ik-space-4);
+  background: var(--ik-night); color: var(--ik-text-on-dark); border-radius: 0 0 var(--ik-radius-lg) var(--ik-radius-lg);
+}
+.ik-ksb h2 { margin: 0; font-size: var(--ik-text-xl); font-weight: 700; font-stretch: var(--ik-wide); color: inherit; }
+.ik-ksb h3 { margin: 0 0 var(--ik-space-3); font-size: var(--ik-text-lg); font-weight: 600; }
+.ik-ksb .ik-ksb-close {
+  width: 44px; height: 44px; min-height: 44px; border: 0; border-radius: var(--ik-radius-pill); font-size: var(--ik-text-2xl); line-height: 1;
+  color: var(--ik-text-on-dark); background: var(--ik-hover-on-dark);
+}
+.ik-ksb-body {
+  flex: 1 1 auto; overflow-y: auto; display: grid; align-content: start; gap: var(--ik-space-5);
+  width: 100%; max-width: 560px; margin: 0 auto; box-sizing: border-box;
+  padding: var(--ik-space-5) var(--ik-space-4) calc(var(--ik-space-7) + env(safe-area-inset-bottom));
+}
+.ik-ksb-card, .ik-ksb ul { background: var(--ik-surface); border: 1px solid var(--ik-line); border-radius: var(--ik-radius-md); }
+.ik-ksb-form { display: grid; gap: var(--ik-space-3); padding: var(--ik-space-4); }
+.ik-ksb-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ik-space-3); }
+.ik-ksb label { display: grid; gap: var(--ik-space-1); font-size: var(--ik-text-sm); font-weight: 600; color: var(--ik-text-muted); }
+.ik-ksb :is(input, select, textarea) {
+  box-sizing: border-box; width: 100%; min-height: 48px; padding: var(--ik-space-2) var(--ik-space-3);
+  border: 1px solid var(--ik-field-line); border-radius: var(--ik-radius-sm); background: var(--ik-surface);
+  color: var(--ik-text); font: 400 var(--ik-text-lg) var(--ik-font);
+}
+.ik-ksb textarea { resize: none; min-height: 64px; }
+.ik-ksb-preview { min-height: 1.4em; margin: 0; font-size: var(--ik-text-md); font-weight: 600; }
+.ik-ksb-preview[data-tone="bad"] { color: var(--ik-danger); }
+.ik-ksb button { min-height: 48px; border-radius: var(--ik-radius-sm); font: 600 var(--ik-text-lg) var(--ik-font); border: 1px solid var(--ik-field-line); background: var(--ik-surface); color: var(--ik-text); }
+.ik-ksb button.ik-ksb-primary { border-color: var(--ik-yellow); background: var(--ik-yellow); color: var(--ik-black); }
+.ik-ksb button:disabled { opacity: .5; }
+.ik-ksb :is(button, input, select, textarea):focus-visible { outline: 0; box-shadow: var(--ik-focus); }
+.ik-ksb ul { list-style: none; margin: 0; padding: 0; }
+.ik-ksb li { display: flex; align-items: center; justify-content: space-between; gap: var(--ik-space-3); padding: var(--ik-space-4); font-size: var(--ik-text-md); }
+.ik-ksb li + li { border-top: 1px solid var(--ik-line); }
+.ik-ksb li small { display: block; margin-top: var(--ik-space-1); color: var(--ik-text-muted); font-size: var(--ik-text-sm); overflow-wrap: anywhere; }
+.ik-ksb li.ik-ksb-ask { flex-direction: column; align-items: stretch; }
+.ik-ksb-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ik-space-3); }
+.ik-ksb-empty { color: var(--ik-text-muted); }
+.ik-ksb-tag { flex: none; padding: var(--ik-space-1) var(--ik-space-3); border-radius: var(--ik-radius-pill); font-size: var(--ik-text-sm); font-weight: 600; background: var(--ik-yellow-soft); color: var(--ik-text); }
+.ik-ksb-tag[data-tone="ok"] { background: var(--ik-success-soft); color: var(--ik-success); }
+.ik-ksb-tag[data-tone="bad"] { background: var(--ik-danger-soft); color: var(--ik-danger); }

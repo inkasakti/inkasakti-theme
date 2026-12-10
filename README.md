@@ -116,7 +116,9 @@ Pinjaman karyawan yang dicicil dari gaji. Cari **Kasbon** di kolom pencarian, at
 Catatan:
 - Kasbon yang sudah mulai dipotong tidak bisa dibatalkan.
 - Atur akun (Accounts) komponen gaji **Kasbon** per perusahaan sebelum menjalankan Payroll Entry.
-- Belum tampil di app HR di HP (`/hrms`); pengajuan lewat desk.
+- **Di app HR (`/hrms`)**: tautan *Ajukan kasbon* di beranda (menggantikan *Request an Advance*) membuka layar Kasbon:
+  ajukan kasbon, lihat kasbon sendiri dan sisanya, dan (bagi atasan/HR) **Setujui** atau **Tolak** kasbon tim.
+  Bulan yang dipilih dipotong mulai tanggal 1 (gaji per bulan kalender). Uang muka (Employee Advance) tetap bisa dibuat dari desk.
 
 ## Struktur
 
@@ -143,6 +145,7 @@ inkasakti_theme/
     brand/              logo (mark.svg, logo.png, logo-horizontal*.png)
     hrms/               ikon dan splash app HR (dibuat oleh scripts/make_icons.py)
     js/selfie_*.js      layar kamera swafoto di app HR
+    js/kasbon.js        layar kasbon di app HR
     vendor/mediapipe/   deteksi wajah (Apache-2.0)
 docs/design-system.md   katalog token dan aturan pakai
 docs/preview.html       contoh visual tanpa ERPNext

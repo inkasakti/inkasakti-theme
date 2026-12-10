@@ -82,6 +82,9 @@ class InjectTest(unittest.TestCase):
 		self.assertIn(f'<script src="/assets/inkasakti_theme/js/selfie_core.js?v={v}"></script>', html)
 		self.assertIn(f'<script type="module" src="/assets/inkasakti_theme/js/selfie_camera.js?v={v}"></script>', html)
 		self.assertLess(html.index("selfie_core.js"), html.index("selfie_camera.js"))
+		self.assertIn(f'<link rel="stylesheet" href="/assets/inkasakti_theme/css/spa/kasbon.css?v={v}">', html)
+		self.assertIn(f'<script src="/assets/inkasakti_theme/js/kasbon.js?v={v}"></script>', html)
+		self.assertLess(html.index("selfie_core.js"), html.index("kasbon.js"))
 
 	def test_other_apps_without_camera(self):
 		html = self.run_hook(path="/pos")
