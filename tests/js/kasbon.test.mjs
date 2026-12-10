@@ -26,6 +26,13 @@ test("first deduction defaults to next month, across the year end", () => {
 	assert.equal(K.nextMonth(new Date(2027, 0, 31)), "2027-02");
 });
 
+test("deductions start on the 28th payday", () => {
+	assert.equal(K.PAYDAY, 28);
+	assert.equal(K.paydayLabel("2027-01"), "28 Jan 2027");
+	assert.equal(K.paydayLabel("2027-12"), "28 Des 2027");
+	assert.equal(K.paydayLabel(""), "");
+});
+
 test("status labels", () => {
 	assert.equal(K.statusLabel({ docstatus: 0 }).text, "Menunggu persetujuan");
 	assert.equal(K.statusLabel({ docstatus: 1, status: "Ditolak" }).tone, "bad");

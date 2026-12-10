@@ -124,7 +124,7 @@
    "fieldtype": "Date",
    "label": "Mulai potong gaji",
    "reqd": 1,
-   "description": "Tanggal di periode gaji pertama yang dipotong. Cicilan berikutnya tiap bulan."
+   "description": "Tanggal gajian pertama yang dipotong (gajian tiap tanggal 28). Cicilan berikutnya di tanggal yang sama tiap bulan."
   },
   {
    "fieldname": "reason",

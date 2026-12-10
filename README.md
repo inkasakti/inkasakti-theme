@@ -115,10 +115,11 @@ Pinjaman karyawan yang dicicil dari gaji. Cari **Kasbon** di kolom pencarian, at
 
 Catatan:
 - Kasbon yang sudah mulai dipotong tidak bisa dibatalkan.
+- Periode slip gaji di ERPNext harus memuat tanggal 28 bulan itu (bawaan Monthly: tanggal 1 sampai akhir bulan sudah cocok).
 - Atur akun (Accounts) komponen gaji **Kasbon** per perusahaan sebelum menjalankan Payroll Entry.
 - **Di app HR (`/hrms`)**: tautan *Ajukan kasbon* di beranda (menggantikan *Request an Advance*) membuka layar Kasbon:
   ajukan kasbon, lihat kasbon sendiri dan sisanya, dan (bagi atasan/HR) **Setujui** atau **Tolak** kasbon tim.
-  Bulan yang dipilih dipotong mulai tanggal 1 (gaji per bulan kalender). Uang muka (Employee Advance) tetap bisa dibuat dari desk.
+  Cicilan dipotong di **gajian tanggal 28** mulai bulan yang dipilih (`PAYDAY` di `kasbon/api.py` dan `js/kasbon.js`). Uang muka (Employee Advance) tetap bisa dibuat dari desk.
 
 ## Struktur
 

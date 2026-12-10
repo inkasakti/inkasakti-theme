@@ -5,6 +5,8 @@
 // Text is Indonesian: every employee account uses Indonesian.
 (function () {
 	const MAX = 36;
+	const PAYDAY = 28; // same as PAYDAY in inkasakti_theme/kasbon/api.py
+	const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
 	const digits = (s) => String(s == null ? "" : s).replace(/\D/g, "");
 	const parseAmount = (s) => Number(digits(s) || 0);
@@ -27,6 +29,12 @@
 		return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 	}
 
+	// "2027-01" -> "28 Jan 2027"
+	function paydayLabel(month) {
+		const m = /^(\d{4})-(\d{2})$/.exec(month || "");
+		return m ? `${PAYDAY} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : "";
+	}
+
 	function statusLabel(row) {
 		if (row.docstatus === 0) return { text: "Menunggu persetujuan", tone: "wait" };
 		if (row.status === "Ditolak") return { text: "Ditolak", tone: "bad" };
@@ -37,7 +45,7 @@
 	const shouldIntercept = (target) => !!(target && typeof target.closest === "function" && target.closest('a[href$="/employee-advances/new"]'));
 	const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-	window.ik_kasbon_core = { MAX, parseAmount, rupiah, preview, nextMonth, statusLabel, shouldIntercept, esc };
+	window.ik_kasbon_core = { MAX, PAYDAY, paydayLabel, parseAmount, rupiah, preview, nextMonth, statusLabel, shouldIntercept, esc };
 	if (typeof document === "undefined") return; // Node tests load only the helpers above
 
 	const API = "/api/method/inkasakti_theme.kasbon.api.";
@@ -98,6 +106,7 @@
 			refreshPreview();
 		});
 		form.installments.addEventListener("change", refreshPreview);
+		form.month.addEventListener("change", refreshPreview);
 		form.addEventListener("submit", submit);
 		$(".ik-ksb-close").addEventListener("click", close);
 		root.addEventListener("click", (e) => {
@@ -112,7 +121,8 @@
 		const form = $(".ik-ksb-form");
 		const p = preview(parseAmount(form.amount.value), form.installments.value);
 		const el = $(".ik-ksb-preview");
-		el.textContent = form.amount.value ? p.error || p.text : "";
+		const start = paydayLabel(form.month.value);
+		el.textContent = form.amount.value ? p.error || (start ? `${p.text}, mulai gajian ${start}` : p.text) : "";
 		el.dataset.tone = p.error ? "bad" : "";
 	}
 

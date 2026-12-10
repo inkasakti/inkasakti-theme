@@ -8,6 +8,7 @@ from inkasakti_theme.selfie.api import _employee
 
 PENDING, APPROVED, REJECTED = "Menunggu persetujuan", "Disetujui", "Ditolak"
 DECISIONS = {"approve": APPROVED, "reject": REJECTED}
+PAYDAY = 28  # the company pays salaries on the 28th; each installment is deducted on that payday
 HR_ROLES = {"HR Manager", "HR User", "System Manager"}
 MINE = ["name", "amount", "installments", "status", "docstatus", "repayment_status", "outstanding_amount", "posting_date", "reason"]
 TEAM = ["name", "employee", "employee_name", "amount", "installments", "first_deduction_date", "reason", "posting_date"]
@@ -26,8 +27,7 @@ def overview():
 
 @frappe.whitelist(methods=["POST"])
 def apply(amount, installments, month, reason):
-	"""month is YYYY-MM: deductions start on its 1st (calendar-month payroll)."""
-	# shortcut: day 1 of the month assumes payroll periods follow calendar months; add a day picker if payroll runs e.g. 26th-25th
+	"""month is YYYY-MM: deductions start on that month's payday (the 28th)."""
 	me = _employee()
 	reason = (reason or "").strip()
 	if not reason:
@@ -37,7 +37,7 @@ def apply(amount, installments, month, reason):
 		"employee": me.name,
 		"amount": flt(amount),
 		"installments": cint(installments),
-		"first_deduction_date": getdate(f"{month}-01"),
+		"first_deduction_date": getdate(f"{month}-{PAYDAY}"),
 		"reason": reason[:500],
 	}).insert()  # normal permissions: the Employee role may create its own kasbon
 	return {"name": doc.name}
