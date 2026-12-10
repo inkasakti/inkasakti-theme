@@ -96,6 +96,8 @@ def install(user="emp@inkasakti.co.id", roles=("Employee",), settings=None):
 	frappe.get_cached_doc = lambda doctype, name=None: frappe.settings_doc
 	frappe.doc_validators = {}
 	frappe.deleted = []
+	frappe.errors = []
+	frappe.log_error = lambda *a, **k: frappe.errors.append((a, k))
 	frappe.commits = 0
 
 	def throw(msg, exc=ValidationError, title=None):

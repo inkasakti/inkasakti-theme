@@ -33,3 +33,12 @@ def classify(s, lat, lon):
 		return PENDING, None
 	d = distance_m(s.office_lat, s.office_lon, lat, lon)
 	return (INSIDE if d <= s.office_radius_m else PENDING), d
+
+
+def label(d):
+	"""'120 m' or '3,2 km' (Indonesian decimal comma). None -> 'lokasi tidak terbaca'."""
+	if d is None:
+		return "lokasi tidak terbaca"
+	if d < 1000:
+		return f"{round(d)} m"
+	return f"{d / 1000:.1f}".replace(".", ",") + " km"
