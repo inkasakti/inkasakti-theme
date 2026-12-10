@@ -201,3 +201,14 @@ bench --site site1.local uninstall-app inkasakti_theme
 - **Font Archivo**: SIL Open Font License.
 
 Rincian lengkap ada di `NOTICE.md`.
+
+## App HR v2 (fase 1)
+
+App HP baru di alamat yang sama, `/hrms`. Inti tetap HRMS; yang baru hanya tampilan dan alur.
+
+- **Saklar:** Inkasakti HR Settings → **App HR v2 untuk**: *Tidak ada* (app lama), *Penguji* (user dengan role
+  `HR v2 Tester`), *Semua karyawan*. Kembali ke app lama cukup pilih *Tidak ada*, tanpa deploy.
+- **Isi fase 1:** beranda (absen hari ini, menu 4 × 2), absen swafoto dengan layar sukses, kasbon, notifikasi,
+  profil, mode gelap (Profil → Mode gelap). Menu lain membuka layar app lama (`/hrms/...?v1=1`).
+- **Tanpa build di server:** Vue dimuat dari `public/vendor/vue`; kode app ada di `public/hr/`.
+- Kode: `inkasakti_theme/hr/` (halaman dan API), `public/hr/` (app), `public/css/hr/app.css`.

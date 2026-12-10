@@ -86,9 +86,9 @@ class SettingsTest(unittest.TestCase):
 		self.assertEqual(h.required_apps, ["erpnext", "hrms"])
 		self.assertEqual(h.doc_events["Employee Checkin"]["validate"], "inkasakti_theme.selfie.rules.validate")
 		self.assertIn("inkasakti_theme.selfie.retention.purge", h.scheduler_events["daily"])
-		self.assertEqual(h.fixtures, [{"dt": "Custom Field", "filters": [["dt", "=", "Employee Checkin"], ["fieldname", "like", "ik_%"]]}])
+		self.assertIn({"dt": "Custom Field", "filters": [["dt", "=", "Employee Checkin"], ["fieldname", "like", "ik_%"]]}, h.fixtures)
 		self.assertEqual(h.doctype_js, {"Employee Checkin": "public/js/employee_checkin.js"})
-		self.assertEqual(__import__("inkasakti_theme").__version__, "1.4.1")
+		self.assertEqual(__import__("inkasakti_theme").__version__, "2.0.0")
 
 
 if __name__ == "__main__":

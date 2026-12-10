@@ -443,6 +443,7 @@ async function send() {
 		});
 		close();
 		toast(C.successMessage(result.log_type, result.status));
+		window.dispatchEvent(new CustomEvent("ik-selfie-done", { detail: result })); // HR v2 shows its success screen
 	} catch (error) {
 		// the token is single-use: start over so the next attempt gets a fresh one
 		const message = error.server ? error.message : T.network;

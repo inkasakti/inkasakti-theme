@@ -20,6 +20,7 @@ Kode sumber dirilis dengan lisensi MIT; lihat `LICENSE`.
 | Archivo (font) | © 2020 The Archivo Project Authors | SIL Open Font License 1.1 | `inkasakti_theme/public/fonts/` (lihat `OFL.txt`) |
 | employee_attendance_customization (panduan wajah swafoto, pola API foto) | © 2026 suhana-3311 | MIT | diadaptasi di `inkasakti_theme/public/js/selfie_camera.js` dan `inkasakti_theme/selfie/` |
 | MediaPipe Tasks Vision (bundle, wasm, model Face Landmarker) | © Google LLC | Apache License 2.0 | `inkasakti_theme/public/vendor/mediapipe/` (lihat `LICENSE-MEDIAPIPE.txt`) |
+| Vue 3.5.47 (`vue.esm-browser.prod.js`) | © Yuxi (Evan) You dan kontributor Vue | MIT | `inkasakti_theme/public/vendor/vue/` (lihat `LICENSE` di folder itu) |
 
 Nama dan logo FizMoh tidak dipakai di app ini.
 

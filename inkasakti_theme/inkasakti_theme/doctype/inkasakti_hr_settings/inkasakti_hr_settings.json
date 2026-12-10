@@ -19,7 +19,9 @@
   "office_longitude",
   "office_radius_m",
   "office_col",
-  "approval_notify_users"
+  "approval_notify_users",
+  "hr_v2_section",
+  "hr_v2_for"
  ],
  "fields": [
   {
@@ -112,11 +114,24 @@
    "label": "Penerima notifikasi tambahan",
    "default": "Administrator",
    "description": "Satu user per baris. Selain atasan karyawan, user ini ikut diberi tahu dan boleh menyetujui absen di luar area."
+  },
+  {
+   "fieldname": "hr_v2_section",
+   "fieldtype": "Section Break",
+   "label": "App HR v2"
+  },
+  {
+   "fieldname": "hr_v2_for",
+   "fieldtype": "Select",
+   "label": "App HR v2 untuk",
+   "options": "Tidak ada\nPenguji\nSemua karyawan",
+   "default": "Tidak ada",
+   "description": "Siapa yang melihat app HR v2 di /hrms. Penguji = user dengan role HR v2 Tester. Pilih Tidak ada untuk kembali ke app lama."
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-10 14:00:00.000000",
+ "modified": "2026-12-10 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Inkasakti Theme",
  "name": "Inkasakti HR Settings",

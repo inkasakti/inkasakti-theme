@@ -24,6 +24,14 @@ PAIRS = [
 	("--ik-info", "--ik-canvas", 4.5),
 	("--ik-text-on-dark", "--ik-danger", 4.5),
 	("--ik-text-on-dark", "--ik-night-raised", 4.5),
+	# HR v2 dark mode (data-ik-theme="dark"): surface = night-raised, canvas = night
+	("--ik-text-on-dark-muted", "--ik-night-raised", 4.5),
+	("--ik-yellow", "--ik-night-raised", 4.5),
+	("--ik-success-on-dark", "--ik-night-raised", 4.5),
+	("--ik-danger-on-dark", "--ik-night-raised", 4.5),
+	("--ik-info-on-dark", "--ik-night-raised", 4.5),
+	("--ik-success-on-dark", "--ik-night", 4.5),
+	("--ik-danger-on-dark", "--ik-night", 4.5),
 ]
 
 

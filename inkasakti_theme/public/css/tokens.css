@@ -55,6 +55,10 @@
   --ik-danger-soft: color-mix(in oklch, var(--ik-danger), white 88%);
   --ik-info: #2B5797;
   --ik-info-soft: color-mix(in oklch, var(--ik-info), white 88%);
+  /* status text on dark surfaces: each status colour mixed 50% with white (sRGB), for the HR v2 dark mode */
+  --ik-success-on-dark: #8EB59F;
+  --ik-danger-on-dark: #D9928E;
+  --ik-info-on-dark: #95ABCB;
 
   /* overlays */
   --ik-hover-on-dark: color-mix(in srgb, var(--ik-text-on-dark) 8%, transparent);
@@ -98,4 +102,26 @@
   --ik-ease: cubic-bezier(.2, .7, .2, 1);
   --ik-dur-fast: 120ms;
   --ik-dur: 200ms;
+}
+
+/* Dark mode of the HR v2 app (public/hr), switched by data-ik-theme on its root. Only aliases of the tokens above:
+   no new colours. The desk keeps Frappe's own dark mode, which uses data-theme, not this attribute. */
+[data-ik-theme="dark"] {
+  color-scheme: dark;
+  --ik-canvas: var(--ik-night);
+  --ik-surface: var(--ik-night-raised);
+  --ik-surface-sunk: var(--ik-night);
+  --ik-text: var(--ik-text-on-dark);
+  --ik-text-muted: var(--ik-text-on-dark-muted);
+  --ik-line: var(--ik-line-on-dark);
+  --ik-field-line: var(--ik-text-on-dark-muted);
+  --ik-yellow-ink: var(--ik-yellow);
+  --ik-yellow-soft: var(--ik-night);
+  --ik-success: var(--ik-success-on-dark);
+  --ik-success-soft: var(--ik-night);
+  --ik-danger: var(--ik-danger-on-dark);
+  --ik-danger-soft: var(--ik-night);
+  --ik-info: var(--ik-info-on-dark);
+  --ik-info-soft: var(--ik-night);
+  --ik-focus: 0 0 0 2px var(--ik-night), 0 0 0 4px var(--ik-yellow);
 }

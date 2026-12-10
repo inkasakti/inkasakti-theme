@@ -36,12 +36,27 @@ def brand_hr(html):
 	return re.sub(r'(rel="manifest" href=")[^"]*', rf"\g<1>{own}/manifest.webmanifest?v={V}", html)
 
 
+def _serve_v2(response, request):
+	"""Swap in the HR v2 app (inkasakti_theme/hr) when the switch in Inkasakti HR Settings says so. Never breaks /hrms."""
+	try:
+		from inkasakti_theme.hr import shell
+
+		page = shell.page_for(request)
+	except Exception:
+		return False
+	if page:
+		response.set_data(page)
+	return bool(page)
+
+
 def after_request(response=None, request=None):
 	try:
 		app = request.path.strip("/").split("/")[0]
 		if app not in APPS:
 			return
 		if response.status_code != 200 or response.mimetype != "text/html":
+			return
+		if app == "hrms" and _serve_v2(response, request):
 			return
 		html = response.get_data(as_text=True)
 		tags = links(app)
