@@ -1,9 +1,10 @@
 # Inkasakti HR v2 — brief UI dan fungsi app HR (`/hrms`)
 
-Tanggal: 2026-12-10 · Status: **draf untuk diputuskan** · Versi target: 2.0.0
+Tanggal: 2026-12-10 · Status: **fitur disetujui (1–22), menunggu konfirmasi pendekatan** · Versi target: 2.0.0
 
 Referensi UI: [Hia – HR Management Mobile App (Figma)](https://www.figma.com/design/gagQF0lOWYTx0DExszTRKV/Hia---HR-Management-Mobile-App?node-id=86-2234).
-Hia dipakai sebagai acuan **susunan layar dan alur**, bukan sebagai acuan warna atau font.
+Hia dipakai **hanya sebagai inspirasi layout dan fitur**, untuk semua app. Warna, font, dan aturan design system lainnya
+tetap memakai design system Inkasakti yang sudah ada.
 
 ## Aturan yang tidak boleh dilanggar
 
@@ -14,7 +15,7 @@ Hia dipakai sebagai acuan **susunan layar dan alur**, bukan sebagai acuan warna 
    (misalnya ikon `--ik-yellow-ink` di atas kotak `--ik-yellow-soft`).
 3. **Tidak ada file inti Frappe, ERPNext, atau HRMS yang diubah.** Semua lewat app `inkasakti_theme`, di-push ke GitHub.
 4. **Teks di layar memakai bahasa Indonesia** dan istilah perusahaan: Reimburse, Kasbon, Cuti, Absen.
-5. Mode gelap tetap di luar cakupan. Layar Dark Mode di Hia tidak dipakai, karena warna gelap belum ada di design system.
+5. **Mode gelap dibuat dari design system lama**, bukan dari warna Hia. Lihat [Mode gelap](#mode-gelap).
 
 ## Head to head: fitur sekarang vs Hia
 
@@ -42,7 +43,7 @@ Sekarang = HRMS v16 `/hrms` + Inkasakti Theme 1.4.1. Kolom **v2** berisi usulan.
 | Konseling | Tidak ada (desk: Employee Grievance) | Menu "Counseling" | **Fase 2**, sebagai "Pengaduan" ke Employee Grievance |
 | Kalender + acara | Daftar hari libur di dashboard Cuti | Kalender bulan, libur, agenda per jam, tambah acara | **Ambil kalender bulan** dengan hari libur dan cuti saya. Tambah acara: tidak, belum ada kebutuhan |
 | Notifikasi | Ada (lonceng, push) | Lonceng di beranda | **Tetap**, lonceng pindah ke kepala beranda seperti Hia |
-| Profil | Data karyawan, perusahaan, gaji, kontak, pengaturan, keluar | Menu: akun, notifikasi, face verification, PIN, bahasa, mode gelap, perusahaan, struktur | **Ambil susunan menu.** Isinya: data saya, ganti password, PIN slip gaji, notifikasi, keluar. Tanpa bahasa (semua Indonesia) dan tanpa mode gelap |
+| Profil | Data karyawan, perusahaan, gaji, kontak, pengaturan, keluar | Menu: akun, notifikasi, face verification, PIN, bahasa, mode gelap, perusahaan, struktur | **Ambil susunan menu.** Isinya: data saya, ganti password, PIN slip gaji, notifikasi, keluar. Plus saklar mode gelap. Tanpa pilihan bahasa (semua Indonesia) |
 
 ### Menu beranda v2
 
@@ -53,7 +54,7 @@ Grid 4 × 2. Kolom terakhir "Lainnya" membuka sisanya.
 | Cuti | Kalender |
 | Reimburse | Koreksi absen |
 | Kasbon | Tukar shift |
-| Slip gaji | Lainnya (cuti pengganti, uang muka, nanti: lembur, resign, pengaduan) |
+| Slip gaji | Lainnya (cuti pengganti) |
 
 Urutan berdasarkan seberapa sering dipakai. Ubah bila data pemakaian berkata lain.
 
@@ -90,6 +91,28 @@ Sketsa beranda:
 └───────────────────────────────────────┘
 ```
 
+## Mode gelap
+
+Mode gelap memakai warna yang **sudah ada** di `tokens.css`. Tidak ada warna atau font baru.
+
+| Peran | Mode terang | Mode gelap |
+|---|---|---|
+| Latar layar | `--ik-canvas` | `--ik-night` |
+| Kartu, daftar | `--ik-surface` | `--ik-night-raised` |
+| Teks utama | `--ik-text` | `--ik-text-on-dark` |
+| Teks kedua | `--ik-text-muted` | `--ik-text-on-dark-muted` |
+| Garis | `--ik-line` | `--ik-line-on-dark` |
+| Aksi utama | `--ik-yellow` + teks `--ik-black` | sama, tidak berubah |
+| Kepala layar | `--ik-night` | `--ik-black` (agar tetap terpisah dari latar) |
+
+Aturan:
+- Nilai mode gelap ditulis di `tokens.css` sebagai alias token yang ada, dalam satu blok `[data-theme="dark"]`.
+  File lain tetap hanya memakai `var(--ik-…)`.
+- Warna status (berhasil, ditolak, menunggu) di atas latar gelap dibuat dengan `color-mix` dari token yang ada,
+  dan harus lulus kontras WCAG AA di `tests/test_contrast.py`.
+- Pilihan tersimpan per pengguna (saklar di Profil). Bawaan mengikuti pengaturan HP.
+- Berlaku untuk app HR v2. Desk ERPNext tetap memakai mode gelap standar Frappe, seperti v1, kecuali diputuskan lain.
+
 ## Pendekatan teknis
 
 Layout Hia (grid, kartu menimpa kepala, tombol tengah) tidak bisa dibuat hanya dengan CSS di atas app HRMS,
@@ -104,10 +127,11 @@ karena susunan halaman HRMS ditentukan oleh komponen Vue-nya. Ada tiga cara:
 
 **Saran: B, bertahap.** `/hrms` tetap hidup sampai v2 lengkap, jadi karyawan tidak pernah kehilangan fitur.
 
-1. **Fase 1:** kerangka app, login, beranda, alur absen (memakai `inkasakti_theme.selfie.api`), aktivitas, profil, kasbon.
-   Menu lain sementara membuka layar yang sama di `/hrms`.
-2. **Fase 2:** cuti, reimburse, slip gaji (+ PIN), rekap, kalender, koreksi absen, tukar shift, persetujuan atasan.
-3. **Fase 3:** alamat `/hrms` diarahkan ke app v2. Lalu lembur, resign, pengaduan, sesuai keputusan.
+1. **Fase 1:** kerangka app, tampilan baru dan mode gelap, login, beranda (kartu hari ini, grid menu, navigasi),
+   alur absen, notifikasi, profil, kasbon. Fitur 1–6, 9, 13, 14. Menu lain sementara membuka layar yang sama di `/hrms`.
+2. **Fase 2:** cuti, reimburse, slip gaji + PIN, persetujuan atasan, absen tim, aktivitas, rekap, kalender,
+   koreksi absen, tukar shift, cuti pengganti. Fitur 7, 8, 10–12, 15–21.
+3. **Fase 3:** alamat `/hrms` diarahkan ke app v2.
 
 Yang perlu ditambahkan ke repo untuk B:
 - Folder `frontend/` (Vite + Vue 3 + frappe-ui), dibangun ke `inkasakti_theme/public/hr/` saat `bench build`.
@@ -115,15 +139,50 @@ Yang perlu ditambahkan ke repo untuk B:
 - `api/` per layar, misalnya `today()` untuk kartu beranda dan `activity()` untuk linimasa, dengan izin dicek di server.
 - Tes: Python dengan stub seperti sekarang, Node untuk logika layar, dan cek tampilan di ukuran HP.
 
-## Keputusan yang dibutuhkan
+## Fitur yang disetujui
 
-1. **Pendekatan:** B (saran), A, atau C?
-2. **PIN slip gaji:** perlu? Kalau ya, PIN 6 angka disimpan sebagai hash di server, dan HR bisa mengatur ulang.
-3. **Absen tim di beranda:** boleh dilihat atasan untuk anak buah langsung saja (saran), atau semua karyawan?
-4. **Fase 2:** mana yang paling dibutuhkan: lembur, resign, atau pengaduan?
-5. **Alamat app:** tetap `/hrms` (diarahkan di fase 3, saran) atau alamat baru, misalnya `/hr`?
+Nomor sesuai daftar yang dipilih pemilik produk pada 2026-12-10.
+
+| No | Fitur | Fase |
+|---|---|---|
+| 1 | Tampilan baru (layout Hia, design system Inkasakti, ikon garis baru) + mode gelap | 1 |
+| 2 | Kartu hari ini: jam masuk dan pulang + status lokasi | 1 |
+| 3 | Grid menu 4 × 2 | 1 |
+| 4 | Navigasi bawah dengan tombol Absen di tengah | 1 |
+| 5 | Absen swafoto + radius 350 m + persetujuan (logika 1.2 tetap) | 1 |
+| 6 | Layar pembuka dan layar sukses absen | 1 |
+| 7 | Cuti: ajukan, saldo, hari libur | 2 |
+| 8 | Reimburse | 2 |
+| 9 | Kasbon | 1 |
+| 10 | Slip gaji: daftar, detail, unduh PDF | 2 |
+| 11 | PIN slip gaji | 2 |
+| 12 | Persetujuan atasan (cuti, reimburse, kasbon, absen luar area) | 2 |
+| 13 | Notifikasi | 1 |
+| 14 | Profil | 1 |
+| 15 | Absen tim hari ini (role Manager) | 2 |
+| 16 | Aktivitas: satu linimasa + filter | 2 |
+| 17 | Rekap bulanan | 2 |
+| 18 | Kalender bulan: hari libur + cuti saya | 2 |
+| 19 | Koreksi absen | 2 |
+| 20 | Tukar shift | 2 |
+| 21 | Cuti pengganti | 2 |
+| 22 | Uang muka (Employee Advance) | Tidak di app HP; sudah diganti Kasbon. Tetap ada di desk |
+
+Ditunda: lembur, resign, konseling/pengaduan, unduh KPI, tambah acara, onboarding, login company URL,
+pengenalan wajah, pilihan bahasa.
+
+## Keputusan
+
+1. **PIN slip gaji = tanggal lahir, format DDMMYY** dari kolom *Date of Birth* di Employee
+   (contoh: lahir 24-04-1989, PIN `240489`). Tidak ada PIN yang disimpan terpisah; server membandingkan dengan data Employee.
+   Salah 5 kali berturut-turut: slip dikunci 15 menit. Catatan: tanggal lahir mudah diketahui rekan kerja,
+   jadi PIN ini penghalang ringan, bukan pengaman kuat.
+2. **Absen tim dilihat oleh role `Manager`.** Role ini belum ada di situs, jadi dibuat lewat fixture di repo.
+   Saat dipasang, role diberikan ke Claudya (HR-EMP-00001). Kalau manager berganti, HR cukup mencabut role dari orang lama
+   dan memberikannya ke orang baru di User; kode tidak perlu diubah. Pemegang role melihat absen hari ini semua karyawan aktif.
+3. **Pendekatan:** B (saran), menunggu konfirmasi.
+4. **Alamat app:** tetap `/hrms`, diarahkan ke app v2 di fase 3 (saran), menunggu konfirmasi.
 
 ## Di luar cakupan v2
 
-Mode gelap, pengenalan wajah (mencocokkan orang), slide pengenalan, login dengan company URL, tambah acara di kalender,
-dan perubahan warna atau font.
+Fitur yang ditunda di atas, dan perubahan warna atau font.
