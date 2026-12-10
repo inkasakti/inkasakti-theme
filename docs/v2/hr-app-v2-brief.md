@@ -1,6 +1,6 @@
 # Inkasakti HR v2 — brief UI dan fungsi app HR (`/hrms`)
 
-Tanggal: 2026-12-10 · Status: **disetujui** (fitur 1–22, pendekatan B, alamat `/hrms`) · Versi target: 2.0.0
+Tanggal: 2026-12-10 · Status: **fase 1 dan 2 selesai** (versi 2.1.0); app v2 dipakai semua karyawan · Versi target: 2.0.0
 
 Referensi UI: [Hia – HR Management Mobile App (Figma)](https://www.figma.com/design/gagQF0lOWYTx0DExszTRKV/Hia---HR-Management-Mobile-App?node-id=86-2234).
 Hia dipakai **hanya sebagai inspirasi layout dan fitur**, untuk semua app. Warna, font, dan aturan design system lainnya

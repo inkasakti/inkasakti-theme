@@ -17,6 +17,7 @@ def links(app):
 	tags = "".join(f'<link rel="stylesheet" href="{A}/css/{name}.css?v={V}">' for name in names)
 	if app == "hrms":
 		tags += f'<script src="{A}/js/hrms_install.js?v={V}"></script>'
+		tags += f'<script src="{A}/js/hrms_login.js?v={V}"></script>'  # old sign-in page: username label, reload into v2
 		# live selfie for check-in (inkasakti_theme/selfie): helpers first, then the camera module
 		tags += f'<script src="{A}/js/selfie_core.js?v={V}"></script>'
 		tags += f'<script type="module" src="{A}/js/selfie_camera.js?v={V}"></script>'

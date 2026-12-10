@@ -22,8 +22,8 @@ class ShellTest(unittest.TestCase):
 		self.assertTrue(w("Penguji", "a@x", ["HR v2 Tester"]))
 		self.assertFalse(w("Penguji", "a@x", ["Employee"]))
 		self.assertFalse(w("Penguji", "Guest", ["HR v2 Tester"]))
-		self.assertTrue(w("Semua karyawan", "Guest", []))
-		self.assertFalse(w("Semua karyawan", "a@x", [], legacy=True))
+		self.assertTrue(w("Semua karyawan", "a@x", []))
+		self.assertFalse(w("Semua karyawan", "Guest", []))  # signed out: the HRMS sign-in page
 
 	def test_render(self):
 		html = self.shell.render({"user": "a@x", "csrf_token": "t</script>"})
@@ -42,7 +42,7 @@ class ShellTest(unittest.TestCase):
 		self.assertEqual(field["options"].split("\n"), [self.shell.OFF, self.shell.TESTERS, self.shell.EVERYONE])
 		self.assertEqual(field["default"], self.shell.OFF)
 		roles = json.loads((root / "fixtures/role.json").read_text())
-		self.assertEqual([r["name"] for r in roles], [self.shell.TESTER_ROLE])
+		self.assertEqual([r["name"] for r in roles], [self.shell.TESTER_ROLE, "Manager"])
 
 
 class InjectV2Test(unittest.TestCase):

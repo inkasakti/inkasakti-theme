@@ -1,7 +1,7 @@
 """Serves the Inkasakti HR v2 app at /hrms instead of the HRMS app, for the users the switch in Inkasakti HR Settings names.
 
-Called from inject.after_request. Returns None to leave the HRMS page as it is: switch off, user not a tester, or ?v1=1
-(the v2 menu opens screens it does not have yet in the old app that way).
+Called from inject.after_request. Returns None to leave the HRMS page as it is: switch off, signed out (HRMS shows its
+sign-in page), or user not a tester.
 """
 
 import json
@@ -16,12 +16,11 @@ TESTER_ROLE = "HR v2 Tester"
 VUE = f"{A}/vendor/vue/vue.esm-browser.prod.js"
 
 
-def wants_v2(mode, user, roles, legacy=False):
-	if legacy or mode not in (TESTERS, EVERYONE):
+def wants_v2(mode, user, roles):
+	# guests get the HRMS sign-in page; public/js/hrms_login.js reloads into v2 after sign-in
+	if mode not in (TESTERS, EVERYONE) or user in (None, "", "Guest"):
 		return False
-	if mode == EVERYONE:
-		return True
-	return user not in (None, "", "Guest") and TESTER_ROLE in roles
+	return mode == EVERYONE or TESTER_ROLE in roles
 
 
 def render(boot):
@@ -49,10 +48,9 @@ def render(boot):
 
 
 def page_for(request):
-	legacy = bool(request.args.get("v1"))
 	mode = frappe.db.get_single_value("Inkasakti HR Settings", "hr_v2_for")
 	user = frappe.session.user
 	roles = frappe.get_roles(user) if user != "Guest" else []
-	if not wants_v2(mode, user, roles, legacy):
+	if not wants_v2(mode, user, roles):
 		return None
 	return render({"user": user, "csrf_token": frappe.sessions.get_csrf_token(), "version": V})

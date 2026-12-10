@@ -5,6 +5,7 @@ import re
 import frappe
 from frappe.utils import getdate, nowdate
 
+from inkasakti_theme.hr import month, requests
 from inkasakti_theme.selfie.api import _employee, _next_action
 
 PROFILE = ["name", "employee_name", "designation", "department", "company", "date_of_joining", "cell_number", "company_email", "image", "reports_to"]
@@ -36,7 +37,17 @@ def today():
 		"check_out": pick(last_out),
 		"next_action": _next_action(me.name),
 		"unread": frappe.db.count("Notification Log", {"for_user": frappe.session.user, "read": 0}),
+		"approvals": _count_pending(),
+		"is_manager": month.can_see_team(),
 	}
+
+
+def _count_pending():
+	try:
+		return len(requests.pending_rows())
+	except Exception:  # the home screen must open even if one request type is misconfigured
+		frappe.log_error(title="Inkasakti HR v2: hitung persetujuan gagal")
+		return 0
 
 
 @frappe.whitelist()

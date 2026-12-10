@@ -202,13 +202,22 @@ bench --site site1.local uninstall-app inkasakti_theme
 
 Rincian lengkap ada di `NOTICE.md`.
 
-## App HR v2 (fase 1)
+## App HR v2
 
-App HP baru di alamat yang sama, `/hrms`. Inti tetap HRMS; yang baru hanya tampilan dan alur.
+App HP baru di alamat yang sama, `/hrms`. Inti tetap HRMS: data, DocType, dan aturan cuti, gaji, dan persetujuan
+tidak berubah. Halaman masuk tetap halaman lama HRMS (bisa memakai email, username, atau nomor HP).
 
-- **Saklar:** Inkasakti HR Settings → **App HR v2 untuk**: *Tidak ada* (app lama), *Penguji* (user dengan role
-  `HR v2 Tester`), *Semua karyawan*. Kembali ke app lama cukup pilih *Tidak ada*, tanpa deploy.
-- **Isi fase 1:** beranda (absen hari ini, menu 4 × 2), absen swafoto dengan layar sukses, kasbon, notifikasi,
-  profil, mode gelap (Profil → Mode gelap). Menu lain membuka layar app lama (`/hrms/...?v1=1`).
+- **Saklar:** Inkasakti HR Settings → **App HR v2 untuk**: *Tidak ada* (app lama), *Penguji* (role `HR v2 Tester`),
+  *Semua karyawan*. Kembali ke app lama cukup pilih *Tidak ada*, tanpa deploy.
+- **Layar:** beranda, absen swafoto, rekap & kalender, aktivitas, profil + mode gelap, notifikasi, cuti, reimburse
+  (dengan foto struk), kasbon, slip gaji (PIN), koreksi absen, tukar shift, cuti pengganti, persetujuan, absen tim.
+- **PIN slip gaji:** tanggal lahir karyawan (DDMMYY). Salah 5 kali, terkunci 15 menit. Slip terbuka 10 menit.
+- **Persetujuan:** penyetuju = isian penyetuju HRMS di data karyawan (Leave/Expense/Shift Request Approver), kalau
+  kosong atasan (`reports_to`). HR Manager, HR User, dan System Manager bisa memutuskan semua pengajuan.
+- **Absen tim:** untuk role `Manager` (dan role HR). Migrate pertama memberi role ini ke Claudya; kalau manajer
+  berganti, pindahkan role di menu User.
+- **Cuti pengganti:** karyawan yang bekerja di hari libur mendapat jatah cuti pengganti setelah disetujui. Butuh
+  Holiday List dan Leave Type dengan *Is Compensatory*.
 - **Tanpa build di server:** Vue dimuat dari `public/vendor/vue`; kode app ada di `public/hr/`.
-- Kode: `inkasakti_theme/hr/` (halaman dan API), `public/hr/` (app), `public/css/hr/app.css`.
+- Kode: `inkasakti_theme/hr/` (halaman dan API), `public/hr/` (app), `public/css/hr/app.css`,
+  `public/js/hrms_login.js` (halaman masuk lama).

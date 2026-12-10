@@ -9,5 +9,16 @@
   "two_factor_auth": 0,
   "restrict_to_domain": null,
   "home_page": null
+ },
+ {
+  "doctype": "Role",
+  "role_name": "Manager",
+  "name": "Manager",
+  "desk_access": 1,
+  "disabled": 0,
+  "is_custom": 0,
+  "two_factor_auth": 0,
+  "restrict_to_domain": null,
+  "home_page": null
  }
 ]

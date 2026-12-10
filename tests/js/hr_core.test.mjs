@@ -7,7 +7,8 @@ test("route", () => {
 	assert.deepEqual(C.route("/hrms"), { name: "" });
 	assert.deepEqual(C.route("/hrms/"), { name: "" });
 	assert.deepEqual(C.route("/hrms/absen"), { name: "absen" });
-	assert.deepEqual(C.route("/hrms/leave-application/new"), { legacy: true });
+	assert.deepEqual(C.route("/hrms/slip"), { name: "slip" });
+	assert.deepEqual(C.route("/hrms/leave-application/new"), { name: "" }); // old HRMS paths land on home
 });
 
 test("dates and clock", () => {
@@ -35,10 +36,38 @@ test("theme and badge", () => {
 	assert.equal(C.badge(120), "99+");
 });
 
-test("menu: every icon exists, legacy links open the old app", () => {
+test("menu: every item opens a v2 screen, none the old app", () => {
 	for (const m of [...C.MENU, ...C.MORE]) {
 		assert.ok(ICONS[m.icon], m.icon);
-		if (m.href) assert.match(m.href, /^\/hrms\/.+\?v1=1$/);
+		assert.ok(m.action || C.ROUTES.includes(m.to), m.id);
+		assert.equal(m.href, undefined);
 	}
 	assert.equal(C.MENU.length, 8);
+});
+
+test("forms", () => {
+	for (const kind of Object.keys(C.FORMS)) assert.ok(C.ROUTES.includes(kind), kind);
+	const d = C.blankForm("cuti");
+	assert.equal(C.missing("cuti", d), "Jenis cuti");
+	d.leave_type = "Sick Leave";
+	assert.equal(C.missing("cuti", d), "");
+	d.to_date = "2000-01-01";
+	assert.equal(C.missing("cuti", d), "Sampai");
+	assert.equal(C.missing("reimburse", { ...C.blankForm("reimburse"), expense_type: "Food", amount: 5000 }), "");
+	assert.equal(C.parseMoney("Rp 1.250.000"), 1250000);
+	assert.equal(C.rupiah(1250000), "Rp 1.250.000");
+});
+
+test("calendar", () => {
+	const w = C.weeks("2026-12");
+	assert.equal(w[0][0], null); // 1 Dec 2026 is a Tuesday, Monday first
+	assert.equal(w[0][1], "2026-12-01");
+	assert.ok(w.every((row) => row.length === 7));
+	assert.equal(C.shiftMonth("2026-01", -1), "2025-12");
+	assert.equal(C.monthLabel("2026-12"), "Desember 2026");
+	assert.equal(C.span("2026-12-03|2026-12-05"), "3 Des - 5 Des 2026");
+	assert.equal(C.dayMark({ in: "x", late: true }), "late");
+	assert.equal(C.dayMark({ leave: "Sick", in: "x" }), "leave");
+	assert.equal(C.dayMark({ holiday: "Natal" }), "holiday");
+	assert.equal(C.pinDigits("24-04-89x"), "240489");
 });

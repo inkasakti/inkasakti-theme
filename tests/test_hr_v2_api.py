@@ -1,0 +1,107 @@
+import datetime as dt
+import importlib
+import sys
+import unittest
+
+from tests import frappe_stub
+from tests.helpers import load_app_module
+
+EMP = "emp@inkasakti.co.id"
+
+
+def load(name, user=EMP, roles=("Employee",)):
+	frappe = frappe_stub.install(user=user, roles=roles)
+	for m in [m for m in sys.modules if m.startswith(("inkasakti_theme.hr", "inkasakti_theme.kasbon"))]:
+		del sys.modules[m]
+	load_app_module("brand")
+	return frappe, importlib.import_module(f"inkasakti_theme.hr.{name}")
+
+
+class PayslipPinTest(unittest.TestCase):
+	def setUp(self):
+		self.frappe, self.p = load("payslip")
+		self.p._employee = lambda: frappe_stub._dict(name="HR-EMP-1")
+		self.frappe.db.lookup = lambda doctype, filters, fieldname, *a: dt.date(1989, 4, 24) if fieldname == "date_of_birth" else None
+		self.p._slips = lambda employee: [{"name": "SAL-1"}]
+
+	def test_pin_is_birth_date(self):
+		self.assertEqual(self.p.pin_of("1989-04-24"), "240489")
+		self.assertIsNone(self.p.pin_of(None))
+
+	def test_unlock_and_lock(self):
+		self.assertEqual(self.p.slips(), {"locked": True})
+		with self.assertRaises(self.frappe.PermissionError):
+			self.p.slip("SAL-1")
+		self.assertEqual(self.p.unlock("240489")["slips"], [{"name": "SAL-1"}])
+		self.assertFalse(self.p.slips()["locked"])
+		self.frappe.clock.now += dt.timedelta(seconds=self.p.UNLOCK_SECONDS)
+		self.assertTrue(self.p.slips()["locked"])
+
+	def test_five_wrong_pins_lock_the_screen(self):
+		for left in (4, 3, 2, 1):
+			with self.assertRaisesRegex(self.frappe.ValidationError, f"Sisa {left}"):
+				self.p.unlock("111111")
+		with self.assertRaisesRegex(self.frappe.ValidationError, "15 menit"):
+			self.p.unlock("111111")
+		with self.assertRaisesRegex(self.frappe.ValidationError, "15 menit"):
+			self.p.unlock("240489")  # even the right PIN waits
+		self.frappe.clock.now += dt.timedelta(seconds=self.p.LOCK_SECONDS)
+		self.assertFalse(self.p.unlock("240489")["locked"])
+
+	def test_missing_birth_date(self):
+		self.frappe.db.lookup = lambda *a: None
+		with self.assertRaisesRegex(self.frappe.ValidationError, "Tanggal lahir"):
+			self.p.unlock("240489")
+
+
+class RequestStatusTest(unittest.TestCase):
+	def setUp(self):
+		self.frappe, self.r = load("requests")
+
+	def test_status_labels(self):
+		s = self.r.status_of
+		self.assertEqual(s("cuti", {"status": "Open"}), ("Menunggu persetujuan", "wait"))
+		self.assertEqual(s("cuti", {"status": "Approved"})[1], "ok")
+		self.assertEqual(s("reimburse", {"approval_status": "Approved", "status": "Paid"}), ("Dibayar", "ok"))
+		self.assertEqual(s("reimburse", {"approval_status": "Rejected"})[1], "bad")
+		self.assertEqual(s("shift", {"status": "Draft"})[1], "wait")
+		self.assertEqual(s("koreksi", {"docstatus": 0})[1], "wait")
+		self.assertEqual(s("pengganti", {"docstatus": 2}), ("Ditolak", "bad"))
+
+	def test_every_kind_has_a_form_and_open_filter(self):
+		self.assertEqual(set(self.r.KINDS), set(self.r.OPEN))
+		self.assertEqual(set(self.r.KINDS) | {"kasbon", "absen"}, set(self.r.LABEL))
+
+	def test_unknown_kind_and_decision(self):
+		with self.assertRaises(self.frappe.ValidationError):
+			self.r.decide("cuti", "X", "maybe")
+		with self.assertRaises(self.frappe.ValidationError):
+			self.r.decide("lembur", "X", "approve")
+
+	def test_self_approval_refused(self):
+		doc = frappe_stub._dict(employee="HR-EMP-1", leave_approver="boss@x")
+		self.frappe.db.lookup = lambda doctype, filters, fieldname, *a: EMP if fieldname == "user_id" else None
+		self.assertFalse(self.r.can_decide("cuti", doc, EMP))
+		self.assertTrue(self.r.can_decide("cuti", doc, "boss@x"))
+		self.assertFalse(self.r.can_decide("cuti", doc, "other@x"))
+
+
+class MonthTest(unittest.TestCase):
+	def setUp(self):
+		self.frappe, self.m = load("month")
+
+	def test_month_range(self):
+		self.assertEqual(self.m.month_range("2026-02"), (dt.date(2026, 2, 1), dt.date(2026, 2, 28)))
+		self.assertEqual(self.m.month_range("2028-02-10"), (dt.date(2028, 2, 1), dt.date(2028, 2, 29)))
+
+	def test_late(self):
+		start = dt.timedelta(hours=8, minutes=30)
+		self.assertFalse(self.m.is_late("2026-12-10 08:30:00", start))
+		self.assertTrue(self.m.is_late("2026-12-10 08:31:00", start))
+		self.assertFalse(self.m.is_late("2026-12-10 09:00:00", None))
+
+	def test_team_needs_manager(self):
+		with self.assertRaises(self.frappe.PermissionError):
+			self.m.team()
+		self.frappe.roles = ["Employee", "Manager"]
+		self.assertTrue(self.m.can_see_team())

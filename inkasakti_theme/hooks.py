@@ -32,5 +32,5 @@ scheduler_events = {"daily": ["inkasakti_theme.selfie.retention.purge"]}
 doctype_js = {"Employee Checkin": "public/js/employee_checkin.js"}
 fixtures = [
 	{"dt": "Custom Field", "filters": [["dt", "=", "Employee Checkin"], ["fieldname", "like", "ik_%"]]},
-	{"dt": "Role", "filters": [["name", "in", ["HR v2 Tester"]]]},  # sees the HR v2 app at /hrms (inkasakti_theme/hr)
+	{"dt": "Role", "filters": [["name", "in", ["HR v2 Tester", "Manager"]]]},  # HR v2: tester of the app at /hrms; Manager sees team attendance
 ]
