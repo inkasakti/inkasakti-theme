@@ -44,6 +44,7 @@ const InvoiceDetailPage = () => {
   const formatCurrency = useCurrencyFormatter([invoice?.currency]);
   const companyCurrency = usePOSSessionStore((s) => s.companyCurrency);
   const sessionCompany = usePOSSessionStore((s) => s.openingDetail?.company);
+  const printFormat = usePOSSessionStore((s) => s.printFormat);
   const [loadedName, setLoadedName] = useState(null);
   const loading = loadedName !== name;
 
@@ -109,8 +110,10 @@ const InvoiceDetailPage = () => {
 
   const money = (value) => formatCurrency(value, invoice?.currency);
 
+  // Reprint with the same receipt format the checkout uses (POS Profile → print_format).
   const openPrintView = () => {
-    window.open(`/printview?doctype=Sales%20Invoice&name=${encodeURIComponent(name)}`, "_blank");
+    const formatParam = printFormat ? `&format=${encodeURIComponent(printFormat)}` : "";
+    window.open(`/printview?doctype=Sales%20Invoice&name=${encodeURIComponent(name)}${formatParam}`, "_blank");
   };
 
   const handleCancel = async () => {
