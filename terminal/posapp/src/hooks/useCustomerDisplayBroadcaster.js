@@ -41,8 +41,9 @@ const useCustomerDisplayBroadcaster = () => {
 		});
 		return {
 			customerName,
-			items: cartItems.map(({ item_code, qty, rate, amount }) => ({
+			items: cartItems.map(({ item_code, item_name, qty, rate, amount }) => ({
 				item_code,
+				item_name,
 				qty,
 				rate,
 				amount,

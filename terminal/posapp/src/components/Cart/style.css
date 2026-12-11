@@ -17,6 +17,26 @@
     overflow: hidden;
 }
 
+.cart-section-card .card-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cart-section-card .card-body > :not(.cart-items-section) {
+  flex-shrink: 0;
+}
+
+.cart-items-section {
+  flex: 1 0 88px;
+  min-height: 0;
+}
+
+.cart-lines-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
 /* Fixed right-hand cart panel from tablet width up — scales down smoothly
    instead of snapping to full-width, so the terminal keeps its two-pane
    layout on iPad-class devices instead of squashing the items grid. */
@@ -230,6 +250,19 @@
   border-radius: var(--radius-sm);
 }
 
+.cart-discount > summary {
+  cursor: pointer;
+}
+
+.cart-discount[open] {
+  padding-block-end: 8px;
+}
+
+.cart-discount-row > div,
+.cart-coupon-row > div {
+  min-width: 0;
+}
+
 /* The common Field components wrap their control in a `.pos-field` div with a
    default margin-bottom (see FieldShell) — that's fine on a form but overflows
    these dense inline rows, so it's neutralized within each row's own scope. */
@@ -304,22 +337,13 @@
    customer/discount/coupon blocks can't squeeze the line list to a sliver, and
    the totals + Pay actions stay pinned to the bottom. */
 @media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
-  .cart-section-card .card-body {
-    overflow-y: auto;
-    overscroll-behavior: contain;
+  .cart-items-section {
+    flex: none;
   }
 
-  .cart-section-card .card-body > * {
-    flex-shrink: 0;
-  }
-
-  .cart-section-card .cart-items-section {
-    flex: none !important;
-  }
-
-  .cart-section-card .cart-lines-scroll {
-    flex: none !important;
-    overflow: visible !important;
+  .cart-lines-scroll {
+    flex: none;
+    overflow: visible;
   }
 
   .cart-section-card .cart-totals {

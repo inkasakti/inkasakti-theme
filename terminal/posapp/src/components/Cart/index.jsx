@@ -364,6 +364,7 @@ const Cart = ({ onSaleComplete }) => {
             item.price_list_rate || flt(flt(item.rate) + flt(item.discount_amount)) || flt(item.rate);
           return {
             item_code: item.item_code,
+            item_name: item.item_name || meta.item_name,
             qty: item.qty,
             rate: item.rate,
             amount: item.amount,
@@ -509,7 +510,7 @@ const Cart = ({ onSaleComplete }) => {
           </div>
 
           {/* ── Cart Items ── */}
-          <div className="d-flex flex-column cart-items-section" style={{ flex: 1, minHeight: 0 }}>
+          <div className="d-flex flex-column cart-items-section">
 
             {/* Toolbar */}
             <div className="d-flex align-items-center justify-content-between px-3 pt-2 pb-1">
@@ -523,7 +524,7 @@ const Cart = ({ onSaleComplete }) => {
             </div>
 
             {/* List */}
-            <div className="overflow-auto cart-lines-scroll" style={{ flex: 1, minHeight: 0 }}>
+            <div className="cart-lines-scroll">
               {cartItems.length === 0 ? (
                 <div className="d-flex flex-column align-items-center justify-content-center text-muted gap-2 py-5">
                   <i className="bi bi-cart-x" style={{ fontSize: 28, opacity: 0.3 }} />
@@ -534,6 +535,7 @@ const Cart = ({ onSaleComplete }) => {
                 <div className="cart-lines">
                   {cartItems.map((item, index) => {
                     const expanded = expandedIndex === index;
+                    const itemName = tData(item.item_name || item.item_code);
                     return (
                       <div key={`item-${index}`} className={`cart-line-wrap ${expanded ? "expanded" : ""}`}>
                         <div
@@ -557,8 +559,8 @@ const Cart = ({ onSaleComplete }) => {
                           </div>
 
                           <div className="cart-line-info">
-                            <div className="cart-line-name" dir="auto" title={item.item_code}>
-                              {item.item_code}
+                            <div className="cart-line-name" dir="auto" title={itemName}>
+                              {itemName}
                             </div>
                             <div className="cart-line-meta">
                               {__("{rate} each", { rate: formatAmount(item.rate) })}
@@ -720,13 +722,14 @@ const Cart = ({ onSaleComplete }) => {
           </div>
 
           {/* ── Discount ── */}
-          <div className="px-3 pt-2 pb-2 border-top">
-            <p className="cart-section-label mb-2">{__("Order Discount")}</p>
+          <details className="cart-discount px-3 border-top">
+            <summary className="cart-section-label py-2">{__("Order Discount")}</summary>
             <div className="d-flex gap-2 cart-discount-row">
               <div style={{ flex: 1.4 }}>
                 <SelectField
                   size="sm"
                   className="cart-discount-select"
+                  aria-label={__("Apply on…")}
                   placeholder={__("Apply on…")}
                   value={discountOn}
                   onChange={setDiscountOn}
@@ -741,6 +744,7 @@ const Cart = ({ onSaleComplete }) => {
                 <NumberField
                   size="sm"
                   className="cart-discount-input"
+                  aria-label={__("Order Discount")}
                   placeholder="0"
                   min={0}
                   max={100}
@@ -762,6 +766,7 @@ const Cart = ({ onSaleComplete }) => {
                 <TextField
                   size="sm"
                   placeholder={__("Coupon code")}
+                  aria-label={__("Coupon code")}
                   value={couponInput}
                   onChange={setCouponInput}
                   onKeyDown={(e) => {
@@ -804,7 +809,7 @@ const Cart = ({ onSaleComplete }) => {
                 {couponError}
               </div>
             )}
-          </div>
+          </details>
 
           {freeItems.length > 0 && (
             <div className="px-3 pt-1 pb-2">
@@ -817,7 +822,7 @@ const Cart = ({ onSaleComplete }) => {
                 >
                   <span>
                     <i className="bi bi-gift-fill me-1" style={{ color: "var(--color-success-text)" }} />
-                    {item.item_code} × {item.qty}
+                    {tData(item.item_name || item.item_code)} × {item.qty}
                   </span>
                   <span style={{ color: "var(--color-success-text)" }}>{__("FREE")}</span>
                 </div>

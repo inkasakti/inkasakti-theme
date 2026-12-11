@@ -68,6 +68,7 @@ const useCartStore = create((set, get) => ({
 					item.item_code === item_code && !item.has_serial_no && !item.has_batch_no
 						? {
 								...item,
+								item_name: meta.item_name || item.item_name,
 								qty: item.qty + addedQty,
 								rate,
 								base_price_list_rate: rate,
@@ -79,6 +80,7 @@ const useCartStore = create((set, get) => ({
 					...items,
 					{
 						item_code,
+						item_name: meta.item_name,
 						qty: addedQty,
 						rate,
 						amount: flt(addedQty * rate, precision),

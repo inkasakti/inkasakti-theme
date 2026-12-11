@@ -46,11 +46,12 @@ const Topbar = ({ title, searchValue, onSearchChange, searchPlaceholder, onScanC
           <span className="pos-topbar-title">{tLabel(__, title)}</span>
           {onSearchChange && (
             <div className={onScanClick ? "pos-search has-scan" : "pos-search"}>
-              <i className="bi bi-search" />
+              <i className="bi bi-search pos-search-icon" aria-hidden="true" />
               <input
                 type="text"
                 className={onScanClick ? "has-scan-btn" : ""}
                 placeholder={searchPlaceholder ? __(searchPlaceholder) : __("Search...")}
+                aria-label={searchPlaceholder ? __(searchPlaceholder) : __("Search...")}
                 value={searchValue}
                 onChange={(e) => onSearchChange(e.target.value)}
               />
@@ -62,7 +63,7 @@ const Topbar = ({ title, searchValue, onSearchChange, searchPlaceholder, onScanC
                   aria-label={__("Scan with camera")}
                   onClick={onScanClick}
                 >
-                  <i className="bi bi-upc-scan" />
+                  <i className="bi bi-upc-scan" aria-hidden="true" />
                 </button>
               )}
             </div>

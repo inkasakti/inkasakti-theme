@@ -1,5 +1,5 @@
 import { formatCurrency } from "../../utils/format";
-import { useTranslation } from "../../translation";
+import { tData, useTranslation } from "../../translation";
 
 // currencyFormat ({ symbol, number_format, symbol_on_right }) comes from the
 // Terminal's broadcast snapshot (hooks/useCustomerDisplayBroadcaster.js).
@@ -17,7 +17,7 @@ const CartView = ({ snapshot }) => {
       <div className="customer-display-items">
         {items.map((item, idx) => (
           <div className="customer-display-item-row" key={`${item.item_code}-${idx}`}>
-            <div className="customer-display-item-name" dir="auto">{item.item_code}</div>
+            <div className="customer-display-item-name" dir="auto">{tData(item.item_name || item.item_code)}</div>
             <div className="customer-display-item-qty">× {item.qty}</div>
             <div className="customer-display-item-amount">{formatAmount(item.amount, currencyFormat, precision)}</div>
           </div>

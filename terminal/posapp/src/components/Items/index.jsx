@@ -54,7 +54,7 @@ const ItemCard = memo(({ item, qty, inCart, onAdd, onIncrement, onDecrement, mon
       )}
 
       <div className="pos-item-icon">
-        {item.image ? <img src={item.image} alt={item.item_code} /> : <i className="bi bi-box-seam" />}
+        {item.image ? <img src={item.image} alt="" /> : <i className="bi bi-box-seam" />}
       </div>
 
       <button type="button" className="pos-item-name" dir="auto" disabled={outOfStock || missingPrice}
@@ -186,6 +186,7 @@ const Items = ({ selectedGroup, searchText = "", onSearchResolved }) => {
           openOpeningModal();
         } else {
           addItem(item.item_code, item.rate, 1, {
+            item_name: item.item_name,
             has_serial_no: item.has_serial_no,
             has_batch_no: item.has_batch_no,
             serial_no: item.serial_no ?? "",
@@ -257,6 +258,7 @@ const Items = ({ selectedGroup, searchText = "", onSearchResolved }) => {
       }
       const qty = itemQty[item.item_code] ?? 1;
       addItem(item.item_code, item.rate, qty, {
+        item_name: item.item_name,
         has_serial_no: item.has_serial_no,
         has_batch_no: item.has_batch_no,
         item_tax_template: item.item_tax_template,
@@ -275,6 +277,7 @@ const Items = ({ selectedGroup, searchText = "", onSearchResolved }) => {
   const addVariantToCart = useCallback(
     (variant, qty) => {
       addItem(variant.item_code, variant.rate, qty, {
+        item_name: variant.item_name,
         has_serial_no: variant.has_serial_no,
         has_batch_no: variant.has_batch_no,
         item_tax_template: variant.item_tax_template,
