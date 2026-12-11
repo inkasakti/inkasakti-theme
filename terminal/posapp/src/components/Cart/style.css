@@ -28,6 +28,7 @@
 
 .cart-items-section {
   flex: 1 0 88px;
+  min-height: 0;
 }
 
 .cart-lines-scroll {
