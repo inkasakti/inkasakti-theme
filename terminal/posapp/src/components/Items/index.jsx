@@ -26,6 +26,8 @@ const AUTO_ADD_MATCH_TYPES = new Set(["barcode", "serial_no", "batch_no", "item_
 const ItemCard = memo(({ item, qty, inCart, onAdd, onIncrement, onDecrement, money }) => {
   const { __ } = useTranslation();
   const missingPrice = !item.has_variants && !(Number(item.rate) > 0);
+  // Prices come from the open shift's POS Profile price list: none before a shift opens.
+  const shiftOpen = usePOSSessionStore((s) => Boolean(s.priceList));
   const hasStock = item.stock !== null && item.stock !== undefined;
   const outOfStock = hasStock && item.stock <= 0;
   // One row per unit — "+" would imply bumping an existing row's qty, which
@@ -67,7 +69,7 @@ const ItemCard = memo(({ item, qty, inCart, onAdd, onIncrement, onDecrement, mon
           ) : (
             <>
               <span className={`pos-item-price ${missingPrice ? "muted" : ""}`}>
-                {missingPrice ? "Harga belum ada" : price}
+                {missingPrice ? (shiftOpen ? __("No price yet") : __("Open a shift to see prices")) : price}
               </span>
               {!missingPrice && (
                 <div className="pos-item-stepper" onClick={(e) => e.stopPropagation()}>

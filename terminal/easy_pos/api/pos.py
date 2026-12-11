@@ -289,9 +289,12 @@ def _save_sales_invoice(invoice: dict, opening_details: dict, ep_offline_id: str
 	}
 
 	# Pickup or delivery, plus the customer's Address to ship to. Name and phone come from the Customer itself
-	# (inkasakti_theme.pos_delivery checks them on submit).
+	# (inkasakti_theme.pos_delivery checks them on submit). Also the cashier's order note, and, on a partial
+	# payment (POS Profile "Allow Partial Payment"), the date the rest is due.
 	fulfillment = {
-		field: invoice[field] for field in ("custom_ik_pos_fulfillment", "shipping_address_name") if field in invoice
+		field: invoice[field]
+		for field in ("custom_ik_pos_fulfillment", "shipping_address_name", "remarks", "due_date")
+		if field in invoice
 	}
 	if invoice.get("sales_invoice"):
 		sales_invoice = frappe.get_doc("Sales Invoice", invoice.get("sales_invoice"))

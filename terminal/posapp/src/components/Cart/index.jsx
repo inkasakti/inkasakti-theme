@@ -19,7 +19,7 @@ import db from "../../engine/db";
 import InvoicePay from "../InvoicePay";
 import NewCustomerModal from "../Customer/NewCustomerModal";
 import DraftPickerModal from "./DraftPickerModal";
-import { LinkField, TextField, SelectField, NumberField, CurrencyField, AlertModal } from "../common";
+import { LinkField, TextField, SelectField, NumberField, CurrencyField, AlertModal, Modal } from "../common";
 import { flt, roundCurrency } from "../../utils/number";
 import useCustomerDisplayBroadcaster from "../../hooks/useCustomerDisplayBroadcaster";
 import useCurrencyFormatter from "../../hooks/useCurrencyFormatter";
@@ -110,6 +110,9 @@ const Cart = ({ onSaleComplete }) => {
   const [validationError, setValidationError] = useState("");
   const [couponInput, setCouponInput] = useState("");
   const [couponError, setCouponError] = useState("");
+  const [couponOpen, setCouponOpen] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [noteInput, setNoteInput] = useState("");
   const [pricingLoading, setPricingLoading] = useState(false);
   // Set when a cart line matches a Product Discount (free item) Pricing Rule
   // that only the server can resolve (see the pricing effect below), and that
@@ -362,6 +365,7 @@ const Cart = ({ onSaleComplete }) => {
         fulfillment: {
           custom_ik_pos_fulfillment: doc.custom_ik_pos_fulfillment || "",
           shipping_address_name: doc.shipping_address_name || "",
+          remarks: doc.remarks || "",
         },
         name: doc.name,
         customer: doc.customer,
@@ -771,41 +775,30 @@ const Cart = ({ onSaleComplete }) => {
               </div>
             )}
 
-            <div className="d-flex align-items-center gap-2 mt-2 cart-coupon-row">
-              <div style={{ flex: 1 }}>
-                <TextField
-                  size="sm"
-                  placeholder={__("Coupon code")}
-                  value={couponInput}
-                  onChange={setCouponInput}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") setCouponCode(couponInput.trim());
-                  }}
-                />
-              </div>
+            {/* Coupon and order note: two buttons, each edited in its own modal. */}
+            <div className="cart-extras mt-2">
               <button
                 type="button"
-                className="pos-btn pos-btn-secondary"
-                style={{ height: 30, fontSize: 11.5, padding: "0 10px" }}
-                onClick={() => setCouponCode(couponInput.trim())}
-                disabled={pricingLoading || !couponInput.trim()}
+                className={`cart-extra-btn${couponCode ? " is-set" : ""}`}
+                onClick={() => {
+                  setCouponInput(couponCode);
+                  setCouponOpen(true);
+                }}
               >
-                {__("Apply")}
+                <Icon name="ticket-percent" />
+                <span className="text-truncate">{couponCode || __("Add coupon")}</span>
               </button>
-              {couponCode && (
-                <button
-                  type="button"
-                  className="cart-clear-btn"
-                  title={__("Remove coupon")}
-                  onClick={() => {
-                    setCouponCode("");
-                    setCouponInput("");
-                    setCouponError("");
-                  }}
-                >
-                  <Icon name="x-lg" />
-                </button>
-              )}
+              <button
+                type="button"
+                className={`cart-extra-btn${fulfillment.remarks ? " is-set" : ""}`}
+                onClick={() => {
+                  setNoteInput(fulfillment.remarks || "");
+                  setNoteOpen(true);
+                }}
+              >
+                <Icon name="notebook-pen" />
+                <span className="text-truncate">{fulfillment.remarks ? __("Edit note") : __("Add note")}</span>
+              </button>
             </div>
             {couponCode && !couponError && (
               <div style={{ fontSize: 10.5, color: "var(--color-success-text)" }} className="mt-1">
@@ -818,6 +811,7 @@ const Cart = ({ onSaleComplete }) => {
                 {couponError}
               </div>
             )}
+            {fulfillment.remarks && <p className="cart-note-preview mt-1 mb-0">{fulfillment.remarks}</p>}
           </div>
 
           {freeItems.length > 0 && (
@@ -994,6 +988,95 @@ const Cart = ({ onSaleComplete }) => {
         onClose={() => setValidationError("")}
         message={validationError}
       />
+
+      <Modal
+        open={couponOpen}
+        title={__("Coupon")}
+        subtitle={__("Enter the coupon code from the customer.")}
+        onClose={() => setCouponOpen(false)}
+        footer={
+          <>
+            {couponCode && (
+              <button
+                type="button"
+                className="pos-btn pos-btn-secondary me-auto"
+                onClick={() => {
+                  setCouponCode("");
+                  setCouponInput("");
+                  setCouponError("");
+                  setCouponOpen(false);
+                }}
+              >
+                {__("Remove coupon")}
+              </button>
+            )}
+            <button type="button" className="pos-btn pos-btn-secondary" onClick={() => setCouponOpen(false)}>
+              {__("Cancel")}
+            </button>
+            <button
+              type="button"
+              className="pos-btn pos-btn-primary"
+              disabled={pricingLoading || !couponInput.trim()}
+              onClick={() => {
+                setCouponCode(couponInput.trim());
+                setCouponOpen(false);
+              }}
+            >
+              {__("Apply")}
+            </button>
+          </>
+        }
+      >
+        <TextField
+          label={__("Coupon code")}
+          placeholder={__("Coupon code")}
+          value={couponInput}
+          onChange={setCouponInput}
+          autoFocus
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && couponInput.trim()) {
+              setCouponCode(couponInput.trim());
+              setCouponOpen(false);
+            }
+          }}
+        />
+      </Modal>
+
+      <Modal
+        open={noteOpen}
+        title={__("Order note")}
+        subtitle={__("Saved on the invoice.")}
+        onClose={() => setNoteOpen(false)}
+        footer={
+          <>
+            <button type="button" className="pos-btn pos-btn-secondary" onClick={() => setNoteOpen(false)}>
+              {__("Cancel")}
+            </button>
+            <button
+              type="button"
+              className="pos-btn pos-btn-primary"
+              onClick={() => {
+                const remarks = noteInput.trim();
+                useCartStore.setState(({ fulfillment: current }) => ({ fulfillment: { ...current, remarks } }));
+                setNoteOpen(false);
+              }}
+            >
+              {__("Save note")}
+            </button>
+          </>
+        }
+      >
+        <TextField
+          label={__("Note")}
+          placeholder={__("e.g. deliver in the afternoon, call before arriving")}
+          value={noteInput}
+          onChange={setNoteInput}
+          multiline
+          rows={4}
+          maxLength={500}
+          autoFocus
+        />
+      </Modal>
     </div>
   );
 };

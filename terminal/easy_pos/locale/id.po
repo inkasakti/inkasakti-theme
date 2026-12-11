@@ -2033,7 +2033,7 @@ msgstr ""
 
 #: posapp/src/pages/ItemPriceDetailPage.jsx:252
 msgid "Note"
-msgstr ""
+msgstr "Catatan"
 
 #: posapp/src/pages/SyncPage.jsx:173
 msgid "Nothing queued — every offline sale on this device has synced."
@@ -3594,3 +3594,57 @@ msgstr "Kurangi jumlah"
 
 msgid "Add to cart"
 msgstr "Tambah ke keranjang"
+
+msgid "No price yet"
+msgstr "Harga belum ada"
+
+msgid "Open a shift to see prices"
+msgstr "Buka shift untuk lihat harga"
+
+msgid "Add coupon"
+msgstr "Tambah kupon"
+
+msgid "Add note"
+msgstr "Tambah catatan"
+
+msgid "Edit note"
+msgstr "Ubah catatan"
+
+msgid "Coupon"
+msgstr "Kupon"
+
+msgid "Enter the coupon code from the customer."
+msgstr "Masukkan kode kupon dari pelanggan."
+
+msgid "Order note"
+msgstr "Catatan pesanan"
+
+msgid "Saved on the invoice."
+msgstr "Disimpan di faktur."
+
+msgid "Save note"
+msgstr "Simpan catatan"
+
+msgid "e.g. deliver in the afternoon, call before arriving"
+msgstr "Mis. kirim sore hari, telepon sebelum tiba"
+
+msgid "Payment must cover the full total. Turn on Allow Partial Payment in the POS Profile to take a down payment."
+msgstr "Pembayaran harus lunas. Aktifkan Izinkan Pembayaran Sebagian di Profil POS untuk menerima DP."
+
+msgid "The settle-by date can't be before today."
+msgstr "Tanggal pelunasan tidak boleh sebelum hari ini."
+
+msgid "Save Down Payment"
+msgstr "Simpan DP"
+
+msgid "Partial payment (down payment)"
+msgstr "Bayar sebagian (DP)"
+
+msgid "The remaining {amount} is recorded as the customer's receivable. Collect it on delivery, then record it as a Payment Entry."
+msgstr "Sisa {amount} dicatat sebagai piutang pelanggan. Tagih saat barang diantar, lalu catat sebagai Payment Entry."
+
+msgid "Settle by"
+msgstr "Lunas paling lambat"
+
+msgid "Remaining (receivable)"
+msgstr "Sisa (piutang)"

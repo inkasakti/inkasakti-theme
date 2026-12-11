@@ -237,9 +237,67 @@
   margin-bottom: 0;
 }
 
-.cart-discount-row .pos-field,
-.cart-coupon-row .pos-field {
+.cart-discount-row .pos-field {
   margin-bottom: 0;
+}
+
+/* Coupon and order note: two equal buttons, each opening its own modal. */
+.cart-extras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.cart-extra-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px dashed var(--color-border-input);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.cart-extra-btn:hover {
+  border-color: var(--color-text-secondary);
+  color: var(--color-text-primary);
+}
+
+.cart-extra-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.cart-extra-btn.is-set {
+  border-style: solid;
+  border-color: var(--color-primary);
+  background: var(--color-primary-tint-soft);
+  color: var(--color-text-primary);
+}
+
+.cart-extra-btn svg {
+  flex: none;
+}
+
+.cart-note-preview {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .cart-discount-select,
