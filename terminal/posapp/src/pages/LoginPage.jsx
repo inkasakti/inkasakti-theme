@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import useAuthStore from "../store/authStore";
 import useLanguageStore from "../store/languageStore";
 import { LANGUAGES, useTranslation } from "../translation";
-import { TextField, CheckboxField, SelectField } from "../components/common";
+import { TextField, SelectField } from "../components/common";
 
 const LoginPage = () => {
   const { __ } = useTranslation();
@@ -15,7 +15,6 @@ const LoginPage = () => {
 
   const [usr, setUsr] = useState("");
   const [pwd, setPwd] = useState("");
-  const [rememberDevice, setRememberDevice] = useState(false);
   const [showPwd, setShowPwd] = useState(false);
   const [fieldError, setFieldError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -98,19 +97,6 @@ const LoginPage = () => {
                 disabled={submitting}
               />
 
-              <div className="pos-login-row">
-                <CheckboxField
-                  dense
-                  label={__("Remember this device")}
-                  checked={rememberDevice}
-                  onChange={setRememberDevice}
-                  className="pos-login-remember"
-                />
-                <button type="button" className="pos-login-link">
-                  {__("Forgot password?")}
-                </button>
-              </div>
-
               <button
                 type="submit"
                 className="pos-btn pos-btn-primary w-100"
@@ -128,16 +114,6 @@ const LoginPage = () => {
                 )}
               </button>
             </form>
-
-            <div className="pos-login-divider">
-              <div className="pos-login-divider-line" />
-              <span className="pos-login-divider-label">{__("New here")}</span>
-              <div className="pos-login-divider-line" />
-            </div>
-
-            <button type="button" className="pos-btn pos-btn-secondary w-100">
-              <i className="bi bi-person-plus" /> {__("Create an account")}
-            </button>
           </div>
         </div>
       </div>

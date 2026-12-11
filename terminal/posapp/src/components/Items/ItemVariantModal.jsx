@@ -136,7 +136,7 @@ const ItemVariantModal = ({ templateItem, onClose, onAdd }) => {
                   <div className="d-flex align-items-center justify-content-between">
                     <div>
                       <div style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--color-text-muted)" }}>
-                        {resolvedVariant.item_code}
+                        {tData(resolvedVariant.item_name || resolvedVariant.item_code)}
                       </div>
                       <div className="fw-semibold">
                         {resolvedVariant.rate === null || resolvedVariant.rate === undefined
