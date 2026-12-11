@@ -1,0 +1,742 @@
+/* frappe-ui conventions (control sizes, label ladder, dialog anatomy, thin scrollbars, segmented
+   tabs) drawn in Inkasakti tokens (inkasakti_theme/public/css/tokens.css, docs/design-system.md).
+   Loaded after components.css, so these rules win on source order. Values come from var(--ik-*)
+   only; the tokens flip for dark mode on their own (html[data-theme="dark"]). */
+
+:root {
+  font-family: var(--ik-font);
+  color: var(--ik-text);
+  background: var(--ik-canvas);
+}
+
+body {
+  font-size: var(--ik-text-md);
+  line-height: 1.4;
+  color: var(--ik-text);
+  background: var(--ik-canvas);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Icons (components/common/Icon.jsx): Frappe's Lucide sprite inside an <i> ── */
+.pos-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+}
+.pos-icon svg {
+  display: block;
+}
+
+/* ── Scrollbars: thin, rounded, quiet until hovered (frappe-ui ScrollArea) ── */
+.pos-scroll,
+.cart-lines-scroll,
+.modal-body,
+.pos-user-menu {
+  scrollbar-gutter: stable;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-button {
+  display: none; /* no arrow buttons */
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ik-text) 18%, transparent);
+  border: 3px solid transparent; /* inset the thumb so it reads 4px wide */
+  background-clip: padding-box;
+  border-radius: var(--ik-radius-pill);
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--ik-text) 36%, transparent);
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ik-text) 22%, transparent) transparent;
+  }
+}
+
+/* Category row: one line of tabs, scrollbar only while the pointer is over it. */
+.pos-category-row {
+  display: flex;
+  gap: var(--ik-space-2);
+  overflow-x: auto;
+  padding-bottom: var(--ik-space-2);
+  scroll-snap-type: x proximity;
+  scrollbar-gutter: auto;
+}
+.pos-category-row::-webkit-scrollbar {
+  height: 8px;
+}
+.pos-category-row::-webkit-scrollbar-thumb {
+  background-color: transparent;
+}
+.pos-category-row:hover::-webkit-scrollbar-thumb,
+.pos-category-row:focus-within::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--ik-text) 22%, transparent);
+}
+
+/* ── Category tabs: pill chips; the chosen one is ink, so the Pay button stays the only yellow ── */
+.pos-category-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--ik-line);
+  border-radius: var(--ik-radius-pill);
+  background: var(--ik-surface);
+  color: var(--ik-text);
+  font: 500 var(--ik-text-sm) / 1 var(--ik-font);
+  white-space: nowrap;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: border-color var(--ik-dur-fast) var(--ik-ease), background var(--ik-dur-fast) var(--ik-ease);
+}
+.pos-category-chip:hover {
+  border-color: var(--ik-field-line);
+}
+.pos-category-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--ik-focus);
+}
+.pos-category-chip span,
+.pos-category-chip i {
+  color: inherit;
+  font-size: inherit;
+}
+.pos-category-chip img {
+  width: 16px;
+  height: 16px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.pos-category-chip.active {
+  background: var(--ik-text);
+  border-color: var(--ik-text);
+  color: var(--ik-canvas);
+  font-weight: 600;
+}
+
+/* ── Item grid ── */
+.pos-items-panel {
+  padding: 0;
+  overflow: hidden;
+}
+.pos-items-scroll {
+  padding: var(--ik-space-4);
+}
+
+/* Card: square photo on top, name, then price with the quantity beside it. */
+.pos-item-card {
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--ik-surface);
+  border: 1px solid var(--ik-line);
+  border-radius: var(--ik-radius-md);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--ik-dur-fast) var(--ik-ease);
+}
+.pos-item-card:hover {
+  border-color: var(--ik-field-line);
+}
+.pos-item-card.in-cart {
+  border-color: var(--ik-text);
+  box-shadow: inset 0 0 0 1px var(--ik-text);
+}
+.pos-item-card.out-of-stock {
+  cursor: not-allowed;
+}
+.pos-item-card.out-of-stock .pos-item-media img {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.pos-item-media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ik-surface-sunk);
+  color: var(--ik-text-muted);
+  font-size: 32px;
+}
+.pos-item-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pos-item-badge,
+.pos-item-stock {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--ik-radius-pill);
+  background: color-mix(in srgb, var(--ik-surface) 92%, transparent);
+  color: var(--ik-text);
+  font: 500 var(--ik-text-xs) / 1 var(--ik-font);
+  box-shadow: var(--ik-shadow-1);
+}
+.pos-item-badge {
+  top: var(--ik-space-2);
+  inset-inline-start: var(--ik-space-2);
+  padding: 0 6px;
+}
+.pos-item-stock {
+  bottom: var(--ik-space-2);
+  inset-inline-start: var(--ik-space-2);
+}
+.pos-item-stock.out {
+  background: var(--ik-danger-soft);
+  color: var(--ik-danger);
+}
+
+/* Fixed height: Items/index.jsx CARD_BODY_HEIGHT(_MOBILE) virtualizes rows with it. */
+.pos-item-body {
+  height: 92px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--ik-space-1);
+  padding: 10px 12px 12px;
+}
+
+.pos-item-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ik-text);
+  font: 500 var(--ik-text-sm) / 1.35 var(--ik-font);
+  text-align: start;
+  cursor: inherit;
+  overflow-wrap: anywhere;
+}
+.pos-item-name:disabled {
+  color: var(--ik-text-muted);
+}
+
+.pos-item-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ik-space-2);
+  min-height: 28px;
+}
+.pos-item-price {
+  font: 700 var(--ik-text-md) / 1.2 var(--ik-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--ik-text);
+  white-space: nowrap;
+}
+.pos-item-price.muted {
+  font-weight: 500;
+  font-size: var(--ik-text-xs);
+  color: var(--ik-text-muted);
+  white-space: normal;
+}
+
+.pos-item-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  cursor: default;
+}
+.pos-item-stepper button {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--ik-line);
+  border-radius: var(--ik-radius-pill);
+  background: var(--ik-surface);
+  color: var(--ik-text);
+  font-size: 14px;
+  cursor: pointer;
+}
+.pos-item-stepper button:hover:not(:disabled) {
+  border-color: var(--ik-text);
+}
+.pos-item-stepper button.add {
+  border-color: var(--ik-text);
+  background: var(--ik-text);
+  color: var(--ik-canvas);
+}
+.pos-item-stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.pos-item-stepper span {
+  min-width: 22px;
+  text-align: center;
+  font: 600 var(--ik-text-sm) / 1 var(--ik-font);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+  .pos-items-scroll {
+    padding: var(--ik-space-2);
+  }
+  .pos-item-body {
+    height: 136px;
+  }
+  .pos-item-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pos-item-stepper {
+    justify-content: space-between;
+  }
+  .pos-item-stepper button {
+    width: 40px;
+    height: 40px;
+  }
+  .pos-item-stepper button.add {
+    flex: 1;
+  }
+  .pos-item-stepper span:only-child,
+  .pos-item-stepper button.add:only-child {
+    width: 100%;
+  }
+}
+
+/* ── Form controls: frappe-ui FormControl anatomy, Inkasakti input rules ── */
+.pos-field {
+  margin-bottom: var(--ik-space-4);
+}
+.pos-field-label {
+  display: block;
+  margin-bottom: 6px;
+  font: 500 var(--ik-text-sm) / 1.35 var(--ik-font);
+  color: var(--ik-text-muted);
+}
+.pos-field-required {
+  margin-inline-start: 2px;
+  color: var(--ik-danger);
+}
+.pos-field-help,
+.pos-field-error {
+  margin-top: 6px;
+  font: 400 var(--ik-text-xs) / 1.4 var(--ik-font);
+  color: var(--ik-text-muted);
+}
+.pos-field-error {
+  color: var(--ik-danger);
+}
+
+.form-control,
+.form-select,
+.form-control-sm,
+.form-select-sm {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--ik-field-line);
+  border-radius: var(--ik-radius-sm);
+  background-color: var(--ik-surface);
+  color: var(--ik-text);
+  font: 400 var(--ik-text-md) / 1.4 var(--ik-font);
+  box-shadow: none;
+  transition: border-color var(--ik-dur-fast) var(--ik-ease), box-shadow var(--ik-dur-fast) var(--ik-ease);
+}
+textarea.form-control {
+  padding: 8px 12px;
+  line-height: 1.45;
+  resize: vertical;
+}
+.form-select {
+  padding-inline-end: 32px;
+  background-position: right 10px center;
+}
+.form-control::placeholder {
+  color: var(--ik-text-muted);
+  opacity: 0.75;
+}
+.form-control:hover:not(:disabled):not(:focus),
+.form-select:hover:not(:disabled):not(:focus) {
+  border-color: var(--ik-text);
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--ik-text);
+  background-color: var(--ik-surface);
+  color: var(--ik-text);
+  box-shadow: 0 0 0 3px var(--ik-yellow-soft) !important; /* index.css removes Bootstrap's focus shadow with !important */
+  outline: none;
+}
+.form-control:disabled,
+.form-select:disabled,
+.form-control[readonly]:disabled {
+  border-color: var(--ik-line);
+  background-color: var(--ik-surface-sunk);
+  color: var(--ik-text-muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.form-control.is-invalid,
+.form-select.is-invalid {
+  border-color: var(--ik-danger);
+}
+
+/* Prefix / suffix boxes join the field instead of reading as separate grey blocks. */
+.input-group > .input-group-text,
+.input-group > .btn-outline-secondary {
+  min-height: 36px;
+  border: 1px solid var(--ik-field-line);
+  background: var(--ik-surface);
+  color: var(--ik-text-muted);
+  font-size: var(--ik-text-md);
+}
+.input-group > .input-group-text {
+  padding-inline: 10px 4px;
+  border-inline-end: 0;
+}
+.input-group > .input-group-text + .form-control {
+  border-inline-start: 0;
+  padding-inline-start: 6px;
+}
+.input-group > .btn-outline-secondary:hover {
+  background: var(--ik-surface-sunk);
+  color: var(--ik-text);
+}
+.input-group:focus-within > .input-group-text,
+.input-group:focus-within > .btn-outline-secondary,
+.input-group:focus-within > .form-control {
+  border-color: var(--ik-text);
+}
+.input-group:focus-within > .form-control:focus {
+  box-shadow: none !important; /* the ring goes on the whole group below */
+}
+.input-group:focus-within {
+  border-radius: var(--ik-radius-sm);
+  box-shadow: 0 0 0 3px var(--ik-yellow-soft);
+}
+.input-group:has(> .form-control:disabled) > .input-group-text {
+  border-color: var(--ik-line);
+  background: var(--ik-surface-sunk);
+}
+
+.form-check-input {
+  border-color: var(--ik-field-line);
+}
+.form-check-input:checked {
+  background-color: var(--ik-text);
+  border-color: var(--ik-text);
+}
+.form-check-input:focus {
+  box-shadow: var(--ik-focus);
+}
+
+/* Section heading inside a dialog form (e.g. "Pelanggan" / "Alamat pengiriman"). */
+.ik-form-section {
+  margin: 0 0 var(--ik-space-3);
+  font: 600 var(--ik-text-md) / 1.3 var(--ik-font);
+  color: var(--ik-text);
+}
+
+/* ── Buttons (frappe-ui Button: sm/md heights, 8px radius) ── */
+.pos-btn {
+  height: 36px;
+  padding: 0 14px;
+  gap: 6px;
+  border-radius: var(--ik-radius-sm);
+  font: 600 var(--ik-text-md) / 1 var(--ik-font);
+  transition: background var(--ik-dur-fast) var(--ik-ease), border-color var(--ik-dur-fast) var(--ik-ease);
+}
+.pos-btn-primary {
+  background: var(--ik-yellow);
+  color: var(--ik-black);
+}
+.pos-btn-primary:hover:not(:disabled) {
+  background: var(--ik-yellow-strong);
+}
+.pos-btn-secondary {
+  border: 1px solid var(--ik-field-line);
+  background: var(--ik-surface);
+  color: var(--ik-text);
+  font-weight: 500;
+}
+.pos-btn-secondary:hover:not(:disabled) {
+  border-color: var(--ik-text);
+  background: var(--ik-surface);
+}
+.pos-btn:focus-visible,
+.pos-icon-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--ik-focus);
+}
+.pos-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-color: var(--ik-line);
+  border-radius: var(--ik-radius-sm);
+  color: var(--ik-text);
+}
+
+/* ── Dialog (frappe-ui Dialog anatomy) ── */
+.modal-backdrop.show {
+  background: var(--ik-black);
+  opacity: 0.45;
+}
+.modal-content {
+  border: 0;
+  border-radius: var(--ik-radius-md);
+  background: var(--ik-surface);
+  color: var(--ik-text);
+  box-shadow: var(--ik-shadow-2) !important; /* Bootstrap's .shadow utility sets box-shadow with !important */
+}
+.modal-header {
+  align-items: flex-start;
+  padding: var(--ik-space-5) var(--ik-space-5) var(--ik-space-3);
+  border-bottom: 0 !important; /* Modal.jsx adds Bootstrap's .border-bottom utility (!important) */
+}
+.modal-title {
+  font: 700 var(--ik-text-xl) / 1.25 var(--ik-font);
+  font-stretch: var(--ik-wide);
+  color: var(--ik-text);
+}
+.modal-header .text-muted {
+  color: var(--ik-text-muted) !important; /* Bootstrap's .text-muted utility is !important */
+  font-size: var(--ik-text-sm) !important; /* Modal.jsx sets an inline-sized subtitle; utility wins otherwise */
+}
+.modal-header .btn-close {
+  width: 28px;
+  height: 28px;
+  margin: -2px -4px 0 auto;
+  padding: 0;
+  border-radius: var(--ik-radius-sm);
+  background-size: 12px;
+  opacity: 0.6;
+}
+.modal-header .btn-close:hover {
+  opacity: 1;
+  background-color: var(--ik-surface-sunk);
+}
+.modal-body {
+  padding: var(--ik-space-2) var(--ik-space-5) var(--ik-space-3);
+}
+.modal-footer {
+  gap: var(--ik-space-2);
+  padding: var(--ik-space-3) var(--ik-space-5) var(--ik-space-5);
+  border-top: 0 !important; /* Modal.jsx adds Bootstrap's .border-top utility (!important) */
+}
+.modal-footer > * {
+  margin: 0;
+}
+
+/* ── Cart panel (Cart/style.css loads after this file, hence the .cart-section prefix) ── */
+.cart-section .cart-section-card {
+  border-color: var(--ik-line);
+  border-radius: var(--ik-radius-md);
+}
+.cart-section .cart-header-bar {
+  min-height: 48px;
+  border-bottom-color: var(--ik-line);
+}
+/* Sentence case, quiet label (frappe-ui "text-sm ink-gray-5"), never ALL CAPS (design-system.md). */
+.cart-section .cart-section-label,
+.cart-section .cart-detail-label {
+  font: 500 var(--ik-text-sm) / 1.35 var(--ik-font);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ik-text-muted);
+}
+.cart-section .cart-lines-scroll {
+  overscroll-behavior: contain;
+}
+.cart-section .cart-line {
+  gap: var(--ik-space-3);
+  padding: var(--ik-space-2);
+  border-radius: var(--ik-radius-sm);
+}
+.cart-section .cart-line-name {
+  font: 500 var(--ik-text-sm) / 1.35 var(--ik-font);
+}
+.cart-section .cart-line-meta,
+.cart-section .cart-line-amount,
+.cart-section .cart-line-qty span {
+  font-family: var(--ik-font);
+  font-variant-numeric: tabular-nums;
+}
+.cart-section .cart-line-icon {
+  background: var(--ik-surface-sunk);
+  color: var(--ik-text-muted);
+}
+.cart-section .cart-line-qty button {
+  width: 26px;
+  height: 26px;
+  border-color: var(--ik-line);
+  border-radius: var(--ik-radius-pill);
+  color: var(--ik-text);
+}
+.border-bottom {
+  border-bottom-color: var(--ik-line) !important; /* Bootstrap's .border-bottom utility colour is !important */
+}
+
+/* Delivery question + who and where, read from the Customer and its Address. */
+.ik-pos-fulfillment {
+  margin: 0 0 var(--ik-space-3);
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.ik-pos-fulfillment legend {
+  float: none;
+  width: auto;
+  padding: 0;
+}
+.ik-pos-fulfillment > small {
+  display: block;
+  margin-top: var(--ik-space-2);
+}
+.ik-pos-recipient {
+  display: grid;
+  gap: var(--ik-space-2);
+  margin-top: var(--ik-space-3);
+  padding: var(--ik-space-3);
+  border: 1px solid var(--ik-line);
+  border-radius: var(--ik-radius-sm);
+  background: var(--ik-surface-sunk);
+}
+.ik-pos-recipient-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ik-space-2);
+  min-width: 0;
+  font-size: var(--ik-text-sm);
+  line-height: 1.4;
+  color: var(--ik-text);
+}
+.ik-pos-recipient-row .pos-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ik-text-muted);
+}
+.ik-pos-recipient-row span {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ik-pos-recipient-row small,
+.ik-pos-muted {
+  color: var(--ik-text-muted);
+  font-size: var(--ik-text-xs);
+}
+.ik-pos-warn {
+  color: var(--ik-danger);
+  font-size: var(--ik-text-xs);
+}
+.ik-pos-add-address {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ik-space-1);
+  min-height: 28px;
+  padding: 0 var(--ik-space-2);
+  border: 1px solid var(--ik-field-line);
+  border-radius: var(--ik-radius-sm);
+  background: var(--ik-surface);
+  color: var(--ik-text);
+  font-size: var(--ik-text-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ik-pos-add-address:hover {
+  border-color: var(--ik-text);
+}
+.ik-pos-add-address:focus-visible {
+  outline: 0;
+  box-shadow: var(--ik-focus);
+}
+
+/* Segmented control (frappe-ui TabButtons): sunk track, raised current option. */
+.ik-segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--ik-radius-sm);
+  background: var(--ik-surface-sunk);
+  box-shadow: inset 0 0 0 1px var(--ik-line);
+}
+.ik-segmented label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 var(--ik-space-2);
+  border-radius: 6px;
+  color: var(--ik-text-muted);
+  font: 500 var(--ik-text-sm) / 1.2 var(--ik-font);
+  text-align: center;
+  cursor: pointer;
+  transition: background var(--ik-dur-fast) var(--ik-ease), color var(--ik-dur-fast) var(--ik-ease);
+}
+.ik-segmented label:hover {
+  color: var(--ik-text);
+}
+.ik-segmented label.active {
+  background: var(--ik-surface);
+  color: var(--ik-text);
+  font-weight: 600;
+  box-shadow: var(--ik-shadow-1), 0 0 0 1px var(--ik-line);
+}
+/* The radio stays in the form for keyboard use and the required check, drawn as the label. */
+.ik-segmented input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.ik-segmented label:has(input:focus-visible) {
+  box-shadow: var(--ik-focus);
+}
+
+@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+  .ik-segmented label {
+    min-height: 44px;
+  }
+  .ik-pos-add-address {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-category-chip,
+  .pos-item-card,
+  .pos-btn,
+  .form-control,
+  .form-select,
+  .ik-segmented label {
+    transition: none;
+  }
+}

@@ -244,35 +244,39 @@ def _get_rate_map(item_codes, price_list, customer=None, price_list_factor=1.0, 
 	return rate_map
 
 
-def _allowed_item_groups(pos_profile):
-	"""Set of Item Group names the given POS Profile restricts the terminal to
-	(expanded to include descendants of each configured group), or None when
-	the profile's `item_groups` child table is empty — ERPNext's own convention
-	for "no restriction, every group allowed"."""
-	if not pos_profile:
-		return None
-	rows = frappe.get_all(
-		"POS Item Group",
-		filters={"parent": pos_profile, "parenttype": "POS Profile"},
-		fields=["item_group"],
+# Item Group the terminal sells from when the POS Profile names none: PT Inkasakti sells
+# only finished stock, so raw material and work in progress never reach the till.
+POS_ROOT_ITEM_GROUP = "Ready Stock"
+
+
+def _item_group_subtree(group):
+	"""`group` and every Item Group below it (nested set lft/rgt)."""
+	bounds = frappe.get_cached_value("Item Group", group, ["lft", "rgt"])
+	if not bounds:
+		return []
+	return frappe.get_all(
+		"Item Group", filters={"lft": [">=", bounds[0]], "rgt": ["<=", bounds[1]]}, pluck="name", order_by="lft asc"
 	)
-	if not rows:
-		return None
 
-	groups = frappe.get_all("Item Group", fields=["name", "parent_item_group"])
-	children_of = {}
-	for g in groups:
-		children_of.setdefault(g.parent_item_group, []).append(g.name)
 
-	expanded = set()
-	stack = [row.item_group for row in rows]
-	while stack:
-		group = stack.pop()
-		if group in expanded:
-			continue
-		expanded.add(group)
-		stack.extend(children_of.get(group, []))
-	return expanded
+def _allowed_item_groups(pos_profile):
+	"""Set of Item Group names the terminal may sell from: the POS Profile's `item_groups`
+	(with their descendants), else POS_ROOT_ITEM_GROUP and its descendants. None (no
+	restriction) only when the profile names none and POS_ROOT_ITEM_GROUP does not exist."""
+	roots = (
+		frappe.get_all(
+			"POS Item Group",
+			filters={"parent": pos_profile, "parenttype": "POS Profile"},
+			pluck="item_group",
+		)
+		if pos_profile
+		else []
+	)
+	if not roots:
+		if not frappe.db.exists("Item Group", POS_ROOT_ITEM_GROUP):
+			return None
+		roots = [POS_ROOT_ITEM_GROUP]
+	return {group for root in roots for group in _item_group_subtree(root)}
 
 
 def _attach_stock_and_rate(items, warehouse, price_list, customer=None, pos_profile=None):
@@ -422,11 +426,11 @@ def get_item_variants(
 
 @frappe.whitelist()
 def get_item_groups():
-	"""Getting All Item groups as needs for offline functionality"""
-	item_groups = frappe.get_all(
-		"Item Group", filters={}, fields=["name as item_group", "image"], order_by="lft asc"
-	)
-	return item_groups
+	"""Category tabs of the terminal: the groups below POS_ROOT_ITEM_GROUP (its "All" tab
+	shows the root itself), or every group when that root does not exist. Cached offline."""
+	subtree = _item_group_subtree(POS_ROOT_ITEM_GROUP)
+	filters = {"name": ["in", subtree[1:]]} if subtree else {}
+	return frappe.get_all("Item Group", filters=filters, fields=["name as item_group", "image"], order_by="lft asc")
 
 
 @frappe.whitelist()
@@ -453,16 +457,7 @@ def get_items(
 	# scanned variant barcode still resolves straight to that variant.
 	filters = {"disabled": 0, "variant_of": ["is", "not set"]}
 	if item_group:
-		# Checking if parent group then fetching all child groups otherwise we check only selected group
-		if frappe.get_cached_value("Item Group", item_group, "is_group"):
-			child_groups = frappe.get_all(
-				"Item Group", filters={"parent_item_group": item_group}, fields=["name"], order_by="lft asc"
-			)
-			groups = [group.name for group in child_groups]
-			groups.extend(item_group)
-			filters.update({"item_group": ["in", groups]})
-		else:
-			filters.update({"item_group": item_group})
+		filters["item_group"] = ["in", _item_group_subtree(item_group)]
 
 	allowed_groups = _allowed_item_groups(pos_profile)
 	if allowed_groups is not None:

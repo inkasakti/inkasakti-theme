@@ -1,3 +1,4 @@
+import Icon from "../common/Icon";
 import { useEffect, useState } from "react";
 import BottomSheet from "../common/BottomSheet";
 import { Link, useLocation } from "react-router-dom";
@@ -62,7 +63,7 @@ const Sidebar = () => {
     <>
     <div className="pos-sidebar">
       <div className="pos-sidebar-logo">
-        <i className="bi bi-display" />
+        <Icon name="display" />
       </div>
 
       <nav className="pos-sidebar-nav">
@@ -74,7 +75,7 @@ const Sidebar = () => {
               style={{ opacity: 0.35, cursor: "default" }}
               title={__("{label} — coming soon", { label: __(item.label) })}
             >
-              <i className={`bi ${item.icon}`} />
+              <Icon name={item.icon} />
             </div>
           ) : (
             <Link
@@ -90,7 +91,7 @@ const Sidebar = () => {
               }
               style={{ position: "relative" }}
             >
-              <i className={`bi ${item.icon}`} />
+              <Icon name={item.icon} />
               {item.to === "/posapp/sync" && pendingInvoiceCount > 0 && (
                 <span
                   style={{
@@ -126,7 +127,7 @@ const Sidebar = () => {
     <nav className="pos-bottom-nav" aria-label={__("Main")}>
       {primaryItems.map((item) => (
         <Link key={item.label} to={item.to} className={`pos-bottom-nav-item${isActive(item) ? " active" : ""}`}>
-          <i className={`bi ${item.icon}`} />
+          <Icon name={item.icon} />
           <span>{__(item.label)}</span>
         </Link>
       ))}
@@ -136,7 +137,7 @@ const Sidebar = () => {
         onClick={() => setMoreOpen(true)}
         aria-haspopup="dialog"
       >
-        <i className="bi bi-grid" />
+        <Icon name="grid" />
         {pendingInvoiceCount > 0 && <span className="pos-bottom-nav-dot" />}
         <span>{__("More")}</span>
       </button>
@@ -151,7 +152,7 @@ const Sidebar = () => {
             className={`pos-sheet-tile${isActive(item) ? " active" : ""}`}
             onClick={() => setMoreOpen(false)}
           >
-            <i className={`bi ${item.icon}`} />
+            <Icon name={item.icon} />
             <span>{__(item.label)}</span>
             {syncBadge(item) && <span className="pos-sheet-tile-badge">{pendingInvoiceCount > 99 ? "99+" : pendingInvoiceCount}</span>}
           </Link>

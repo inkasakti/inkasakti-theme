@@ -1,3 +1,4 @@
+import Icon from "../common/Icon";
 import { formatCurrency } from "../../utils/format";
 import { useTranslation } from "../../translation";
 
@@ -9,7 +10,7 @@ const PaymentView = ({ grandTotal, currencyFormat, precision }) => {
   const { __ } = useTranslation();
   return (
     <div className="customer-display-screen customer-display-payment">
-      <i className="bi bi-credit-card-2-front" style={{ fontSize: 64, color: "var(--color-primary)" }} />
+      <Icon name="credit-card-2-front" style={{ fontSize: 64, color: "var(--color-primary)" }} />
       <h2 className="mt-4">{__("Please Pay")}</h2>
       <div className="customer-display-payment-amount">{formatAmount(grandTotal, currencyFormat, precision)}</div>
     </div>

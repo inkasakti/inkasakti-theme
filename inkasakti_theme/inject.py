@@ -9,19 +9,16 @@ from inkasakti_theme.brand import HR_NAME, THEME_COLOR
 from inkasakti_theme.hooks import A, V
 
 APPS = {"pos", "crm", "helpdesk", "hrms", "hr"}
-EXTRA = {"pos": ("pos",), "hrms": ("hrms", "selfie", "kasbon")}
+EXTRA = {"pos": ("pos",), "hrms": ("hrms",)}
 
 
 def links(app):
 	names = ("tokens", "spa/spa", *(f"spa/{name}" for name in EXTRA.get(app, ())))
 	tags = "".join(f'<link rel="stylesheet" href="{A}/css/{name}.css?v={V}">' for name in names)
 	if app == "hrms":
+		# HRMS only shows its sign-in page now: signed-in users get the HR app from hr/shell.py
 		tags += f'<script src="{A}/js/hrms_install.js?v={V}"></script>'
-		tags += f'<script src="{A}/js/hrms_login.js?v={V}"></script>'  # old sign-in page: username label, reload into v2
-		# live selfie for check-in (inkasakti_theme/selfie): helpers first, then the camera module
-		tags += f'<script src="{A}/js/selfie_core.js?v={V}"></script>'
-		tags += f'<script type="module" src="{A}/js/selfie_camera.js?v={V}"></script>'
-		tags += f'<script src="{A}/js/kasbon.js?v={V}"></script>'  # kasbon screen, after selfie_core (error messages)
+		tags += f'<script src="{A}/js/hrms_login.js?v={V}"></script>'  # username label, reload into the HR app
 	return tags
 
 
@@ -38,7 +35,7 @@ def brand_hr(html):
 
 
 def _serve_v2(response, request):
-	"""Swap in the HR v2 app (inkasakti_theme/hr) when the switch in Inkasakti HR Settings says so. Never breaks /hrms."""
+	"""Swap in the HR app (inkasakti_theme/hr) for a signed-in user. Never breaks /hrms."""
 	try:
 		from inkasakti_theme.hr import shell
 

@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 import { useId } from "react";
 import FieldShell from "./FieldShell";
 
@@ -61,7 +62,7 @@ const TextField = ({
         <div className={`input-group input-group-${size}`}>
           {icon && (
             <span className="input-group-text">
-              <i className={`bi ${icon}`} />
+              <Icon name={icon} />
             </span>
           )}
           {control}
@@ -73,7 +74,7 @@ const TextField = ({
               aria-label={trailingIconLabel}
               onClick={onTrailingIconClick}
             >
-              <i className={`bi ${trailingIcon}`} />
+              <Icon name={trailingIcon} />
             </button>
           )}
         </div>

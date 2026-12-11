@@ -1,3 +1,4 @@
+import Icon from "../components/common/Icon";
 import { useEffect } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { _t, useTranslation } from "../translation";
@@ -42,7 +43,7 @@ const SettingsPage = () => {
               style={{ padding: 20, opacity: 0.5, cursor: "default" }}
               title={__("{label} — coming soon", { label: __(item.label) })}
             >
-              <i className={`bi ${item.icon}`} style={{ fontSize: 22 }} />
+              <Icon name={item.icon} style={{ fontSize: 22 }} />
               <div className="mt-2 fw-semibold">{__(item.label)}</div>
               <div style={{ fontSize: 12, color: "var(--color-text-muted)" }}>{__(item.description)}</div>
             </div>
@@ -53,7 +54,7 @@ const SettingsPage = () => {
               className="pos-card"
               style={{ padding: 20, display: "block", textDecoration: "none", color: "inherit" }}
             >
-              <i className={`bi ${item.icon}`} style={{ fontSize: 22, color: "var(--color-primary)" }} />
+              <Icon name={item.icon} style={{ fontSize: 22, color: "var(--color-primary)" }} />
               <div className="mt-2 fw-semibold">{__(item.label)}</div>
               <div style={{ fontSize: 12, color: "var(--color-text-muted)" }}>{__(item.description)}</div>
             </Link>

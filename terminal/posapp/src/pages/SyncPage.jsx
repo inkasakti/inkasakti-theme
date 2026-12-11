@@ -1,3 +1,4 @@
+import Icon from "../components/common/Icon";
 import { dateLocale } from "../utils/format";
 import { useCallback, useEffect, useState } from "react";
 import { useOutletContext, useNavigate } from "react-router-dom";
@@ -132,7 +133,7 @@ const SyncPage = () => {
 
       {!offlineModeEnabled && (
         <div className="pos-card mb-3" style={{ padding: "12px 16px", fontSize: 12.5, color: "var(--color-text-muted)" }}>
-          <i className="bi bi-info-circle me-2" />
+          <Icon name="info-circle" className="me-2" />
           {__(
             "Offline mode isn't enabled for this deployment (EasyPOS Settings). Data still caches below for later, but the Terminal won't fall back to it while offline until it's turned on.",
           )}
@@ -158,8 +159,8 @@ const SyncPage = () => {
             onClick={runPushInvoices}
             title={!isOnline ? __("Reconnect to push queued invoices") : undefined}
           >
-            <i
-              className={`bi ${pushingInvoices ? "bi-arrow-repeat" : "bi-upload"}`}
+            <Icon
+              name={pushingInvoices ? "bi-arrow-repeat" : "bi-upload"}
               style={pushingInvoices ? { animation: "pos-spin 0.8s linear infinite" } : undefined}
             />
             {pushingInvoices ? __("Pushing…") : __("Push now")}
@@ -298,8 +299,8 @@ const SyncPage = () => {
                 onClick={runSync}
                 title={!posProfile ? __("Open a shift before syncing") : undefined}
               >
-                <i
-                  className={`bi ${syncing ? "bi-arrow-repeat" : "bi-download"}`}
+                <Icon
+                  name={syncing ? "bi-arrow-repeat" : "bi-download"}
                   style={syncing ? { animation: "pos-spin 0.8s linear infinite" } : undefined}
                 />
                 {syncing ? __("Fetching…") : __("Fetch from server")}
@@ -332,7 +333,7 @@ const SyncPage = () => {
                     borderTop: idx === 0 ? "none" : "1px solid var(--color-border-faint)",
                   }}
                 >
-                  <i className="bi bi-check-lg" style={{ color: "var(--color-success-icon)", fontSize: 15 }} />
+                  <Icon name="check-lg" style={{ color: "var(--color-success-icon)", fontSize: 15 }} />
                   <span style={{ fontSize: 12, color: "var(--color-text-primary)", flex: 1 }}>
                     {__("{label} — {n} cached", { label: __(d.label), n: counts[d.key] ?? 0 })}
                   </span>

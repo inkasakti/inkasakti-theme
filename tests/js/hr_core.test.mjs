@@ -71,3 +71,10 @@ test("calendar", () => {
 	assert.equal(C.dayMark({ holiday: "Natal" }), "holiday");
 	assert.equal(C.pinDigits("24-04-89x"), "240489");
 });
+
+test("HR icons come from Frappe's Lucide sprite", () => {
+	for (const [key, html] of Object.entries(ICONS)) {
+		assert.match(html, /<use href="\/assets\/frappe\/icons\/lucide\/icons\.svg#icon-[a-z-]+"><\/use>/, key);
+		assert.ok(!/<path/.test(html), key);
+	}
+});

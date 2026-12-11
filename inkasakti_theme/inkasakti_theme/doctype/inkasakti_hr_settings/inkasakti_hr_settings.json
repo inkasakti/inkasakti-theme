@@ -10,18 +10,14 @@
   "require_selfie",
   "exempt_device_logs",
   "exempt_manual_entry",
-  "exempt_roles",
+  "hr_roles",
   "retention_section",
   "selfie_retention_days",
   "office_section",
   "require_office_radius",
-  "office_latitude",
-  "office_longitude",
-  "office_radius_m",
+  "office_location",
   "office_col",
-  "approval_notify_users",
-  "hr_v2_section",
-  "hr_v2_for"
+  "notify_users"
  ],
  "fields": [
   {
@@ -51,11 +47,11 @@
    "description": "Input lewat form dan upload (Data Import) oleh user dengan peran HR di bawah diterima tanpa foto."
   },
   {
-   "fieldname": "exempt_roles",
-   "fieldtype": "Small Text",
+   "fieldname": "hr_roles",
+   "fieldtype": "Table MultiSelect",
    "label": "Peran HR",
-   "default": "System Manager\nHR Manager",
-   "description": "Satu peran per baris. User yang dipakai mesin fingerprint harus punya salah satu peran ini."
+   "options": "Inkasakti HR Role",
+   "description": "User yang dipakai mesin fingerprint harus punya salah satu peran ini. Kosong: System Manager dan HR Manager."
   },
   {
    "fieldname": "retention_section",
@@ -84,54 +80,27 @@
    "description": "Matikan untuk menerima absen kamera dari mana saja tanpa persetujuan."
   },
   {
-   "fieldname": "office_latitude",
-   "fieldtype": "Float",
-   "label": "Latitude kantor",
-   "default": "-2.559865",
-   "precision": "6"
-  },
-  {
-   "fieldname": "office_longitude",
-   "fieldtype": "Float",
-   "label": "Longitude kantor",
-   "default": "140.714109",
-   "precision": "6"
-  },
-  {
-   "fieldname": "office_radius_m",
-   "fieldtype": "Int",
-   "label": "Radius (meter)",
-   "default": "350",
-   "non_negative": 1
+   "fieldname": "office_location",
+   "fieldtype": "Link",
+   "label": "Lokasi kantor",
+   "options": "Shift Location",
+   "description": "Koordinat dan radius diambil dari Shift Location (HRMS). Isi Latitude, Longitude, dan Checkin Radius di sana. Kosong: kantor Hamadi, Jayapura, radius 350 m."
   },
   {
    "fieldname": "office_col",
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "approval_notify_users",
-   "fieldtype": "Small Text",
+   "fieldname": "notify_users",
+   "fieldtype": "Table MultiSelect",
    "label": "Penerima notifikasi tambahan",
-   "default": "Administrator",
-   "description": "Satu user per baris. Selain atasan karyawan, user ini ikut diberi tahu dan boleh menyetujui absen di luar area."
-  },
-  {
-   "fieldname": "hr_v2_section",
-   "fieldtype": "Section Break",
-   "label": "App HR v2"
-  },
-  {
-   "fieldname": "hr_v2_for",
-   "fieldtype": "Select",
-   "label": "App HR v2 untuk",
-   "options": "Tidak ada\nPenguji\nSemua karyawan",
-   "default": "Tidak ada",
-   "description": "Siapa yang melihat app HR v2 di /hrms. Penguji = user dengan role HR v2 Tester. Pilih Tidak ada untuk kembali ke app lama."
+   "options": "Inkasakti HR User",
+   "description": "Selain atasan karyawan, user ini ikut diberi tahu dan boleh menyetujui absen di luar area. Kosong: Administrator."
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-10 18:00:00.000000",
+ "modified": "2026-12-11 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Inkasakti Theme",
  "name": "Inkasakti HR Settings",

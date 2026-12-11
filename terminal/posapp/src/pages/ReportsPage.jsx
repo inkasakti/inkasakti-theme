@@ -1,3 +1,4 @@
+import Icon from "../components/common/Icon";
 import { dateLocale } from "../utils/format";
 import { __, _t, tData, useTranslation } from "../translation";
 import { useEffect, useState } from "react";
@@ -145,7 +146,7 @@ const ReportsPage = () => {
     ...opt,
     label: (
       <>
-        <i className={`bi ${opt.icon}`} style={{ fontSize: 12 }} /> {__(opt.label)}
+        <Icon name={opt.icon} style={{ fontSize: 12 }} /> {__(opt.label)}
       </>
     ),
   }));
@@ -191,7 +192,7 @@ const ReportsPage = () => {
       ) : scope === "shift" && !selectedShift ? (
         <div className="pos-card">
           <div className="pos-report-empty">
-            <i className="bi bi-cup-hot" />
+            <Icon name="cup-hot" />
             <p>
               {__("No shifts to report on yet. Open a shift from the Terminal to see live shift numbers here.")}
             </p>
@@ -239,7 +240,7 @@ const ReportsPage = () => {
                           {tData(row.mode_of_payment)}
                         </span>
                         <span style={{ fontSize: 12.5 }} className="text-muted">
-                          {money(row.opening_amount)} <i className="bi bi-arrow-right mx-1" />
+                          {money(row.opening_amount)} <Icon name="arrow-right" className="mx-1" />
                           <span style={{ fontWeight: 600, color: "var(--color-text-primary)" }}>
                             {money(row.closing_amount)}
                           </span>
@@ -331,7 +332,7 @@ const ReportsPage = () => {
               <div className="d-flex flex-column gap-2">
                 <div className="d-flex align-items-center justify-content-between p-2" style={{ background: "var(--color-surface-alt)", borderRadius: "var(--radius-md)" }}>
                   <span className="d-flex align-items-center gap-2" style={{ fontSize: 13 }}>
-                    <i className="bi bi-tag text-muted" /> {__("Discount given")}
+                    <Icon name="tag" className="text-muted" /> {__("Discount given")}
                   </span>
                   <span style={{ fontSize: 13, fontWeight: 600 }}>
                     {money(report?.discounts?.discount_amount)}{" "}
@@ -340,7 +341,7 @@ const ReportsPage = () => {
                 </div>
                 <div className="d-flex align-items-center justify-content-between p-2" style={{ background: "var(--color-surface-alt)", borderRadius: "var(--radius-md)" }}>
                   <span className="d-flex align-items-center gap-2" style={{ fontSize: 13 }}>
-                    <i className="bi bi-arrow-return-left text-muted" /> {__("Credit notes")}
+                    <Icon name="arrow-return-left" className="text-muted" /> {__("Credit notes")}
                   </span>
                   <span style={{ fontSize: 13, fontWeight: 600 }}>
                     {money(report?.discounts?.return_amount)}{" "}

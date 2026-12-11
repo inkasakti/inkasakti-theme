@@ -12,8 +12,8 @@ import { runFullSync } from "../engine/sync";
 import useEngineSettingsStore from "../engine/settingsStore";
 import useConnectivityStore from "../engine/connectivity";
 
-const DEFAULT_CURRENCY = "INR";
-const DEFAULT_SYMBOL = "₹";
+const DEFAULT_CURRENCY = "IDR";
+const DEFAULT_SYMBOL = "Rp";
 // Frappe's own System Settings defaults (see easy_pos.api.pos.get_precision_settings).
 const DEFAULT_CURRENCY_PRECISION = 2;
 const DEFAULT_FLOAT_PRECISION = 3;
@@ -61,6 +61,7 @@ const usePOSSessionStore = create((set, get) => ({
 	// same as warehouse/priceList above, and unused until the Terminal wires
 	// them in (see docs/POS_PRICING_USE_CASES.md, category D).
 	posProfile: "",
+	walkInCustomer: "",
 	ignorePricingRule: false,
 	allowRateChange: false,
 	allowDiscountChange: false,
@@ -123,6 +124,8 @@ const usePOSSessionStore = create((set, get) => ({
 			taxTemplateRows,
 			pricingRules,
 			posProfile: profile.name || pos_profile,
+			// The profile's default customer is a walk-in with no name or phone of its own; pos_delivery.py rejects it.
+			walkInCustomer: profile.customer || "",
 			ignorePricingRule: !!profile.ignore_pricing_rule,
 			allowRateChange: !!profile.allow_rate_change,
 			allowDiscountChange: !!profile.allow_discount_change,
@@ -174,6 +177,7 @@ const usePOSSessionStore = create((set, get) => ({
 			taxTemplateRows: [],
 			pricingRules: [],
 			posProfile: "",
+			walkInCustomer: "",
 			ignorePricingRule: false,
 			allowRateChange: false,
 			allowDiscountChange: false,

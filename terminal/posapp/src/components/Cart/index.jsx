@@ -1,4 +1,6 @@
-import FulfillmentFields from "./FulfillmentFields";
+import Icon from "../common/Icon";
+import FulfillmentFields, { PAY_FORM_ID } from "./FulfillmentFields";
+import { fulfillmentProblem } from "../../utils/fulfillment";
 import { tData, useTranslation } from "../../translation";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -17,7 +19,7 @@ import db from "../../engine/db";
 import InvoicePay from "../InvoicePay";
 import NewCustomerModal from "../Customer/NewCustomerModal";
 import DraftPickerModal from "./DraftPickerModal";
-import { LinkField, TextField, SelectField, NumberField, CurrencyField, AlertModal } from "../common";
+import { LinkField, TextField, SelectField, NumberField, CurrencyField, AlertModal, Modal } from "../common";
 import { flt, roundCurrency } from "../../utils/number";
 import useCustomerDisplayBroadcaster from "../../hooks/useCustomerDisplayBroadcaster";
 import useCurrencyFormatter from "../../hooks/useCurrencyFormatter";
@@ -98,6 +100,9 @@ const Cart = ({ onSaleComplete }) => {
 
   const [saveDraft, setSaveDraft] = useState(false);
   const fulfillment = useCartStore((s) => s.fulfillment);
+  const walkInCustomer = usePOSSessionStore((s) => s.walkInCustomer);
+  // Mobile number of the selected customer, kept with whose it is so a customer switch never shows the old one.
+  const [mobileOf, setMobileOf] = useState({ customer: "", mobile: "" });
   const [payInvoice, setPayInvoice] = useState(false);
   const [expandedIndex, setExpandedIndex] = useState(null);
   const [showDraftPicker, setShowDraftPicker] = useState(false);
@@ -105,6 +110,9 @@ const Cart = ({ onSaleComplete }) => {
   const [validationError, setValidationError] = useState("");
   const [couponInput, setCouponInput] = useState("");
   const [couponError, setCouponError] = useState("");
+  const [couponOpen, setCouponOpen] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [noteInput, setNoteInput] = useState("");
   const [pricingLoading, setPricingLoading] = useState(false);
   // Set when a cart line matches a Product Discount (free item) Pricing Rule
   // that only the server can resolve (see the pricing effect below), and that
@@ -230,10 +238,15 @@ const Cart = ({ onSaleComplete }) => {
   useEffect(() => {
     if (!customer) return;
     fetchCustomerWithLoyalty(customer, openingDetail.company).then((doc) => {
-      if (doc) setCustomerWithLoyalty(doc);
+      if (!doc) return;
+      setCustomerWithLoyalty(doc);
+      // The recipient's phone is the Customer's own (see FulfillmentFields).
+      setMobileOf({ customer, mobile: doc.mobile_no || "" });
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [customer, openingDetail.company]);
+
+  const customerMobile = mobileOf.customer === customer ? mobileOf.mobile : "";
 
   const { itemTotal, itemDiscountTotal, taxRows, totalTax: totalTaxAmount, discountAmount, grandTotal } = useCartTotals();
 
@@ -349,12 +362,11 @@ const Cart = ({ onSaleComplete }) => {
     }
     loadDraft(
       {
-        fulfillment: Object.fromEntries(
-          ["fulfillment", "recipient", "phone", "address"].map((key) => {
-            const field = "custom_ik_pos_" + key;
-            return [field, doc[field] || ""];
-          }),
-        ),
+        fulfillment: {
+          custom_ik_pos_fulfillment: doc.custom_ik_pos_fulfillment || "",
+          shipping_address_name: doc.shipping_address_name || "",
+          remarks: doc.remarks || "",
+        },
         name: doc.name,
         customer: doc.customer,
         customer_name: doc.customer_name,
@@ -432,7 +444,7 @@ const Cart = ({ onSaleComplete }) => {
         {/* ── Header ── */}
         <div className="cart-header-bar d-flex align-items-center justify-content-between py-2 px-3">
           <div className="d-flex align-items-center gap-2">
-            <i className="bi bi-cart3" style={{ fontSize: 15, color: "var(--color-text-secondary)" }} />
+            <Icon name="cart3" style={{ fontSize: 15, color: "var(--color-text-secondary)" }} />
             <h5 className="mb-0" style={{ fontFamily: "var(--font-heading)", fontSize: 15, fontWeight: 600, color: "var(--color-text-primary)" }}>
               {__("Shopping Cart")}
             </h5>
@@ -445,7 +457,7 @@ const Cart = ({ onSaleComplete }) => {
                 title={__("Open Customer Display")}
                 onClick={openCustomerDisplay}
               >
-                <i className="bi bi-easel2" style={{ fontSize: 15 }} />
+                <Icon name="easel2" style={{ fontSize: 15 }} />
               </button>
             )}
             <span className="pos-badge pos-badge-success">{cartItems.length === 1 ? __("1 item") : __("{n} items", { n: cartItems.length })}</span>
@@ -455,7 +467,13 @@ const Cart = ({ onSaleComplete }) => {
         <div className="card-body p-0 d-flex flex-column" style={{ minHeight: 0, flex: 1 }}>
 
           {/* ── Customer ── */}
-          <div className="px-3 pt-3 pb-2 border-bottom">
+          <div className="cart-customer px-3 pt-3 pb-2 border-bottom">
+            <FulfillmentFields
+              customer={customer}
+              customerName={customerName}
+              mobile={customerMobile}
+              walkIn={!!walkInCustomer && customer === walkInCustomer}
+            />
             <LinkField
               label={__("Customer")}
               doctype="Customer"
@@ -485,7 +503,7 @@ const Cart = ({ onSaleComplete }) => {
             />
             {customer && loyaltyProgram && (
               <div className="mt-1" style={{ fontSize: 11, color: "var(--color-text-muted)" }}>
-                <i className="bi bi-award me-1" style={{ color: "var(--color-primary)" }} />
+                <Icon name="award" className="me-1" style={{ color: "var(--color-primary)" }} />
                 {loyaltyPointsBalance === 1
                   ? __("1 loyalty point available")
                   : __("{n} loyalty points available", { n: loyaltyPointsBalance })}
@@ -502,7 +520,7 @@ const Cart = ({ onSaleComplete }) => {
                   )
                 }
               >
-                <i className="bi bi-clock-history me-1" />
+                <Icon name="clock-history" className="me-1" />
                 {__("View purchase history")}
               </button>
             )}
@@ -516,7 +534,7 @@ const Cart = ({ onSaleComplete }) => {
               <p className="cart-section-label mb-0">{__("Cart Items")}</p>
               {cartItems.length > 0 && (
                 <button className="cart-clear-btn" onClick={clearCart}>
-                  <i className="bi bi-trash3" />
+                  <Icon name="trash3" />
                   {__("Clear all")}
                 </button>
               )}
@@ -526,7 +544,7 @@ const Cart = ({ onSaleComplete }) => {
             <div className="overflow-auto cart-lines-scroll" style={{ flex: 1, minHeight: 0 }}>
               {cartItems.length === 0 ? (
                 <div className="d-flex flex-column align-items-center justify-content-center text-muted gap-2 py-5">
-                  <i className="bi bi-cart-x" style={{ fontSize: 28, opacity: 0.3 }} />
+                  <Icon name="cart-x" style={{ fontSize: 28, opacity: 0.3 }} />
                   <span style={{ fontSize: 13 }}>{__("No items in cart")}</span>
                   <span style={{ fontSize: 11.5, color: "var(--color-text-faint)" }}>{__("Tap an item to add it here")}</span>
                 </div>
@@ -553,7 +571,7 @@ const Cart = ({ onSaleComplete }) => {
                           }}
                         >
                           <div className="cart-line-icon">
-                            <i className={`bi ${item.is_product_bundle ? "bi-boxes" : "bi-box-seam"}`} />
+                            <Icon name={item.is_product_bundle ? "bi-boxes" : "bi-box-seam"} />
                           </div>
 
                           <div className="cart-line-info">
@@ -562,7 +580,7 @@ const Cart = ({ onSaleComplete }) => {
                             </div>
                             <div className="cart-line-meta">
                               {__("{rate} each", { rate: formatAmount(item.rate) })}
-                              <i className={`bi bi-chevron-${expanded ? "up" : "down"}`} />
+                              <Icon name={`chevron-${expanded ? "up" : "down"}`} />
                             </div>
                           </div>
 
@@ -599,7 +617,7 @@ const Cart = ({ onSaleComplete }) => {
                             title={__("Remove")}
                             onClick={(e) => { e.stopPropagation(); handleRemoveItem(index); }}
                           >
-                            <i className="bi bi-x-lg" />
+                            <Icon name="x-lg" />
                           </button>
                         </div>
 
@@ -638,7 +656,7 @@ const Cart = ({ onSaleComplete }) => {
                               </div>
                               {item.pricing_rules?.length > 0 && (
                                 <div style={{ fontSize: 10.5, color: "var(--color-success-text)" }}>
-                                  <i className="bi bi-tag-fill me-1" />
+                                  <Icon name="tag-fill" className="me-1" />
                                   {item.pricing_rules.join(", ")}
                                 </div>
                               )}
@@ -686,7 +704,7 @@ const Cart = ({ onSaleComplete }) => {
                             {item.is_product_bundle && (
                               <div style={{ minWidth: 200, flex: 1 }}>
                                 <div className="cart-detail-label">
-                                  <i className="bi bi-boxes me-1" />
+                                  <Icon name="boxes" className="me-1" />
                                   {__("Bundle Contents")}
                                 </div>
                                 {bundleContents[item.item_code] === undefined ? (
@@ -757,45 +775,34 @@ const Cart = ({ onSaleComplete }) => {
               </div>
             )}
 
-            <div className="d-flex align-items-center gap-2 mt-2 cart-coupon-row">
-              <div style={{ flex: 1 }}>
-                <TextField
-                  size="sm"
-                  placeholder={__("Coupon code")}
-                  value={couponInput}
-                  onChange={setCouponInput}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") setCouponCode(couponInput.trim());
-                  }}
-                />
-              </div>
+            {/* Coupon and order note: two buttons, each edited in its own modal. */}
+            <div className="cart-extras mt-2">
               <button
                 type="button"
-                className="pos-btn pos-btn-secondary"
-                style={{ height: 30, fontSize: 11.5, padding: "0 10px" }}
-                onClick={() => setCouponCode(couponInput.trim())}
-                disabled={pricingLoading || !couponInput.trim()}
+                className={`cart-extra-btn${couponCode ? " is-set" : ""}`}
+                onClick={() => {
+                  setCouponInput(couponCode);
+                  setCouponOpen(true);
+                }}
               >
-                {__("Apply")}
+                <Icon name="ticket-percent" />
+                <span className="text-truncate">{couponCode || __("Add coupon")}</span>
               </button>
-              {couponCode && (
-                <button
-                  type="button"
-                  className="cart-clear-btn"
-                  title={__("Remove coupon")}
-                  onClick={() => {
-                    setCouponCode("");
-                    setCouponInput("");
-                    setCouponError("");
-                  }}
-                >
-                  <i className="bi bi-x-lg" />
-                </button>
-              )}
+              <button
+                type="button"
+                className={`cart-extra-btn${fulfillment.remarks ? " is-set" : ""}`}
+                onClick={() => {
+                  setNoteInput(fulfillment.remarks || "");
+                  setNoteOpen(true);
+                }}
+              >
+                <Icon name="notebook-pen" />
+                <span className="text-truncate">{fulfillment.remarks ? __("Edit note") : __("Add note")}</span>
+              </button>
             </div>
             {couponCode && !couponError && (
               <div style={{ fontSize: 10.5, color: "var(--color-success-text)" }} className="mt-1">
-                <i className="bi bi-check-circle me-1" />
+                <Icon name="check-circle" className="me-1" />
                 {__('Coupon "{code}" applied', { code: couponCode })}
               </div>
             )}
@@ -804,6 +811,7 @@ const Cart = ({ onSaleComplete }) => {
                 {couponError}
               </div>
             )}
+            {fulfillment.remarks && <p className="cart-note-preview mt-1 mb-0">{fulfillment.remarks}</p>}
           </div>
 
           {freeItems.length > 0 && (
@@ -816,7 +824,7 @@ const Cart = ({ onSaleComplete }) => {
                   style={{ fontSize: 12 }}
                 >
                   <span>
-                    <i className="bi bi-gift-fill me-1" style={{ color: "var(--color-success-text)" }} />
+                    <Icon name="gift-fill" className="me-1" style={{ color: "var(--color-success-text)" }} />
                     {item.item_code} × {item.qty}
                   </span>
                   <span style={{ color: "var(--color-success-text)" }}>{__("FREE")}</span>
@@ -858,7 +866,7 @@ const Cart = ({ onSaleComplete }) => {
 
             {offlinePricingUnresolved && (
               <div className="mb-2" style={{ fontSize: 11, color: "var(--color-text-muted)" }}>
-                <i className="bi bi-cloud-slash me-1" />
+                <Icon name="cloud-slash" className="me-1" />
                 {__(
                   "A pricing rule in this cart can't be calculated offline, so the total shown may be wrong. Payment is on hold until you reconnect — you can still save the cart as a draft.",
                 )}
@@ -899,7 +907,7 @@ const Cart = ({ onSaleComplete }) => {
                     </>
                   ) : (
                     <>
-                      <i className="bi bi-save2 me-1" />
+                      <Icon name="save2" className="me-1" />
                       {__("Save Draft")}
                     </>
                   )}
@@ -911,25 +919,32 @@ const Cart = ({ onSaleComplete }) => {
                   style={{ height: 36, fontSize: 12.5 }}
                   onClick={() => setShowDraftPicker(true)}
                 >
-                  <i className="bi bi-folder2-open me-1" />
+                  <Icon name="folder2-open" className="me-1" />
                   {__("Load Draft")}
                 </button>
               </div>
             </div>
 
-            <form onSubmit={(event) => {
+            <form id={PAY_FORM_ID} onSubmit={(event) => {
               event.preventDefault();
               if (!hasOpeningEntry) return openOpeningModal();
+              const problem = fulfillmentProblem({
+                mode: fulfillment.custom_ik_pos_fulfillment,
+                customer,
+                walkIn: !!walkInCustomer && customer === walkInCustomer,
+                mobile: customerMobile,
+                address: fulfillment.shipping_address_name,
+              });
+              if (problem) return setValidationError(problem);
               sendPaymentStatus({ status: "processing", grandTotal });
               setPayInvoice(true);
             }}>
-              <FulfillmentFields />
             <button type="submit"
               className="pos-btn pos-btn-primary w-100"
               style={{ height: 44, fontSize: 14 }}
               disabled={cartItems.length === 0 || !customer || offlinePricingUnresolved}
             >
-              <i className="bi bi-credit-card me-1" />
+              <Icon name="credit-card" className="me-1" />
               {__("Pay {amount}", { amount: formatAmount(grandTotal) })}
             </button>
             </form>
@@ -956,9 +971,13 @@ const Cart = ({ onSaleComplete }) => {
 
       {showNewCustomer && (
         <NewCustomerModal
+          delivery={fulfillment.custom_ik_pos_fulfillment === "Dikirim"}
           onClose={() => setShowNewCustomer(false)}
-          onCreated={(doc) => {
+          onCreated={(doc, address) => {
             setCustomer(doc.name, doc.customer_name || doc.name);
+            if (address) {
+              useCartStore.setState(({ fulfillment }) => ({ fulfillment: { ...fulfillment, shipping_address_name: address.name } }));
+            }
             setShowNewCustomer(false);
           }}
         />
@@ -969,6 +988,95 @@ const Cart = ({ onSaleComplete }) => {
         onClose={() => setValidationError("")}
         message={validationError}
       />
+
+      <Modal
+        open={couponOpen}
+        title={__("Coupon")}
+        subtitle={__("Enter the coupon code from the customer.")}
+        onClose={() => setCouponOpen(false)}
+        footer={
+          <>
+            {couponCode && (
+              <button
+                type="button"
+                className="pos-btn pos-btn-secondary me-auto"
+                onClick={() => {
+                  setCouponCode("");
+                  setCouponInput("");
+                  setCouponError("");
+                  setCouponOpen(false);
+                }}
+              >
+                {__("Remove coupon")}
+              </button>
+            )}
+            <button type="button" className="pos-btn pos-btn-secondary" onClick={() => setCouponOpen(false)}>
+              {__("Cancel")}
+            </button>
+            <button
+              type="button"
+              className="pos-btn pos-btn-primary"
+              disabled={pricingLoading || !couponInput.trim()}
+              onClick={() => {
+                setCouponCode(couponInput.trim());
+                setCouponOpen(false);
+              }}
+            >
+              {__("Apply")}
+            </button>
+          </>
+        }
+      >
+        <TextField
+          label={__("Coupon code")}
+          placeholder={__("Coupon code")}
+          value={couponInput}
+          onChange={setCouponInput}
+          autoFocus
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && couponInput.trim()) {
+              setCouponCode(couponInput.trim());
+              setCouponOpen(false);
+            }
+          }}
+        />
+      </Modal>
+
+      <Modal
+        open={noteOpen}
+        title={__("Order note")}
+        subtitle={__("Saved on the invoice.")}
+        onClose={() => setNoteOpen(false)}
+        footer={
+          <>
+            <button type="button" className="pos-btn pos-btn-secondary" onClick={() => setNoteOpen(false)}>
+              {__("Cancel")}
+            </button>
+            <button
+              type="button"
+              className="pos-btn pos-btn-primary"
+              onClick={() => {
+                const remarks = noteInput.trim();
+                useCartStore.setState(({ fulfillment: current }) => ({ fulfillment: { ...current, remarks } }));
+                setNoteOpen(false);
+              }}
+            >
+              {__("Save note")}
+            </button>
+          </>
+        }
+      >
+        <TextField
+          label={__("Note")}
+          placeholder={__("e.g. deliver in the afternoon, call before arriving")}
+          value={noteInput}
+          onChange={setNoteInput}
+          multiline
+          rows={4}
+          maxLength={500}
+          autoFocus
+        />
+      </Modal>
     </div>
   );
 };

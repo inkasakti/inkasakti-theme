@@ -2,7 +2,7 @@
 
 Dikelola oleh **PT Inkasakti** · [inkasakti.co.id](https://inkasakti.co.id) · it@inkasakti.co.id
 
-Design system Inkasakti (hitam dan kuning) untuk ERPNext v16: desk, beranda, menu samping, header modul, halaman login, app HR di HP (`/hrms`), serta POS, CRM, dan Helpdesk.
+Design system Inkasakti (hitam dan kuning) untuk ERPNext v16: desk, beranda dan workspace Inkasakti, halaman login, app HR di HP (`/hrms`), serta POS, CRM, dan Helpdesk.
 
 Theme ini adalah app Frappe biasa. **Tidak ada file inti Frappe, ERPNext, atau HRMS yang diubah**, jadi `bench update` aman. Theme bisa dicopot kapan saja.
 
@@ -54,8 +54,8 @@ Update ERPNext seperti biasa (`bench update`). Setelah update besar, cek daftar 
 
 ## Absen swafoto
 
-Check-in dan check-out dari app HR (`/hrms`) dan desk **wajib swafoto langsung dari kamera depan**. Tombol Check In
-bawaan app HR diambil alih oleh layar kamera Inkasakti; tidak ada pilihan foto dari galeri. Foto, jam server, dan GPS
+Check-in dan check-out dari app HR (`/hrms`) dan desk **wajib swafoto langsung dari kamera depan**. Tombol absen
+di app HR membuka layar kamera Inkasakti; tidak ada pilihan foto dari galeri. Foto, jam server, dan GPS
 tersimpan di Employee Checkin (kolom **Swafoto** dan **Sumber absen**: Kamera, Mesin, atau Manual).
 
 Pengaturan di **Inkasakti HR Settings** (cari di kolom pencarian):
@@ -65,7 +65,7 @@ Pengaturan di **Inkasakti HR Settings** (cari di kolom pencarian):
 | Wajib swafoto | aktif | Absen dari app dan desk harus lewat kamera |
 | Kecualikan absen dari mesin | aktif | Data mesin fingerprint (ada Device ID) diterima tanpa foto |
 | Kecualikan input/upload manual | aktif | Input form dan Data Import oleh HR diterima tanpa foto |
-| Peran HR | System Manager, HR Manager | Yang boleh memakai dua pengecualian di atas. **User mesin fingerprint harus punya salah satu peran ini.** |
+| Peran HR | System Manager, HR Manager | Pilih dari daftar Role. Yang boleh memakai dua pengecualian di atas. **User mesin fingerprint harus punya salah satu peran ini.** |
 | Simpan foto (hari) | 30 | Foto dihapus otomatis tiap hari setelah sekian hari; catatan absen tetap ada |
 
 Catatan:
@@ -95,9 +95,11 @@ Pengaturannya ada di bagian **Lokasi kantor** pada Inkasakti HR Settings:
 | Pengaturan | Default | Arti |
 |---|---|---|
 | Wajib di area kantor | aktif | Matikan untuk menerima absen kamera dari mana saja |
-| Latitude / Longitude kantor | -2.559865 / 140.714109 | PT Inkasa Foam Plastik Industri, Hamadi |
-| Radius (meter) | 350 | Batas area kantor |
-| Penerima notifikasi tambahan | Administrator | Satu user per baris; ikut diberi tahu dan boleh menyetujui |
+| Lokasi kantor | Kantor Inkasakti | Link ke **Shift Location** (HRMS). Latitude, Longitude, dan *Checkin Radius* diisi di sana. Kosong: -2.559865 / 140.714109, 350 m |
+| Penerima notifikasi tambahan | Administrator | Pilih dari daftar User; ikut diberi tahu dan boleh menyetujui |
+
+Migrate 3.1.0 membuat Shift Location **Kantor Inkasakti** dari koordinat dan radius lama, lalu memindahkan peran HR dan
+penerima notifikasi ke daftar pilihan.
 
 Cari absen yang menunggu: Employee Checkin → filter **Status lokasi** = Menunggu persetujuan.
 
@@ -107,7 +109,8 @@ Pinjaman karyawan yang dicicil dari gaji. Cari **Kasbon** di kolom pencarian, at
 
 1. Karyawan atau HR membuat Kasbon: jumlah, **dicicil berapa kali** (1–36), **mulai potong gaji**, dan keperluan.
    Jadwal cicilan dibuat otomatis (contoh: Rp8.000.000 × 8 = Rp1.000.000 per bulan; sisa pembulatan masuk cicilan terakhir).
-2. Penyetuju diisi otomatis (atasan di *Reports to*; kalau kosong, *Leave Approver*) dan mendapat notifikasi.
+2. Penyetuju diisi otomatis (*Expense Approver* karyawan, sama seperti reimburse; kalau kosong, atasan di *Reports to*,
+   lalu *Leave Approver*) dan mendapat notifikasi.
    Atasan, HR Manager, HR User, atau System Manager memilih **Disetujui** atau **Ditolak**, lalu **Submit**.
    Karyawan tidak bisa menyetujui kasbonnya sendiri. Karyawan diberi tahu hasilnya.
 3. Saat disetujui:
@@ -121,7 +124,7 @@ Catatan:
 - Kasbon yang sudah mulai dipotong tidak bisa dibatalkan.
 - Periode slip gaji di ERPNext harus memuat tanggal 28 bulan itu (bawaan Monthly: tanggal 1 sampai akhir bulan sudah cocok).
 - Atur akun (Accounts) komponen gaji **Kasbon** per perusahaan sebelum menjalankan Payroll Entry.
-- **Di app HR (`/hrms`)**: tautan *Ajukan kasbon* di beranda (menggantikan *Request an Advance*) membuka layar Kasbon:
+- **Di app HR (`/hrms`)**: menu *Kasbon* membuka layar Kasbon:
   ajukan kasbon, lihat kasbon sendiri dan sisanya, dan (bagi atasan/HR) **Setujui** atau **Tolak** kasbon tim.
   Cicilan dipotong di **gajian tanggal 28** mulai bulan yang dipilih (`PAYDAY` di `kasbon/api.py` dan `js/kasbon.js`). Uang muka (Employee Advance) tetap bisa dibuat dari desk.
 
@@ -137,16 +140,16 @@ inkasakti_theme/
   kasbon/               kasbon: jadwal cicilan, centang lunas dari slip gaji
   inkasakti_theme/doctype/  Inkasakti HR Settings, Kasbon, Kasbon Cicilan
   fixtures/             kolom tambahan di Employee Checkin
+  inkasakti_theme/workspace/inkasakti/   ← workspace Inkasakti: angka, shortcut, menu
+  inkasakti_theme/number_card/           ← angka (Number Card standar)
+  desk/workspaces.json  ← angka dan shortcut yang ditambahkan ke workspace modul (Leaves, Stock, ...)
   public/
     css/tokens.css      ← SEMUA nilai warna, font, jarak, radius, bayangan
     css/frappe-map.css  variabel bawaan Frappe → token
-    css/desk/           desk: dasar, sidebar, tombol & input, list & form, beranda, header modul
+    css/desk/           desk: dasar, sidebar, tombol & input, list & form, beranda
     css/web/login.css   halaman login
     css/spa/            POS, CRM, Helpdesk, app HR
-    js/config.js        ← menu, shortcut, angka beranda, header modul, logo
-    js/icons.js         ikon garis
-    js/home.js          menggambar beranda dan menu samping
-    js/modules.js       menggambar header modul
+    js/home.js          sapaan di beranda, tautan ke workspace Inkasakti
     brand/              logo (mark.svg, logo.png, logo-horizontal*.png)
     hrms/               ikon dan splash app HR (dibuat oleh scripts/make_icons.py)
     js/selfie_*.js      layar kamera swafoto di app HR
@@ -159,11 +162,16 @@ docs/preview.html       contoh visual tanpa ERPNext
 ## Mengubah tampilan
 
 - **Warna, font, radius, dan lain-lain**: ubah di `public/css/tokens.css` saja. File lain hanya memakai `var(--ik-…)`; tes akan gagal kalau ada kode warna ditulis di file lain.
-- **Menu samping, shortcut, angka beranda, header modul**: ubah di `public/js/config.js`. Setiap item otomatis disembunyikan dari pengguna yang tidak punya izin.
-- **Logo menu samping**: `BRAND.sidebar_logo` di `config.js`. Isi path gambar, atau `null` untuk menampilkan ikon T dan nama saja. Untuk mengganti logo, timpa file di `public/brand/`.
+- **Angka, shortcut, dan menu**: semuanya bawaan Frappe. Beranda punya tautan ke workspace **Inkasakti**
+  (`/desk/inkasakti`) berisi Number Card, shortcut, dan kartu menu. Ubah lewat tombol *Edit* di workspace itu
+  (developer mode menyimpan ke `inkasakti_theme/workspace/inkasakti/`). Angka dan shortcut di workspace modul
+  (Leaves, Stock, Selling, ...) diatur di `inkasakti_theme/desk/workspaces.json` dan dipasang ulang setiap
+  `bench migrate`, karena ERPNext dan HRMS menimpa workspace mereka saat update. Frappe menyembunyikan angka dan
+  shortcut dari pengguna yang tidak punya izin.
+- **Logo**: timpa file di `public/brand/`.
 - **Ikon dan splash app HR**: setelah logo berubah, jalankan
   `python3 scripts/make_icons.py docs/brand/mark.svg inkasakti_theme/public/hrms`.
-- **Teks baru**: tulis dalam bahasa Inggris di `config.js`/JS, lalu tambahkan terjemahannya di `translations/id.csv`.
+- **Teks baru**: tulis dalam bahasa Inggris di JS, Number Card, atau workspace, lalu tambahkan terjemahannya di `translations/id.csv`.
 
 Setelah mengubah file di `public/`, **naikkan versi** di `inkasakti_theme/__init__.py` (misalnya `1.0.0` → `1.0.1`). Versi itu dipakai sebagai kunci cache sehingga browser mengambil file baru.
 
@@ -180,7 +188,7 @@ Tes memeriksa antara lain: tidak ada kode warna di luar token, kontras WCAG AA, 
 
 ## Cek setelah update ERPNext
 
-1. Beranda: sapaan, kartu angka, menu samping (layar ≥ 1100 px).
+1. Beranda: sapaan dan tautan *Ringkasan dan menu*; workspace Inkasakti dan angka di workspace modul (Leaves, Stock, ...).
 2. List Sales Order, form Item, laporan Stock Balance, dialog.
 3. Tombol utama kuning dengan teks hitam.
 4. Login dan logout, ganti password.
@@ -206,22 +214,23 @@ bench --site site1.local uninstall-app inkasakti_theme
 
 Rincian lengkap ada di `NOTICE.md`.
 
-## App HR v2
+## App HR
 
-App HP baru di alamat yang sama, `/hrms`. Inti tetap HRMS: data, DocType, dan aturan cuti, gaji, dan persetujuan
-tidak berubah. Halaman masuk tetap halaman lama HRMS (bisa memakai email, username, atau nomor HP).
-
-- **Saklar:** Inkasakti HR Settings → **App HR v2 untuk**: *Tidak ada* (app lama), *Penguji* (role `HR v2 Tester`),
-  *Semua karyawan*. Kembali ke app lama cukup pilih *Tidak ada*, tanpa deploy.
+App HP di `/hrms` untuk semua user yang sudah masuk. Inti tetap HRMS: data, DocType, dan aturan cuti, gaji, dan
+persetujuan tidak berubah. Halaman masuk tetap halaman HRMS (bisa memakai email, username, atau nomor HP); setelah
+masuk, app HR Inkasakti yang tampil. Sejak 3.1.0 tidak ada lagi saklar ke app HRMS lama.
 - **Layar:** beranda, absen swafoto, rekap & kalender, aktivitas, profil + mode gelap, notifikasi, cuti, reimburse
   (dengan foto struk), kasbon, slip gaji (PIN), koreksi absen, tukar shift, cuti pengganti, persetujuan, absen tim.
 - **PIN slip gaji:** tanggal lahir karyawan (DDMMYY). Salah 5 kali, terkunci 15 menit. Slip terbuka 10 menit.
 - **Persetujuan:** penyetuju = isian penyetuju HRMS di data karyawan (Leave/Expense/Shift Request Approver), kalau
   kosong atasan (`reports_to`). HR Manager, HR User, dan System Manager bisa memutuskan semua pengajuan.
-- **Absen tim:** untuk role `Manager` (dan role HR). Migrate pertama memberi role ini ke Claudya; kalau manajer
-  berganti, pindahkan role di menu User.
+- **Absen tim:** atasan melihat karyawan di bawahnya menurut *Reports to* di data Employee (termasuk bawahan dari
+  bawahan). HR Manager, HR User, dan System Manager melihat semua karyawan. Tidak perlu role khusus.
+- **Telat:** mengikuti shift yang HRMS catat di tiap check-in (Shift Assignment, lalu Default Shift) ditambah
+  *Late Entry Grace Period* di Shift Type, sama dengan aturan HRMS. Aktifkan *Auto Attendance* di Shift Type agar
+  HRMS juga membuat Attendance dari check-in.
 - **Cuti pengganti:** karyawan yang bekerja di hari libur mendapat jatah cuti pengganti setelah disetujui. Butuh
   Holiday List dan Leave Type dengan *Is Compensatory*.
 - **Tanpa build di server:** Vue dimuat dari `public/vendor/vue`; kode app ada di `public/hr/`.
 - Kode: `inkasakti_theme/hr/` (halaman dan API), `public/hr/` (app), `public/css/hr/app.css`,
-  `public/js/hrms_login.js` (halaman masuk lama).
+  `public/js/hrms_login.js` (halaman masuk HRMS).

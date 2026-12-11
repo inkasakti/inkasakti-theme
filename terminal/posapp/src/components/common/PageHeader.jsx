@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 import { Link } from "react-router-dom";
 import { useTranslation } from "../../translation";
 
@@ -16,7 +17,7 @@ const PageHeader = ({ title, subtitle, badge, backTo, backLabel, actions }) => {
             className="d-inline-flex align-items-center gap-1 mb-2 text-decoration-none pos-back-link"
             style={{ fontSize: 12.5, color: "var(--color-text-muted)" }}
           >
-            <i className="bi bi-arrow-left" /> {backLabel ?? __("Back")}
+            <Icon name="arrow-left" /> {backLabel ?? __("Back")}
           </Link>
         )}
         <div className="d-flex flex-wrap align-items-center gap-2">

@@ -1,3 +1,4 @@
+import Icon from "../common/Icon";
 import { useEffect, useMemo, useState } from "react";
 import { fetchItemVariants } from "../../api/Items";
 import { Modal, ErrorAlert } from "../common";
@@ -100,7 +101,7 @@ const ItemVariantModal = ({ templateItem, onClose, onAdd }) => {
       <ErrorAlert message={error} />
       {loading ? (
         <div className="d-flex align-items-center justify-content-center text-muted py-4">
-          <i className="bi bi-arrow-repeat me-2" /> {__("Loading variants…")}
+          <Icon name="arrow-repeat" className="me-2" /> {__("Loading variants…")}
         </div>
       ) : (
         !error && (

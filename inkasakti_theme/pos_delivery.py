@@ -1,38 +1,43 @@
 import frappe
 
+FULFILLMENT = "custom_ik_pos_fulfillment"
+
 
 def install_fields():
+	"""Only the pickup/delivery choice lives on the invoice. Name, phone and address come from the Customer and its
+	Address. The old custom_ik_pos_recipient/phone/address fields stay on existing sites for past invoices."""
 	from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
-	fields = []
-	insert_after = "customer"
-	for key, label, fieldtype, options in (
-		("fulfillment", "Cara Pengambilan POS", "Select", "\nAmbil Sendiri\nDikirim"),
-		("recipient", "Nama Penerima POS", "Data", None),
-		("phone", "Nomor Kontak POS", "Data", None),
-		("address", "Alamat Pengiriman POS", "Small Text", None),
-	):
-		fieldname = f"custom_ik_pos_{key}"
-		fields.append({
-			"fieldname": fieldname, "label": label, "fieldtype": fieldtype,
-			"options": options, "insert_after": insert_after, "no_copy": 1, "print_hide": 1,
-		})
-		insert_after = fieldname
-	create_custom_fields({"Sales Invoice": fields}, update=False)
+	create_custom_fields({"Sales Invoice": [{
+		"fieldname": FULFILLMENT, "label": "Cara Pengambilan POS", "fieldtype": "Select",
+		"options": "\nAmbil Sendiri\nDikirim", "insert_after": "customer", "no_copy": 1, "print_hide": 1,
+	}]}, update=False)
+
+
+def _address_of(address, customer):
+	return bool(address) and bool(frappe.db.exists("Dynamic Link", {
+		"parenttype": "Address", "parent": address, "link_doctype": "Customer", "link_name": customer,
+	}))
 
 
 def validate_before_submit(invoice, method=None):
 	if not invoice.is_pos or not invoice.pos_profile or invoice.is_return:
 		return
 
-	mode = invoice.get("custom_ik_pos_fulfillment")
+	mode = invoice.get(FULFILLMENT)
 	if mode not in ("Ambil Sendiri", "Dikirim"):
 		frappe.throw("Pilih Ambil Sendiri atau Dikirim sebelum checkout.")
 
-	for key, label in (("recipient", "Nama"), ("phone", "Nomor HP")):
-		if not (invoice.get(f"custom_ik_pos_{key}") or "").strip():
-			frappe.throw(f"{label} wajib diisi sebelum checkout.")
+	customer = invoice.get("customer")
+	if not customer or customer == frappe.db.get_value("POS Profile", invoice.pos_profile, "customer"):
+		frappe.throw("Pilih atau buat pelanggan sebelum checkout.")
+	if not (frappe.db.get_value("Customer", customer, "mobile_no") or "").strip():
+		frappe.throw("Nomor HP pelanggan wajib diisi di data pelanggan.")
+
 	if mode == "Ambil Sendiri":
-		invoice.custom_ik_pos_address = ""
-	elif not (invoice.get("custom_ik_pos_address") or "").strip():
-		frappe.throw("Alamat pengiriman wajib diisi sebelum checkout.")
+		invoice.shipping_address_name = ""
+		invoice.shipping_address = ""
+		return
+	address = invoice.get("shipping_address_name") or invoice.get("customer_address")
+	if not _address_of(address, customer):
+		frappe.throw("Pesanan dikirim wajib memakai alamat pelanggan. Tambahkan alamat di data pelanggan.")

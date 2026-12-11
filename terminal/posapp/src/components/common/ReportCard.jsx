@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 // Section wrapper for report/dashboard widgets (a chart, a stat block, a
 // small table) — a titled pos-card with an optional colored icon badge and a
 // hover lift so the page reads as explorable rather than static. accent:
@@ -11,7 +12,7 @@ const ReportCard = ({ title, icon, accent = "primary", actions, children, classN
           <div className="d-flex align-items-center gap-2">
             {icon && (
               <div className={`pos-icon-badge ${accent}`} style={{ width: 28, height: 28, fontSize: 13 }}>
-                <i className={`bi ${icon}`} />
+                <Icon name={icon} />
               </div>
             )}
             <h6 className="mb-0" style={{ fontSize: 14 }}>

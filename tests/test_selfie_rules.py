@@ -53,7 +53,7 @@ class RulesTest(unittest.TestCase):
 		self.assert_rejected(rules, checkin(device_id="FP-01"))
 
 	def test_device_custom_role(self):
-		_, rules = setup(roles=("Fingerprint Sync",), exempt_roles="Fingerprint Sync")
+		_, rules = setup(roles=("Fingerprint Sync",), hr_roles=[frappe_stub._dict(role="Fingerprint Sync")])
 		doc = checkin(device_id="FP-01")
 		rules.validate(doc)
 		self.assertEqual(doc.ik_source, "Mesin")
