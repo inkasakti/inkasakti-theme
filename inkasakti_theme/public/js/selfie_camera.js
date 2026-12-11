@@ -1,6 +1,6 @@
-// Live selfie camera for check-in in the HR app (/hrms). Added to the page by inject.py.
+// Live selfie camera for check-in in the HR app (/hrms, hr/shell.py).
 //
-// Takes over the app's own Check In / Check Out button (#open-checkin-modal): opens the front camera,
+// The HR app calls window.ik_selfie.open() from its check-in button: opens the front camera,
 // waits for one face inside the oval, takes the photo itself, and sends it with the GPS position to
 // inkasakti_theme.selfie.api. There is no way to pick a photo from the gallery.
 //
@@ -455,16 +455,5 @@ async function send() {
 	}
 }
 
-// ---------- take over the HR app's check-in button ----------
-document.addEventListener(
-	"click",
-	(event) => {
-		if (!C.shouldIntercept(event.target)) return;
-		event.preventDefault();
-		event.stopImmediatePropagation();
-		open();
-	},
-	true,
-);
 window.addEventListener("pagehide", close);
 window.ik_selfie = { open, close };

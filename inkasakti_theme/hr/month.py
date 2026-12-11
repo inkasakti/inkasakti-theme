@@ -1,16 +1,16 @@
-"""Month view of the HR v2 app (rekap + kalender), activity timeline, and today's team attendance for the Manager role."""
+"""Month view of the HR app (rekap + kalender), activity timeline, and today's attendance of the people who report to the user."""
 
 import calendar
+import datetime as dt
 from collections import defaultdict
 
 import frappe
-from frappe.utils import add_days, flt, get_datetime, getdate, nowdate
+from frappe.utils import add_days, cint, flt, get_datetime, getdate, nowdate
 
 from inkasakti_theme.hr import requests
 from inkasakti_theme.selfie import geo
 from inkasakti_theme.selfie.api import _employee
 
-MANAGER_ROLE = "Manager"
 
 
 def month_range(ym):
@@ -34,6 +34,21 @@ def is_late(time, start):
 	return (t - t.replace(hour=0, minute=0, second=0, microsecond=0)) > start
 
 
+def _grace(shift, cache):
+	if shift not in cache:
+		cache[shift] = cint(frappe.db.get_value("Shift Type", shift, "late_entry_grace_period")) if shift else 0
+	return cache[shift]
+
+
+def checkin_late(row, fallback_start, cache):
+	"""HRMS fills shift and shift_start on every check-in (Shift Assignment first, then the default shift); late is
+	after that start plus the Shift Type's grace period, the same rule HRMS uses to mark late entry on Attendance.
+	A check-in HRMS found no shift for falls back to the employee's shift start time."""
+	if row.get("shift_start"):
+		return get_datetime(row.time) > get_datetime(row.shift_start) + dt.timedelta(minutes=_grace(row.get("shift"), cache))
+	return is_late(row.time, fallback_start)
+
+
 def _holidays(employee, start, end):
 	from erpnext.setup.doctype.employee.employee import get_holiday_list_for_employee
 
@@ -49,13 +64,14 @@ def month(ym=None):
 	me = _employee()
 	start, end = month_range(ym or nowdate()[:7])
 	shift_start = _shift_start(me.name)
+	grace = {}
 	days = {}
 	for r in frappe.get_all("Employee Checkin", filters={"employee": me.name, "time": ["between", [f"{start} 00:00:00", f"{end} 23:59:59"]]},
-			fields=["log_type", "time", "ik_location_status"], order_by="time asc"):
+			fields=["log_type", "time", "shift", "shift_start", "ik_location_status"], order_by="time asc"):
 		d = days.setdefault(str(getdate(r.time)), {})
 		if r.log_type == "IN" and "in" not in d:
 			d["in"] = str(r.time)
-			d["late"] = is_late(r.time, shift_start)
+			d["late"] = checkin_late(r, shift_start, grace)
 			d["wait"] = r.ik_location_status == geo.PENDING
 		if r.log_type == "OUT":
 			d["out"] = str(r.time)
@@ -102,23 +118,38 @@ def activity():
 	return rows
 
 
+def _reports(user):
+	"""Active employees under the user's own Employee in the reports_to tree (ERPNext keeps it as a nested set)."""
+	me = frappe.db.get_value("Employee", {"user_id": user, "status": "Active"}, ["lft", "rgt"], as_dict=True)
+	if not me or not me.lft:
+		return []
+	return frappe.get_all("Employee", filters={"status": "Active", "lft": [">", me.lft], "rgt": ["<", me.rgt]}, pluck="name")
+
+
 def can_see_team(user=None):
-	roles = set(frappe.get_roles(user or frappe.session.user))
-	return MANAGER_ROLE in roles or bool(requests.HR_ROLES & roles)
+	"""HR sees everyone; anyone else sees the people who report to them, so the role follows the org chart."""
+	user = user or frappe.session.user
+	return bool(requests.HR_ROLES & set(frappe.get_roles(user))) or bool(_reports(user))
 
 
 @frappe.whitelist()
 def team():
-	if not can_see_team():
-		frappe.throw(frappe._("Hanya pemegang peran Manager yang bisa melihat absen tim."), frappe.PermissionError)
+	user = frappe.session.user
+	filters = {"status": "Active"}
+	if not requests.HR_ROLES & set(frappe.get_roles(user)):
+		names = _reports(user)
+		if not names:
+			frappe.throw(frappe._("Hanya atasan atau HR yang bisa melihat absen tim."), frappe.PermissionError)
+		filters["name"] = ["in", names]
 	today = nowdate()
-	people = frappe.get_all("Employee", filters={"status": "Active"}, fields=["name", "employee_name", "designation", "department", "image", "default_shift"], order_by="employee_name asc")
-	logs = frappe.get_all("Employee Checkin", filters={"time": ["between", [f"{today} 00:00:00", f"{today} 23:59:59"]]}, fields=["employee", "log_type", "time", "ik_location_status"], order_by="time asc")
+	people = frappe.get_all("Employee", filters=filters, fields=["name", "employee_name", "designation", "department", "image", "default_shift"], order_by="employee_name asc")
+	logs = frappe.get_all("Employee Checkin", filters={"employee": ["in", [p.name for p in people] or [""]], "time": ["between", [f"{today} 00:00:00", f"{today} 23:59:59"]]},
+		fields=["employee", "log_type", "time", "shift", "shift_start", "ik_location_status"], order_by="time asc")
 	logs_by_employee = defaultdict(list)
 	for log in logs:
 		logs_by_employee[log.employee].append(log)
 	leave = {r.employee: r.leave_type for r in frappe.get_all("Leave Application", filters={"docstatus": 1, "status": "Approved", "from_date": ["<=", today], "to_date": [">=", today]}, fields=["employee", "leave_type"])}
-	starts = {}
+	starts, grace = {}, {}
 	out = []
 	for p in people:
 		mine = logs_by_employee[p.name]
@@ -127,7 +158,7 @@ def team():
 		if p.default_shift not in starts:
 			starts[p.default_shift] = _shift_start(p.name)
 		if first_in:
-			state = "wait" if first_in.ik_location_status == geo.PENDING else ("late" if is_late(first_in.time, starts[p.default_shift]) else "in")
+			state = "wait" if first_in.ik_location_status == geo.PENDING else ("late" if checkin_late(first_in, starts[p.default_shift], grace) else "in")
 		else:
 			state = "leave" if p.name in leave else "absent"
 		out.append({"employee": p.name, "employee_name": p.employee_name, "designation": p.designation, "department": p.department, "image": p.image,

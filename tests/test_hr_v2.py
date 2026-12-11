@@ -16,15 +16,10 @@ class ShellTest(unittest.TestCase):
 		stub_frappe()
 		self.shell = load_shell()
 
-	def test_switch(self):
-		w = self.shell.wants_v2
-		self.assertFalse(w("Tidak ada", "a@x", ["HR v2 Tester"]))
-		self.assertFalse(w(None, "a@x", ["HR v2 Tester"]))
-		self.assertTrue(w("Penguji", "a@x", ["HR v2 Tester"]))
-		self.assertFalse(w("Penguji", "a@x", ["Employee"]))
-		self.assertFalse(w("Penguji", "Guest", ["HR v2 Tester"]))
-		self.assertTrue(w("Semua karyawan", "a@x", []))
-		self.assertFalse(w("Semua karyawan", "Guest", []))  # signed out: the HRMS sign-in page
+	def test_every_signed_in_user_gets_the_hr_app(self):
+		self.assertTrue(self.shell.signed_in("a@x"))
+		for guest in ("Guest", "", None):  # signed out: the HRMS sign-in page
+			self.assertFalse(self.shell.signed_in(guest))
 
 	def test_render(self):
 		html = self.shell.render({"user": "a@x", "csrf_token": "t</script>"})
@@ -41,14 +36,11 @@ class ShellTest(unittest.TestCase):
 		for path in ("hr/app.js", "hr/core.js", "hr/icons.js", "css/hr/app.css", "vendor/vue/vue.esm-browser.prod.js"):
 			self.assertTrue((PUBLIC / path).exists(), path)
 
-	def test_settings_field_and_role_fixture(self):
+	def test_no_switch_and_no_role_fixture(self):
 		root = PUBLIC.parent
 		d = json.loads((root / "inkasakti_theme/doctype/inkasakti_hr_settings/inkasakti_hr_settings.json").read_text(encoding="utf-8"))
-		field = next(f for f in d["fields"] if f["fieldname"] == "hr_v2_for")
-		self.assertEqual(field["options"].split("\n"), [self.shell.OFF, self.shell.TESTERS, self.shell.EVERYONE])
-		self.assertEqual(field["default"], self.shell.OFF)
-		roles = json.loads((root / "fixtures/role.json").read_text())
-		self.assertEqual([r["name"] for r in roles], [self.shell.TESTER_ROLE, "Manager"])
+		self.assertNotIn("hr_v2_for", {f["fieldname"] for f in d["fields"]})
+		self.assertFalse((root / "fixtures/role.json").exists())
 
 
 class InjectV2Test(unittest.TestCase):
@@ -74,6 +66,8 @@ class InjectV2Test(unittest.TestCase):
 		self.inject.after_request(r, type("Q", (), {"path": "/hrms"})())
 		self.assertIn("old", r.data)
 		self.assertIn("tokens.css", r.data)
+		self.assertIn("hrms_login.js", r.data)
+		self.assertNotIn("selfie_camera.js", r.data)  # HRMS shows only its sign-in page now
 
 		def boom(request):
 			raise RuntimeError("db down")

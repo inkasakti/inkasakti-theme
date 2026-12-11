@@ -1,7 +1,7 @@
-"""Serves the Inkasakti HR v2 app at /hrms instead of the HRMS app, for the users the switch in Inkasakti HR Settings names.
+"""Serves the Inkasakti HR app at /hrms instead of the HRMS app, for every signed-in user.
 
-Called from inject.after_request. Returns None to leave the HRMS page as it is: switch off, signed out (HRMS shows its
-sign-in page), or user not a tester.
+Called from inject.after_request. Returns None for a guest, so HRMS still shows its own sign-in page (themed by
+css/spa/hrms.css and js/hrms_login.js).
 """
 
 import json
@@ -11,16 +11,12 @@ import frappe
 from inkasakti_theme.brand import HR_NAME, THEME_COLOR
 from inkasakti_theme.hooks import A, V
 
-OFF, TESTERS, EVERYONE = "Tidak ada", "Penguji", "Semua karyawan"
-TESTER_ROLE = "HR v2 Tester"
 VUE = f"{A}/vendor/vue/vue.esm-browser.prod.js"
 
 
-def wants_v2(mode, user, roles):
-	# guests get the HRMS sign-in page; public/js/hrms_login.js reloads into v2 after sign-in
-	if mode not in (TESTERS, EVERYONE) or user in (None, "", "Guest"):
-		return False
-	return mode == EVERYONE or TESTER_ROLE in roles
+def signed_in(user):
+	# guests get the HRMS sign-in page; public/js/hrms_login.js reloads into the HR app after sign-in
+	return user not in (None, "", "Guest")
 
 
 # app.js imports these as ./core.js and ./icons.js; /assets is cached for a year, so the import map pins each to the
@@ -60,9 +56,7 @@ def render(boot):
 
 
 def page_for(request):
-	mode = frappe.db.get_single_value("Inkasakti HR Settings", "hr_v2_for")
 	user = frappe.session.user
-	roles = frappe.get_roles(user) if user != "Guest" else []
-	if not wants_v2(mode, user, roles):
+	if not signed_in(user):
 		return None
 	return render({"user": user, "csrf_token": frappe.sessions.get_csrf_token(), "version": V})

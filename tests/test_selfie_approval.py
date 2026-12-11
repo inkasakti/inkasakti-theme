@@ -53,7 +53,7 @@ class ApproverTest(unittest.TestCase):
 		self.assertIsNone(a.approver_for("HR-EMP-00023"))
 
 	def test_recipients_unique_ordered(self):
-		_, a = setup(settings={"approval_notify_users": f"Administrator\n{BOSS}"})
+		_, a = setup(settings={"notify_users": [frappe_stub._dict(user="Administrator"), frappe_stub._dict(user=BOSS)]})
 		self.assertEqual(a.recipients(frappe_stub._dict(ik_approver=BOSS)), [BOSS, "Administrator"])
 		self.assertEqual(a.recipients(frappe_stub._dict(ik_approver=None)), ["Administrator", BOSS])
 

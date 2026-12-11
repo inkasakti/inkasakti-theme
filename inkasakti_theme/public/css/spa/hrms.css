@@ -1,34 +1,8 @@
-/* Inkasakti HR mobile app (/hrms). Loaded after tokens.css and spa/spa.css by inject.py. Light mode only.
+/* HRMS sign-in page at /hrms and the install sheet. Signed-in users get the Inkasakti HR app (hr/shell.py), so only the
+   sign-in screen of HRMS is ever shown. Loaded after tokens.css and spa/spa.css by inject.py. Light mode only.
    Text added from CSS is Indonesian: the sign-in screen shows before the user's language is known,
    and every employee account is set to Indonesian. */
 html:not([data-theme="dark"]) {
-  --ion-background-color: var(--ik-canvas);
-  --ion-tab-bar-color-selected: var(--ik-black);
-  --ion-tab-bar-background-focused: var(--ik-yellow-soft);
-
-  /* top bar */
-  body ion-header .shadow-sm {
-    background: var(--ik-night); border-radius: 0 0 var(--ik-radius-lg) var(--ik-radius-lg);
-    padding-top: calc(1rem + env(safe-area-inset-top)); box-shadow: none;
-  }
-  body ion-header .shadow-sm :is(h2, a, svg, button) { color: var(--ik-text-on-dark) !important; /* frappe-ui sets header text with !important */ }
-  body ion-header .shadow-sm button:hover { background: var(--ik-hover-on-dark) !important; /* frappe-ui sets hover with !important */ }
-
-  /* cards */
-  body ion-content .bg-white.rounded { border-radius: var(--ik-radius-md); border: 1px solid var(--ik-line); box-shadow: none; }
-  body ion-content a.p-4 svg:first-child { color: var(--ik-yellow-ink); }
-
-  /* check in / out: the one yellow action on the screen */
-  body #open-checkin-modal {
-    background: var(--ik-yellow) !important; /* frappe-ui sets button colour with !important */
-    color: var(--ik-black) !important; /* frappe-ui sets button colour with !important */
-    border-radius: var(--ik-radius-sm); font-weight: 600; box-shadow: none;
-  }
-
-  /* bottom tabs */
-  body :is(ion-tab-bar, .bg-white:has(> ion-tab-bar)) { box-shadow: 0 -1px 0 var(--ik-line); }
-  body ion-tab-button.tab-selected, body ion-tab-button.tab-selected * { color: var(--ik-black) !important; /* Ionic sets tab colour with !important */ }
-
   /* sign-in screen: night band with the logo, white card below; split screen on wide displays */
   body ion-content:has(> div.h-screen.justify-center.bg-white) { --padding-top: 0; --padding-bottom: 0; --padding-start: 0; --padding-end: 0; --background: var(--ik-canvas); }
   body ion-content > div.h-screen.justify-center.bg-white {

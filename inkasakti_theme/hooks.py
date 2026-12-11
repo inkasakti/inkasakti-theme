@@ -36,5 +36,4 @@ after_install = "inkasakti_theme.pos_delivery.install_fields"
 after_migrate = "inkasakti_theme.pos_delivery.install_fields"
 fixtures = [
 	{"dt": "Custom Field", "filters": [["dt", "=", "Employee Checkin"], ["fieldname", "like", "ik_%"]]},
-	{"dt": "Role", "filters": [["name", "in", ["HR v2 Tester", "Manager"]]]},  # HR v2: tester of the app at /hrms; Manager sees team attendance
 ]

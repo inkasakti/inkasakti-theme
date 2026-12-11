@@ -75,16 +75,13 @@ class InjectTest(unittest.TestCase):
 		self.assertLess(a, b)
 		self.assertLess(b, c)
 
-	def test_hrms_gets_selfie_camera(self):
+	def test_hrms_sign_in_page_only(self):
 		html = self.run_hook()
 		v = __import__("inkasakti_theme").__version__
-		self.assertIn(f'<link rel="stylesheet" href="/assets/inkasakti_theme/css/spa/selfie.css?v={v}">', html)
-		self.assertIn(f'<script src="/assets/inkasakti_theme/js/selfie_core.js?v={v}"></script>', html)
-		self.assertIn(f'<script type="module" src="/assets/inkasakti_theme/js/selfie_camera.js?v={v}"></script>', html)
-		self.assertLess(html.index("selfie_core.js"), html.index("selfie_camera.js"))
-		self.assertIn(f'<link rel="stylesheet" href="/assets/inkasakti_theme/css/spa/kasbon.css?v={v}">', html)
-		self.assertIn(f'<script src="/assets/inkasakti_theme/js/kasbon.js?v={v}"></script>', html)
-		self.assertLess(html.index("selfie_core.js"), html.index("kasbon.js"))
+		self.assertIn(f'<script src="/assets/inkasakti_theme/js/hrms_login.js?v={v}"></script>', html)
+		self.assertIn(f'<script src="/assets/inkasakti_theme/js/hrms_install.js?v={v}"></script>', html)
+		for gone in ("selfie_core.js", "selfie_camera.js", "kasbon.js", "selfie.css", "kasbon.css"):  # the HR app loads these itself
+			self.assertNotIn(gone, html)
 
 	def test_other_apps_without_camera(self):
 		html = self.run_hook(path="/pos")

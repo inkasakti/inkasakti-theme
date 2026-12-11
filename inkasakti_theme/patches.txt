@@ -2,3 +2,4 @@
 
 [post_model_sync]
 inkasakti_theme.patches.v2_0.hr_v2_defaults
+inkasakti_theme.patches.v3_1.link_hr_settings
