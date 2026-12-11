@@ -1,3 +1,4 @@
+import Icon from "../components/common/Icon";
 import { getServerMessage } from "../utils/serverError";
 import { _t, tData, useTranslation } from "../translation";
 import { useEffect, useState } from "react";
@@ -154,7 +155,7 @@ const InvoiceDetailPage = () => {
           </span>
         </div>
         <div className="pos-card mb-3" style={{ padding: "12px 16px", fontSize: 12.5, color: "var(--color-text-muted)" }}>
-          <i className="bi bi-cloud-slash me-2" />
+          <Icon name="cloud-slash" className="me-2" />
           {__(
             "This sale was completed offline and hasn't reached ERPNext yet. It will get a real invoice number once it syncs — reconnect and it should sync automatically, or retry below.",
           )}
@@ -181,7 +182,7 @@ const InvoiceDetailPage = () => {
             {retrying ? (
               <><span className="spinner-border spinner-border-sm" role="status" /> {__("Syncing…")}</>
             ) : (
-              <><i className="bi bi-arrow-repeat" style={{ fontSize: 14 }} /> {__("Retry sync")}</>
+              <><Icon name="arrow-repeat" style={{ fontSize: 14 }} /> {__("Retry sync")}</>
             )}
           </button>
         </div>
@@ -219,16 +220,16 @@ const InvoiceDetailPage = () => {
           <>
             {canReturn && (
               <button type="button" className="pos-btn pos-btn-secondary" onClick={() => setCreditNoteOpen(true)}>
-                <i className="bi bi-arrow-return-left" style={{ fontSize: 14 }} /> {__("Create Credit Note")}
+                <Icon name="arrow-return-left" style={{ fontSize: 14 }} /> {__("Create Credit Note")}
               </button>
             )}
             {canCancel && (
               <button type="button" className="pos-btn pos-btn-danger" onClick={() => setCancelOpen(true)}>
-                <i className="bi bi-x-circle" style={{ fontSize: 14 }} /> {__("Cancel Invoice")}
+                <Icon name="x-circle" style={{ fontSize: 14 }} /> {__("Cancel Invoice")}
               </button>
             )}
             <button type="button" className="pos-btn pos-btn-primary" onClick={openPrintView}>
-              <i className="bi bi-printer" style={{ fontSize: 14 }} /> {__("Print / Reprint")}
+              <Icon name="printer" style={{ fontSize: 14 }} /> {__("Print / Reprint")}
             </button>
           </>
         }

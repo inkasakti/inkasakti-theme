@@ -1,3 +1,4 @@
+import Icon from "../common/Icon";
 import { getServerMessage } from "../../utils/serverError";
 import { useEffect, useState } from "react";
 import {
@@ -130,7 +131,7 @@ const AddressContactSection = ({
           <div className="d-flex align-items-center justify-content-between mb-2">
             <span style={{ fontSize: 12.5, fontWeight: 600, color: "var(--color-text-muted)" }}>{__("ADDRESSES")}</span>
             <button type="button" className="pos-btn pos-btn-secondary btn-sm" onClick={() => setAddressModal("new")}>
-              <i className="bi bi-plus-lg me-1" /> {__("Add Address")}
+              <Icon name="plus-lg" className="me-1" /> {__("Add Address")}
             </button>
           </div>
           {loading ? (
@@ -164,14 +165,14 @@ const AddressContactSection = ({
                 </div>
                 <div className="d-flex gap-1 flex-shrink-0">
                   <button type="button" className="btn btn-link btn-sm" onClick={() => openEditAddress(row)}>
-                    <i className="bi bi-pencil" />
+                    <Icon name="pencil" />
                   </button>
                   <button
                     type="button"
                     className="btn btn-link btn-sm text-danger"
                     onClick={() => setDeleteTarget({ type: "Address", name: row.name })}
                   >
-                    <i className="bi bi-trash" />
+                    <Icon name="trash" />
                   </button>
                 </div>
               </div>
@@ -183,7 +184,7 @@ const AddressContactSection = ({
           <div className="d-flex align-items-center justify-content-between mb-2">
             <span style={{ fontSize: 12.5, fontWeight: 600, color: "var(--color-text-muted)" }}>{__("CONTACTS")}</span>
             <button type="button" className="pos-btn pos-btn-secondary btn-sm" onClick={() => setContactModal("new")}>
-              <i className="bi bi-plus-lg me-1" /> {__("Add Contact")}
+              <Icon name="plus-lg" className="me-1" /> {__("Add Contact")}
             </button>
           </div>
           {loading ? (
@@ -212,14 +213,14 @@ const AddressContactSection = ({
                 </div>
                 <div className="d-flex gap-1 flex-shrink-0">
                   <button type="button" className="btn btn-link btn-sm" onClick={() => openEditContact(row)}>
-                    <i className="bi bi-pencil" />
+                    <Icon name="pencil" />
                   </button>
                   <button
                     type="button"
                     className="btn btn-link btn-sm text-danger"
                     onClick={() => setDeleteTarget({ type: "Contact", name: row.name })}
                   >
-                    <i className="bi bi-trash" />
+                    <Icon name="trash" />
                   </button>
                 </div>
               </div>

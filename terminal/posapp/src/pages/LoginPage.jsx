@@ -1,14 +1,12 @@
+import Icon from "../components/common/Icon";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useAuthStore from "../store/authStore";
-import useLanguageStore from "../store/languageStore";
-import { LANGUAGES, useTranslation } from "../translation";
-import { TextField, CheckboxField, SelectField } from "../components/common";
+import { useTranslation } from "../translation";
+import { TextField, CheckboxField } from "../components/common";
 
 const LoginPage = () => {
   const { __ } = useTranslation();
-  const language = useLanguageStore((s) => s.language);
-  const setLanguage = useLanguageStore((s) => s.setLanguage);
   const navigate = useNavigate();
   const login = useAuthStore((s) => s.login);
   const error = useAuthStore((s) => s.error);
@@ -54,15 +52,6 @@ const LoginPage = () => {
         {/* ── Form panel ── */}
         <div className="pos-login-form-panel">
           <div className="pos-login-form-inner">
-            <div className="pos-inline-fields pos-login-language d-flex justify-content-end align-items-center gap-2 mb-3">
-              <i className="bi bi-translate" style={{ color: "var(--color-text-faint)" }} />
-              <SelectField
-                aria-label={__("Language")}
-                value={language}
-                onChange={setLanguage}
-                options={LANGUAGES.map((lang) => ({ label: lang.label, value: lang.code }))}
-              />
-            </div>
             <h2 className="pos-login-form-title">{__("Sign in")}</h2>
             <p className="pos-login-form-subtitle">
               {__("Enter your workstation credentials to start a shift.")}
@@ -123,7 +112,7 @@ const LoginPage = () => {
                   </>
                 ) : (
                   <>
-                    {__("Sign in")} <i className="bi bi-arrow-right" />
+                    {__("Sign in")} <Icon name="arrow-right" />
                   </>
                 )}
               </button>
@@ -136,7 +125,7 @@ const LoginPage = () => {
             </div>
 
             <button type="button" className="pos-btn pos-btn-secondary w-100">
-              <i className="bi bi-person-plus" /> {__("Create an account")}
+              <Icon name="person-plus" /> {__("Create an account")}
             </button>
           </div>
         </div>

@@ -63,6 +63,11 @@ Semua yang bisa dicapai keyboard menampilkan `--ik-focus`: cincin hitam dengan j
 | Tombol utama | Kuning, teks hitam. Hover: `--ik-yellow-strong` |
 | Tombol biasa | Putih, tepi `--ik-field-line`, hover tepi hitam |
 | Input | Putih, tepi `--ik-field-line`. Fokus: tepi hitam + cincin `--ik-yellow-soft` |
+| Label field | 13 px, medium, `--ik-text-muted`, sentence case |
+| Input nonaktif | `--ik-surface-sunk`, tepi `--ik-line`, teks muted. Nilai terkunci (mis. Territory) diberi ikon gembok |
+| Pilihan ya/tidak | Segmented ala frappe-ui: lintasan `--ik-surface-sunk`, opsi aktif putih terangkat |
+| Scrollbar (desktop) | Tipis 10 px, tanpa panah, jempol pill `--ik-text` 18%, 36% saat hover |
+| Ikon | Sprite Lucide bawaan Frappe (`/assets/frappe/icons/lucide/icons.svg`), `stroke: currentColor` |
 | Sidebar | Night. Item aktif: `--ik-night-raised` + pilar |
 | Tab aktif | Teks hitam semibold, garis bawah hitam 2 px |
 | Baris terpilih | `--ik-yellow-soft` |
@@ -83,6 +88,10 @@ kesalahan berwarna kuning di atas night. Notifikasi hasil berupa pil night di at
 | `brand/logo-horizontal-on-dark.png` | Sidebar, latar night (teks putih) |
 | `brand/mark.svg` | Ikon, favicon, panel login, app HR |
 | `brand/logo.png` | Logo bertumpuk asli |
+
+## Panduan frappe-ui
+
+Desk, POS, HR app, CRM, dan Helpdesk mengikuti anatomi kontrol frappe-ui (tinggi 28/32/36 px, radius 8 px, label di atas field, dialog tanpa garis header/footer) dengan warna dan font Inkasakti. Varian `subtle` frappe-ui (isi abu-abu tanpa tepi) diganti ke field putih bertepi agar sama di semua aplikasi. Aturan ada di `css/desk/controls.css`, `css/spa/spa.css`, `css/hr/app.css`, dan `terminal/posapp/src/theme/frappe-ui.css`.
 
 ## Menambah komponen baru
 

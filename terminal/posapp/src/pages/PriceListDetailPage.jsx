@@ -1,3 +1,4 @@
+import Icon from "../components/common/Icon";
 import { getServerMessage } from "../utils/serverError";
 import { _t, useTranslation } from "../translation";
 import { useEffect, useState } from "react";
@@ -220,7 +221,7 @@ const PriceListDetailPage = () => {
               align: "center",
               render: (row, idx) => (
                 <button type="button" className="btn btn-link btn-sm text-danger" onClick={() => removeCountryRow(idx)}>
-                  <i className="bi bi-trash" />
+                  <Icon name="trash" />
                 </button>
               ),
             },

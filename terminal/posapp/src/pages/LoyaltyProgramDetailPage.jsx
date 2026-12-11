@@ -1,3 +1,4 @@
+import Icon from "../components/common/Icon";
 import { getServerMessage } from "../utils/serverError";
 import { _t, useTranslation } from "../translation";
 import { useEffect, useState } from "react";
@@ -238,7 +239,7 @@ const LoyaltyProgramDetailPage = () => {
                   className="btn btn-link btn-sm text-danger"
                   onClick={() => removeRow("collection_rules", idx)}
                 >
-                  <i className="bi bi-trash" />
+                  <Icon name="trash" />
                 </button>
               ),
             },

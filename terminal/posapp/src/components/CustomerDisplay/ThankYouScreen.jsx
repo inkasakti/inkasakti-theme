@@ -1,3 +1,4 @@
+import Icon from "../common/Icon";
 import { formatCurrency } from "../../utils/format";
 import { useTranslation } from "../../translation";
 
@@ -9,7 +10,7 @@ const ThankYouScreen = ({ complete, currencyFormat, precision }) => {
   const { __ } = useTranslation();
   return (
     <div className="customer-display-screen customer-display-thank-you">
-      <i className="bi bi-check-circle-fill" style={{ fontSize: 72, color: "var(--color-success-icon)" }} />
+      <Icon name="check-circle-fill" style={{ fontSize: 72, color: "var(--color-success-icon)" }} />
       <h1 className="mt-4">{__("Thank You!")}</h1>
       <div className="customer-display-totals customer-display-totals-narrow">
         <div className="customer-display-total-row">

@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { searchLink } from "../../api/Search";
@@ -153,7 +154,7 @@ const LinkField = ({
       <div className={`pos-link-field ${className}`} ref={containerRef} onClick={onClick}>
         <div className={`input-group input-group-${size}`}>
           <span className="input-group-text">
-            <i className="bi bi-search" />
+            <Icon name="search" />
           </span>
           <input
             id={id}
@@ -176,7 +177,7 @@ const LinkField = ({
               onMouseDown={(e) => e.preventDefault()}
               onClick={handleClear}
             >
-              <i className="bi bi-x" />
+              <Icon name="x" />
             </button>
           )}
           {actionIcon && (
@@ -188,7 +189,7 @@ const LinkField = ({
               onMouseDown={(e) => e.preventDefault()}
               onClick={onAction}
             >
-              <i className={`bi ${actionIcon}`} />
+              <Icon name={actionIcon} />
             </button>
           )}
         </div>

@@ -1,3 +1,4 @@
+import Icon from "../components/common/Icon";
 import { getServerMessage } from "../utils/serverError";
 import { _t, useTranslation } from "../translation";
 import { useEffect, useState } from "react";
@@ -486,7 +487,7 @@ const DiscountDetailPage = () => {
                 align: "center",
                 render: (row, idx) => (
                   <button type="button" className="btn btn-link btn-sm text-danger" onClick={() => removeRow("items", idx)}>
-                    <i className="bi bi-trash" />
+                    <Icon name="trash" />
                   </button>
                 ),
               },
@@ -540,7 +541,7 @@ const DiscountDetailPage = () => {
                     className="btn btn-link btn-sm text-danger"
                     onClick={() => removeRow("item_groups", idx)}
                   >
-                    <i className="bi bi-trash" />
+                    <Icon name="trash" />
                   </button>
                 ),
               },
@@ -590,7 +591,7 @@ const DiscountDetailPage = () => {
                 align: "center",
                 render: (row, idx) => (
                   <button type="button" className="btn btn-link btn-sm text-danger" onClick={() => removeRow("brands", idx)}>
-                    <i className="bi bi-trash" />
+                    <Icon name="trash" />
                   </button>
                 ),
               },

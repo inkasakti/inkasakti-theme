@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 import Modal from "./Modal";
 import { useTranslation } from "../../translation";
 
@@ -17,7 +18,7 @@ const AlertModal = ({ open, onClose, title, message }) => {
       }
     >
       <div className="d-flex align-items-start gap-2">
-        <i className="bi bi-exclamation-triangle-fill" style={{ color: "var(--color-danger-text)", fontSize: 18 }} />
+        <Icon name="exclamation-triangle-fill" style={{ color: "var(--color-danger-text)", fontSize: 18 }} />
         <span style={{ fontSize: 13.5 }}>{message}</span>
       </div>
     </Modal>

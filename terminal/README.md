@@ -12,7 +12,7 @@ bench restart
 
 Pemasang menghubungkan `apps/easy_pos` ke folder `terminal` pada checkout tema. Pada migrasi pertama, checkout EasyPOS lama beserta perubahan lokal disimpan di `archived/inkasakti-pos/`. Perubahan lokal pada checkout lama dapat ditinjau dari salinan itu. Semua site yang memakai app pada bench ini berbagi kode terminal. Paket build Yarn (Node.js) diperlukan di server.
 
-Buka `/posapp` dan pilih profil kasir. Ambil Sendiri mewajibkan nama pengambil dan nomor HP. Dikirim juga mewajibkan alamat. Gunakan menu terminal untuk penjualan, diskon, loyalitas, pelanggan, riwayat faktur, retur, shift, laporan, pengaturan, tampilan pelanggan dan sinkronisasi. Pengaturan PWA dan mode gelap tersedia di frontend.
+Buka `/posapp` dan pilih profil kasir. Setiap pesanan wajib memakai pelanggan bernama (bukan pelanggan default profil) yang punya nomor HP. Nama dan nomor HP diambil dari data Customer. Pesanan Dikirim juga wajib memakai salah satu Address milik pelanggan itu. Gunakan menu terminal untuk penjualan, diskon, loyalitas, pelanggan, riwayat faktur, retur, shift, laporan, pengaturan, tampilan pelanggan dan sinkronisasi. Pengaturan PWA dan mode gelap tersedia di frontend.
 
 Pembayaran online (payment gateway Razorpay dari EasyPOS) sengaja dibuang karena tidak dipakai, begitu juga ketergantungan ke app Frappe Payments. Kasir tetap mencatat pembayaran per cara bayar (tunai, transfer, QRIS, kartu) sesuai daftar Mode of Payment di POS Profile, termasuk pembayaran terpisah di beberapa cara bayar.
 

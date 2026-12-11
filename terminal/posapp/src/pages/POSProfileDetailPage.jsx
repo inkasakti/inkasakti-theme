@@ -1,3 +1,4 @@
+import Icon from "../components/common/Icon";
 import { getServerMessage } from "../utils/serverError";
 import { _t, useTranslation } from "../translation";
 import { useEffect, useState } from "react";
@@ -322,7 +323,7 @@ const POSProfileDetailPage = () => {
                   className="btn btn-link btn-sm text-danger"
                   onClick={() => removeRow("applicable_for_users", idx)}
                 >
-                  <i className="bi bi-trash" />
+                  <Icon name="trash" />
                 </button>
               ),
             },
@@ -421,7 +422,7 @@ const POSProfileDetailPage = () => {
                   title={__("Remove row")}
                   onClick={() => removeRow("payments", idx)}
                 >
-                  <i className="bi bi-trash" />
+                  <Icon name="trash" />
                 </button>
               ),
             },
@@ -487,7 +488,7 @@ const POSProfileDetailPage = () => {
                       className="btn btn-link btn-sm text-danger"
                       onClick={() => removeRow("item_groups", idx)}
                     >
-                      <i className="bi bi-trash" />
+                      <Icon name="trash" />
                     </button>
                   ),
                 },
@@ -526,7 +527,7 @@ const POSProfileDetailPage = () => {
                       className="btn btn-link btn-sm text-danger"
                       onClick={() => removeRow("customer_groups", idx)}
                     >
-                      <i className="bi bi-trash" />
+                      <Icon name="trash" />
                     </button>
                   ),
                 },

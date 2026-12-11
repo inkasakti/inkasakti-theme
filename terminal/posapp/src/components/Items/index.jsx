@@ -1,3 +1,4 @@
+import Icon from "../common/Icon";
 import { tData, useTranslation } from "../../translation";
 import { useEffect, useState, useCallback, useMemo, useRef, memo } from "react";
 import { fetchItems, searchItem } from "../../api/Items";
@@ -8,10 +9,12 @@ import ItemVariantModal from "./ItemVariantModal";
 import useCurrencyFormatter from "../../hooks/useCurrencyFormatter";
 import useIsMobile from "../../hooks/useIsMobile";
 
-const CARD_HEIGHT = 150; // actual card content is ~138.5px tall — must exceed that or virtualized rows overlap
-const CARD_HEIGHT_MOBILE = 172; // phones get 40px stepper buttons (touch targets), ~14px taller content
-const CARD_MIN_WIDTH = 150; // px, includes gap — drives responsive column count
-const GRID_GAP = 10;
+// Card = 1:1 photo + a fixed-height text block (name on two lines, then price and quantity).
+// Rows are virtualized, so the block height must match .pos-item-body in theme/frappe-ui.css.
+const CARD_BODY_HEIGHT = 92;
+const CARD_BODY_HEIGHT_MOBILE = 136; // phones stack price over a full-width 40px stepper (touch targets)
+const CARD_MIN_WIDTH = 184; // px, drives the responsive column count; wide enough for price + stepper on one line
+const GRID_GAP = 12;
 const SEARCH_DEBOUNCE_MS = 300;
 // Unique-resolution match types: exactly one item, safe to add straight to cart
 // without the cashier having to click it (mirrors a physical barcode scanner).
@@ -29,78 +32,74 @@ const ItemCard = memo(({ item, qty, inCart, onAdd, onIncrement, onDecrement, mon
   // addItem/updateItemQty(ByCode) no longer allow for these. Add another unit
   // by clicking/scanning the item again, which appends its own new row.
   const isTracked = !!item.has_serial_no || !!item.has_batch_no;
+  const name = tData(item.item_name || item.item_code);
+  // Whole rupiah need no ",00" on a small card; amounts with a fraction keep it.
+  const price = money(item.rate, undefined, Number.isInteger(Number(item.rate)) ? 0 : undefined);
   return (
     <div
       className={`pos-item-card ${inCart ? "in-cart" : ""} ${outOfStock ? "out-of-stock" : ""}`}
       onClick={() => { if (!outOfStock && !missingPrice) onAdd(item); }}
       aria-disabled={outOfStock || missingPrice}
     >
-      {inCart && (
-        <div className="pos-item-check-badge">
-          <i className="bi bi-check" />
-        </div>
-      )}
-
-      {!!item.is_product_bundle && (
-        <div className="pos-item-bundle-badge" title={__("Product Bundle")}>
-          <i className="bi bi-boxes" />
-        </div>
-      )}
-
-      {!!item.has_variants && (
-        <div className="pos-item-bundle-badge" title={__("Has variants")}>
-          <i className="bi bi-sliders" />
-        </div>
-      )}
-
-      <div className="pos-item-icon">
-        {item.image ? <img src={item.image} alt={item.item_code} /> : <i className="bi bi-box-seam" />}
+      <div className="pos-item-media">
+        {item.image ? <img src={item.image} alt="" loading="lazy" /> : <Icon name="box-seam" />}
+        {(!!item.is_product_bundle || !!item.has_variants) && (
+          <span className="pos-item-badge" title={item.has_variants ? __("Has variants") : __("Product Bundle")}>
+            <Icon name={item.has_variants ? "sliders" : "boxes"} />
+          </span>
+        )}
+        {hasStock && (
+          <span className={`pos-item-stock ${outOfStock ? "out" : ""}`}>
+            {outOfStock ? __("Out of stock") : __("{qty} left", { qty: item.stock })}
+          </span>
+        )}
       </div>
 
-      <button type="button" className="pos-item-name" dir="auto" disabled={outOfStock || missingPrice}
-        onClick={(event) => { event.stopPropagation(); onAdd(item); }} title={tData(item.item_name || item.item_code)}>
-        {tData(item.item_name || item.item_code)}
-      </button>
+      <div className="pos-item-body">
+        <button type="button" className="pos-item-name" dir="auto" disabled={outOfStock || missingPrice}
+          onClick={(event) => { event.stopPropagation(); onAdd(item); }} title={name}>
+          {name}
+        </button>
 
-      {item.has_variants ? (
-        <div className="pos-item-price-row">
-          <span className="pos-item-price text-muted" style={{ color: "var(--color-text-faint)" }}>
-            {__("Select options")}
-          </span>
-        </div>
-      ) : (
-        <>
-          <div className="pos-item-price-row">
-            <span className="pos-item-price">
-              {missingPrice ? "Harga belum ditetapkan" : money(item.rate)}
-            </span>
-            {hasStock && (
-              <span className={`pos-item-stock ${outOfStock ? "out" : ""}`}>
-                {outOfStock ? __("Out of stock") : __("{qty} left", { qty: item.stock })}
+        <div className="pos-item-foot">
+          {item.has_variants ? (
+            <span className="pos-item-price muted">{__("Select options")}</span>
+          ) : (
+            <>
+              <span className={`pos-item-price ${missingPrice ? "muted" : ""}`}>
+                {missingPrice ? "Harga belum ada" : price}
               </span>
-            )}
-          </div>
-
-          <div className="pos-item-stepper">
-            <button
-              type="button"
-              disabled={qty <= 1 || outOfStock}
-              onClick={(e) => { e.stopPropagation(); onDecrement(item.item_code); }}
-            >
-              −
-            </button>
-            <span>{qty}</span>
-            <button
-              type="button"
-              disabled={outOfStock || isTracked}
-              title={isTracked ? __("Click/scan the item again to add another unit") : undefined}
-              onClick={(e) => { e.stopPropagation(); onIncrement(item.item_code); }}
-            >
-              +
-            </button>
-          </div>
-        </>
-      )}
+              {!missingPrice && (
+                <div className="pos-item-stepper" onClick={(e) => e.stopPropagation()}>
+                  {inCart && (
+                    <>
+                      <button
+                        type="button"
+                        aria-label={__("Decrease quantity")}
+                        disabled={outOfStock}
+                        onClick={() => onDecrement(item.item_code)}
+                      >
+                        <Icon name="minus" />
+                      </button>
+                      <span aria-live="polite">{qty}</span>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    className="add"
+                    aria-label={__("Add to cart")}
+                    disabled={outOfStock || (inCart && isTracked)}
+                    title={inCart && isTracked ? __("Click/scan the item again to add another unit") : undefined}
+                    onClick={() => (inCart ? onIncrement(item.item_code) : onAdd(item))}
+                  >
+                    <Icon name="plus" />
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 });
@@ -109,7 +108,6 @@ const ItemCard = memo(({ item, qty, inCart, onAdd, onIncrement, onDecrement, mon
 const Items = ({ selectedGroup, searchText = "", onSearchResolved }) => {
   const { __ } = useTranslation();
   const isMobile = useIsMobile();
-  const cardHeight = isMobile ? CARD_HEIGHT_MOBILE : CARD_HEIGHT;
   const [items, setItems] = useState([]);
   const [itemQty, setItemQty] = useState({});
   const [containerWidth, setContainerWidth] = useState(0);
@@ -332,9 +330,14 @@ const Items = ({ selectedGroup, searchText = "", onSearchResolved }) => {
     return result;
   }, [filteredItems, columns]);
 
+  // Square photos: a row is as tall as one card is wide, plus the text block and the gap.
+  const cardWidth = containerWidth ? (containerWidth - GRID_GAP * (columns - 1)) / columns : CARD_MIN_WIDTH;
+  const cardHeight = Math.round(cardWidth) + (isMobile ? CARD_BODY_HEIGHT_MOBILE : CARD_BODY_HEIGHT);
+  const rowHeight = cardHeight + GRID_GAP;
+
   const { visibleRange, totalHeight, onScroll } = useVirtualScroll({
     totalRows: rows.length,
-    rowHeight: cardHeight,
+    rowHeight,
     containerRef,
   });
 
@@ -342,22 +345,23 @@ const Items = ({ selectedGroup, searchText = "", onSearchResolved }) => {
 
   return (
     <div
-      className="pos-card"
-      style={{ flex: 1, padding: 14, minWidth: 0, height: "100%", display: "flex", flexDirection: "column", minHeight: 0 }}
+      className="pos-card pos-items-panel"
+      style={{ flex: 1, minWidth: 0, height: "100%", display: "flex", flexDirection: "column", minHeight: 0 }}
     >
       <div
         ref={containerRef}
         onScroll={onScroll}
+        className="pos-scroll pos-items-scroll"
         style={{ flex: 1, overflowY: "auto", position: "relative", minHeight: 0 }}
       >
         {searching && filteredItems.length === 0 ? (
           <div className="d-flex flex-column align-items-center justify-content-center text-muted gap-2 h-100">
-            <i className="bi bi-arrow-repeat" style={{ fontSize: 30, opacity: 0.25 }} />
+            <Icon name="arrow-repeat" style={{ fontSize: 30, opacity: 0.25 }} />
             <span style={{ fontSize: 13 }}>{__("Searching…")}</span>
           </div>
         ) : filteredItems.length === 0 ? (
           <div className="d-flex flex-column align-items-center justify-content-center text-muted gap-2 h-100">
-            <i className="bi bi-box-seam" style={{ fontSize: 30, opacity: 0.25 }} />
+            <Icon name="box-seam" style={{ fontSize: 30, opacity: 0.25 }} />
             <span style={{ fontSize: 13 }}>
               {searchText ? __("No items match your search") : __("No items in this category")}
             </span>
@@ -371,7 +375,7 @@ const Items = ({ selectedGroup, searchText = "", onSearchResolved }) => {
                 key={rowIndex}
                 style={{
                   position: "absolute",
-                  top: rowIndex * cardHeight,
+                  top: rowIndex * rowHeight,
                   width: "100%",
                   height: cardHeight,
                   display: "grid",

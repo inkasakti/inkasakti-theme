@@ -1,10 +1,10 @@
+import Icon from "../common/Icon";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useAuthStore from "../../store/authStore";
 import usePOSSessionStore from "../../store/posSessionStore";
 import useThemeStore from "../../store/themeStore";
-import useLanguageStore from "../../store/languageStore";
-import { LANGUAGES, tLabel, useTranslation } from "../../translation";
+import { tLabel, useTranslation } from "../../translation";
 import useConnectivityStore from "../../engine/connectivity";
 import useEngineSettingsStore from "../../engine/settingsStore";
 import ClosingModal from "../Closing";
@@ -29,8 +29,6 @@ const Topbar = ({ title, searchValue, onSearchChange, searchPlaceholder, onScanC
   const logout = useAuthStore((s) => s.logout);
   const theme = useThemeStore((s) => s.theme);
   const toggleTheme = useThemeStore((s) => s.toggleTheme);
-  const language = useLanguageStore((s) => s.language);
-  const setLanguage = useLanguageStore((s) => s.setLanguage);
   const offlineModeEnabled = useEngineSettingsStore((s) => s.offlineModeEnabled);
   const isOnline = useConnectivityStore((s) => s.isOnline);
   const [showClosingModal, setShowClosingModal] = useState(false);
@@ -46,7 +44,7 @@ const Topbar = ({ title, searchValue, onSearchChange, searchPlaceholder, onScanC
           <span className="pos-topbar-title">{tLabel(__, title)}</span>
           {onSearchChange && (
             <div className={onScanClick ? "pos-search has-scan" : "pos-search"}>
-              <i className="bi bi-search" />
+              <Icon name="search" />
               <input
                 type="text"
                 className={onScanClick ? "has-scan-btn" : ""}
@@ -62,7 +60,7 @@ const Topbar = ({ title, searchValue, onSearchChange, searchPlaceholder, onScanC
                   aria-label={__("Scan with camera")}
                   onClick={onScanClick}
                 >
-                  <i className="bi bi-upc-scan" />
+                  <Icon name="upc-scan" />
                 </button>
               )}
             </div>
@@ -113,33 +111,6 @@ const Topbar = ({ title, searchValue, onSearchChange, searchPlaceholder, onScanC
             </button>
           )}
 
-          <div className="position-relative">
-            <button
-              type="button"
-              className="pos-icon-btn"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
-              title={__("Language")}
-              aria-label={__("Language")}
-            >
-              <i className="bi bi-translate" />
-            </button>
-            <ul className="dropdown-menu dropdown-menu-end pos-user-menu pos-language-menu">
-              {LANGUAGES.map((lang) => (
-                <li key={lang.code}>
-                  <button
-                    type="button"
-                    className={`dropdown-item pos-user-menu-item${lang.code === language ? " active" : ""}`}
-                    onClick={() => setLanguage(lang.code)}
-                  >
-                    <i className={`bi ${lang.code === language ? "bi-check2" : "bi-dot"}`} />
-                    {lang.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
           <button
             type="button"
             className="pos-icon-btn pos-hide-mobile"
@@ -147,7 +118,7 @@ const Topbar = ({ title, searchValue, onSearchChange, searchPlaceholder, onScanC
             aria-label={__("Toggle dark mode")}
             onClick={toggleTheme}
           >
-            <i className={`bi ${theme === "dark" ? "bi-sun" : "bi-moon-stars"}`} />
+            <Icon name={theme === "dark" ? "bi-sun" : "bi-moon-stars"} />
           </button>
 
           <div className="position-relative">
@@ -158,7 +129,7 @@ const Topbar = ({ title, searchValue, onSearchChange, searchPlaceholder, onScanC
               aria-expanded="false"
             >
               <span className="pos-avatar pos-avatar-active">{getInitials(fullName)}</span>
-              <i className="bi bi-chevron-down pos-user-trigger-caret" />
+              <Icon name="chevron-down" className="pos-user-trigger-caret" />
             </button>
             <ul className="dropdown-menu dropdown-menu-end pos-user-menu">
               <li className="pos-user-menu-header">
@@ -173,7 +144,7 @@ const Topbar = ({ title, searchValue, onSearchChange, searchPlaceholder, onScanC
               </li>
               <li className="pos-show-mobile">
                 <button className="dropdown-item pos-user-menu-item" onClick={toggleTheme}>
-                  <i className={`bi ${theme === "dark" ? "bi-sun" : "bi-moon-stars"}`} />
+                  <Icon name={theme === "dark" ? "bi-sun" : "bi-moon-stars"} />
                   {theme === "dark" ? __("Light mode") : __("Dark mode")}
                 </button>
               </li>
@@ -184,14 +155,14 @@ const Topbar = ({ title, searchValue, onSearchChange, searchPlaceholder, onScanC
                     onClick={() => setShowClosingModal(true)}
                     disabled={offlineModeEnabled && !isOnline}
                   >
-                    <i className="bi bi-door-closed" />
+                    <Icon name="door-closed" />
                     {__("Close shift")}
                   </button>
                 </li>
               )}
               <li>
                 <button className="dropdown-item pos-user-menu-item pos-user-menu-item-danger" onClick={handleLogout}>
-                  <i className="bi bi-box-arrow-right" />
+                  <Icon name="box-arrow-right" />
                   {__("Log out")}
                 </button>
               </li>
