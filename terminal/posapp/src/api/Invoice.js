@@ -52,6 +52,20 @@ export const fetchDraftInvoices = async (pos_profile) => {
 	}
 };
 
+// The receipt format of the POS Profile an invoice was sold under, so a reprint
+// matches the checkout receipt even when no shift is open on this terminal.
+export const fetchProfilePrintFormat = async (posProfile) => {
+	try {
+		const response = await engineGet("/api/method/frappe.client.get_value", {
+			params: { doctype: "POS Profile", filters: posProfile, fieldname: "print_format" },
+		});
+		return response.data.message?.print_format || "";
+	} catch (error) {
+		console.error(error);
+		return "";
+	}
+};
+
 export const fetchInvoice = async (name) => {
 	try {
 		const response = await engineGet("/api/method/frappe.client.get", {
