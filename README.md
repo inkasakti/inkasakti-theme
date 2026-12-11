@@ -2,7 +2,7 @@
 
 Dikelola oleh **PT Inkasakti** · [inkasakti.co.id](https://inkasakti.co.id) · it@inkasakti.co.id
 
-Design system Inkasakti (hitam dan kuning) untuk ERPNext v16: desk, beranda, menu samping, header modul, halaman login, app HR di HP (`/hrms`), serta POS, CRM, dan Helpdesk.
+Design system Inkasakti (hitam dan kuning) untuk ERPNext v16: desk, beranda dan workspace Inkasakti, halaman login, app HR di HP (`/hrms`), serta POS, CRM, dan Helpdesk.
 
 Theme ini adalah app Frappe biasa. **Tidak ada file inti Frappe, ERPNext, atau HRMS yang diubah**, jadi `bench update` aman. Theme bisa dicopot kapan saja.
 
@@ -54,8 +54,8 @@ Update ERPNext seperti biasa (`bench update`). Setelah update besar, cek daftar 
 
 ## Absen swafoto
 
-Check-in dan check-out dari app HR (`/hrms`) dan desk **wajib swafoto langsung dari kamera depan**. Tombol Check In
-bawaan app HR diambil alih oleh layar kamera Inkasakti; tidak ada pilihan foto dari galeri. Foto, jam server, dan GPS
+Check-in dan check-out dari app HR (`/hrms`) dan desk **wajib swafoto langsung dari kamera depan**. Tombol absen
+di app HR membuka layar kamera Inkasakti; tidak ada pilihan foto dari galeri. Foto, jam server, dan GPS
 tersimpan di Employee Checkin (kolom **Swafoto** dan **Sumber absen**: Kamera, Mesin, atau Manual).
 
 Pengaturan di **Inkasakti HR Settings** (cari di kolom pencarian):
@@ -124,7 +124,7 @@ Catatan:
 - Kasbon yang sudah mulai dipotong tidak bisa dibatalkan.
 - Periode slip gaji di ERPNext harus memuat tanggal 28 bulan itu (bawaan Monthly: tanggal 1 sampai akhir bulan sudah cocok).
 - Atur akun (Accounts) komponen gaji **Kasbon** per perusahaan sebelum menjalankan Payroll Entry.
-- **Di app HR (`/hrms`)**: tautan *Ajukan kasbon* di beranda (menggantikan *Request an Advance*) membuka layar Kasbon:
+- **Di app HR (`/hrms`)**: menu *Kasbon* membuka layar Kasbon:
   ajukan kasbon, lihat kasbon sendiri dan sisanya, dan (bagi atasan/HR) **Setujui** atau **Tolak** kasbon tim.
   Cicilan dipotong di **gajian tanggal 28** mulai bulan yang dipilih (`PAYDAY` di `kasbon/api.py` dan `js/kasbon.js`). Uang muka (Employee Advance) tetap bisa dibuat dari desk.
 
@@ -140,16 +140,16 @@ inkasakti_theme/
   kasbon/               kasbon: jadwal cicilan, centang lunas dari slip gaji
   inkasakti_theme/doctype/  Inkasakti HR Settings, Kasbon, Kasbon Cicilan
   fixtures/             kolom tambahan di Employee Checkin
+  inkasakti_theme/workspace/inkasakti/   ← workspace Inkasakti: angka, shortcut, menu
+  inkasakti_theme/number_card/           ← angka (Number Card standar)
+  desk/workspaces.json  ← angka dan shortcut yang ditambahkan ke workspace modul (Leaves, Stock, ...)
   public/
     css/tokens.css      ← SEMUA nilai warna, font, jarak, radius, bayangan
     css/frappe-map.css  variabel bawaan Frappe → token
-    css/desk/           desk: dasar, sidebar, tombol & input, list & form, beranda, header modul
+    css/desk/           desk: dasar, sidebar, tombol & input, list & form, beranda
     css/web/login.css   halaman login
     css/spa/            POS, CRM, Helpdesk, app HR
-    js/config.js        ← menu, shortcut, angka beranda, header modul, logo
-    js/icons.js         ikon garis
-    js/home.js          menggambar beranda dan menu samping
-    js/modules.js       menggambar header modul
+    js/home.js          sapaan di beranda, tautan ke workspace Inkasakti
     brand/              logo (mark.svg, logo.png, logo-horizontal*.png)
     hrms/               ikon dan splash app HR (dibuat oleh scripts/make_icons.py)
     js/selfie_*.js      layar kamera swafoto di app HR
@@ -162,11 +162,16 @@ docs/preview.html       contoh visual tanpa ERPNext
 ## Mengubah tampilan
 
 - **Warna, font, radius, dan lain-lain**: ubah di `public/css/tokens.css` saja. File lain hanya memakai `var(--ik-…)`; tes akan gagal kalau ada kode warna ditulis di file lain.
-- **Menu samping, shortcut, angka beranda, header modul**: ubah di `public/js/config.js`. Setiap item otomatis disembunyikan dari pengguna yang tidak punya izin.
-- **Logo menu samping**: `BRAND.sidebar_logo` di `config.js`. Isi path gambar, atau `null` untuk menampilkan ikon T dan nama saja. Untuk mengganti logo, timpa file di `public/brand/`.
+- **Angka, shortcut, dan menu**: semuanya bawaan Frappe. Beranda punya tautan ke workspace **Inkasakti**
+  (`/desk/inkasakti`) berisi Number Card, shortcut, dan kartu menu. Ubah lewat tombol *Edit* di workspace itu
+  (developer mode menyimpan ke `inkasakti_theme/workspace/inkasakti/`). Angka dan shortcut di workspace modul
+  (Leaves, Stock, Selling, ...) diatur di `inkasakti_theme/desk/workspaces.json` dan dipasang ulang setiap
+  `bench migrate`, karena ERPNext dan HRMS menimpa workspace mereka saat update. Frappe menyembunyikan angka dan
+  shortcut dari pengguna yang tidak punya izin.
+- **Logo**: timpa file di `public/brand/`.
 - **Ikon dan splash app HR**: setelah logo berubah, jalankan
   `python3 scripts/make_icons.py docs/brand/mark.svg inkasakti_theme/public/hrms`.
-- **Teks baru**: tulis dalam bahasa Inggris di `config.js`/JS, lalu tambahkan terjemahannya di `translations/id.csv`.
+- **Teks baru**: tulis dalam bahasa Inggris di JS, Number Card, atau workspace, lalu tambahkan terjemahannya di `translations/id.csv`.
 
 Setelah mengubah file di `public/`, **naikkan versi** di `inkasakti_theme/__init__.py` (misalnya `1.0.0` → `1.0.1`). Versi itu dipakai sebagai kunci cache sehingga browser mengambil file baru.
 
@@ -183,7 +188,7 @@ Tes memeriksa antara lain: tidak ada kode warna di luar token, kontras WCAG AA, 
 
 ## Cek setelah update ERPNext
 
-1. Beranda: sapaan, kartu angka, menu samping (layar ≥ 1100 px).
+1. Beranda: sapaan dan tautan *Ringkasan dan menu*; workspace Inkasakti dan angka di workspace modul (Leaves, Stock, ...).
 2. List Sales Order, form Item, laporan Stock Balance, dialog.
 3. Tombol utama kuning dengan teks hitam.
 4. Login dan logout, ganti password.

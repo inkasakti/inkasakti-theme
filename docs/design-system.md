@@ -48,7 +48,7 @@ Semua pasangan warna yang dipakai diperiksa terhadap WCAG AA oleh `tests/test_co
 ## Ruang, bentuk, kedalaman, gerak
 
 - Jarak: kelipatan 4 px (`--ik-space-1` 4 … `--ik-space-8` 48).
-- Radius sesuai hierarki: `sm` 8 px (input, tombol), `md` 14 px (kartu, dialog), `lg` 22 px (kartu beranda, header modul), `pill` (chip, shortcut).
+- Radius sesuai hierarki: `sm` 8 px (input, tombol), `md` 14 px (kartu, dialog), `lg` 22 px (kartu beranda), `pill` (chip, shortcut).
 - Bayangan: `--ik-shadow-1` untuk kartu (nyaris tak terlihat), `--ik-shadow-2` untuk menu dan dialog.
 - Gerak hanya sebagai respons tindakan (hover, buka menu), 120–200 ms. Tidak ada efek "mengangkat" kartu. Semua gerak mati bila sistem meminta *reduced motion*.
 

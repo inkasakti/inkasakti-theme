@@ -12,8 +12,8 @@ required_apps = ["erpnext", "hrms"]
 V = __version__
 A = "/assets/inkasakti_theme"
 
-app_include_css = [f"{A}/css/{name}.css?v={V}" for name in ("tokens", "frappe-map", "desk/base", "desk/sidebar", "desk/controls", "desk/list-form", "desk/home", "desk/modules")]
-app_include_js = [f"{A}/js/{name}.js?v={V}" for name in ("config", "icons", "home", "modules")]  # order matters: data, icons, then drawing
+app_include_css = [f"{A}/css/{name}.css?v={V}" for name in ("tokens", "frappe-map", "desk/base", "desk/sidebar", "desk/controls", "desk/list-form", "desk/home")]
+app_include_js = [f"{A}/js/home.js?v={V}"]  # greeting on the home screen; figures, shortcuts and menu are the Inkasakti workspace
 web_include_css = [f"{A}/css/tokens.css?v={V}", f"{A}/css/web/login.css?v={V}"]
 
 app_logo_url = f"{A}/brand/mark.svg"  # square spots (navbar, splash); login swaps in the horizontal logo
@@ -33,7 +33,7 @@ scheduler_events = {"daily": ["inkasakti_theme.selfie.retention.purge"]}
 doctype_js = {"Employee Checkin": "public/js/employee_checkin.js"}
 page_js = {"point-of-sale": "public/js/pos_delivery.js"}
 after_install = "inkasakti_theme.pos_delivery.install_fields"
-after_migrate = "inkasakti_theme.pos_delivery.install_fields"
+after_migrate = ["inkasakti_theme.pos_delivery.install_fields", "inkasakti_theme.desk.apply"]  # desk: figures on module workspaces
 fixtures = [
 	{"dt": "Custom Field", "filters": [["dt", "=", "Employee Checkin"], ["fieldname", "like", "ik_%"]]},
 ]

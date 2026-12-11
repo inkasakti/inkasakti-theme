@@ -1,0 +1,967 @@
+{
+ "Accounting": {
+  "number_cards": [
+   "IK - Unpaid invoices",
+   "IK - Unpaid bills",
+   "IK - Payments",
+   "IK - Journal entries"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Payment Entry",
+    "doc_view": "New",
+    "label": "New payment"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Journal Entry",
+    "doc_view": "New",
+    "label": "Journal entry"
+   },
+   {
+    "type": "Report",
+    "link_to": "General Ledger",
+    "label": "General ledger"
+   },
+   {
+    "type": "Report",
+    "link_to": "Profit and Loss Statement",
+    "label": "Profit and loss"
+   }
+  ]
+ },
+ "Accounts": {
+  "number_cards": [
+   "IK - Unpaid invoices",
+   "IK - Unpaid bills",
+   "IK - Payments",
+   "IK - Journal entries"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Payment Entry",
+    "doc_view": "New",
+    "label": "New payment"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Journal Entry",
+    "doc_view": "New",
+    "label": "Journal entry"
+   },
+   {
+    "type": "Report",
+    "link_to": "General Ledger",
+    "label": "General ledger"
+   },
+   {
+    "type": "Report",
+    "link_to": "Profit and Loss Statement",
+    "label": "Profit and loss"
+   }
+  ]
+ },
+ "Asset": {
+  "number_cards": [
+   "IK - Assets",
+   "IK - Asset categories",
+   "IK - Repairs"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Asset",
+    "doc_view": "New",
+    "label": "New asset"
+   }
+  ]
+ },
+ "Assets": {
+  "number_cards": [
+   "IK - Assets",
+   "IK - Asset categories",
+   "IK - Repairs"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Asset",
+    "doc_view": "New",
+    "label": "New asset"
+   }
+  ]
+ },
+ "Attendance": {
+  "number_cards": [
+   "IK - Present records",
+   "IK - Absent records",
+   "IK - Check-ins",
+   "IK - Shift assignments"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Attendance",
+    "doc_view": "New",
+    "label": "Mark attendance"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Shift Assignment",
+    "doc_view": "New",
+    "label": "Assign shift"
+   },
+   {
+    "type": "Report",
+    "link_to": "Monthly Attendance Sheet",
+    "label": "Monthly sheet"
+   }
+  ]
+ },
+ "Build": {
+  "number_cards": [
+   "IK - Users",
+   "IK - Roles",
+   "IK - Error logs"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "User",
+    "doc_view": "New",
+    "label": "New user"
+   },
+   {
+    "type": "DocType",
+    "link_to": "User",
+    "doc_view": "List",
+    "label": "System settings"
+   }
+  ]
+ },
+ "Buying": {
+  "number_cards": [
+   "IK - Suppliers",
+   "IK - Purchase orders",
+   "IK - Unpaid bills",
+   "IK - Material requests"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Purchase Order",
+    "doc_view": "New",
+    "label": "New purchase order"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Purchase Invoice",
+    "doc_view": "New",
+    "label": "New bill"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Supplier",
+    "doc_view": "New",
+    "label": "New supplier"
+   }
+  ]
+ },
+ "CRM": {
+  "number_cards": [
+   "IK - Leads",
+   "IK - Opportunities",
+   "IK - CRM leads",
+   "IK - CRM deals"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Lead",
+    "doc_view": "New",
+    "label": "New lead"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Lead",
+    "doc_view": "List",
+    "label": "Open CRM app"
+   }
+  ]
+ },
+ "EASYPOS": {
+  "number_cards": [
+   "IK - POS profiles",
+   "IK - POS invoices",
+   "IK - Open shifts"
+  ],
+  "shortcuts": [
+   {
+    "type": "URL",
+    "url": "/posapp",
+    "label": "Open POS"
+   }
+  ]
+ },
+ "ERPNext Settings": {
+  "number_cards": [
+   "IK - Users",
+   "IK - Roles",
+   "IK - Error logs"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "User",
+    "doc_view": "New",
+    "label": "New user"
+   },
+   {
+    "type": "DocType",
+    "link_to": "User",
+    "doc_view": "List",
+    "label": "System settings"
+   }
+  ]
+ },
+ "Employee Lifecycle": {
+  "number_cards": [
+   "IK - Onboardings",
+   "IK - Promotions",
+   "IK - Transfers",
+   "IK - Separations"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Employee Onboarding",
+    "doc_view": "New",
+    "label": "Start onboarding"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Employee Separation",
+    "doc_view": "New",
+    "label": "New separation"
+   }
+  ]
+ },
+ "Expense Claims": {
+  "number_cards": [
+   "IK - Draft claims",
+   "IK - Approved claims",
+   "IK - Advances",
+   "IK - Travel requests"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Expense Claim",
+    "doc_view": "New",
+    "label": "New expense claim"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Employee Advance",
+    "doc_view": "New",
+    "label": "Request advance"
+   },
+   {
+    "type": "Report",
+    "link_to": "Unpaid Expense Claim",
+    "label": "Unpaid claims"
+   }
+  ]
+ },
+ "Expenses": {
+  "number_cards": [
+   "IK - Draft claims",
+   "IK - Approved claims",
+   "IK - Advances",
+   "IK - Travel requests"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Expense Claim",
+    "doc_view": "New",
+    "label": "New expense claim"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Employee Advance",
+    "doc_view": "New",
+    "label": "Request advance"
+   },
+   {
+    "type": "Report",
+    "link_to": "Unpaid Expense Claim",
+    "label": "Unpaid claims"
+   }
+  ]
+ },
+ "Financial Reports": {
+  "number_cards": [
+   "IK - Unpaid invoices",
+   "IK - Unpaid bills",
+   "IK - Payments",
+   "IK - Journal entries"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Payment Entry",
+    "doc_view": "New",
+    "label": "New payment"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Journal Entry",
+    "doc_view": "New",
+    "label": "Journal entry"
+   },
+   {
+    "type": "Report",
+    "link_to": "General Ledger",
+    "label": "General ledger"
+   },
+   {
+    "type": "Report",
+    "link_to": "Profit and Loss Statement",
+    "label": "Profit and loss"
+   }
+  ]
+ },
+ "Frappe CRM": {
+  "number_cards": [
+   "IK - Leads",
+   "IK - Opportunities",
+   "IK - CRM leads",
+   "IK - CRM deals"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Lead",
+    "doc_view": "New",
+    "label": "New lead"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Lead",
+    "doc_view": "List",
+    "label": "Open CRM app"
+   }
+  ]
+ },
+ "HR Setup": {
+  "number_cards": [
+   "IK - Active employees",
+   "IK - Leave requests open",
+   "IK - Open job positions"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Employee",
+    "doc_view": "New",
+    "label": "New employee"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Leave Application",
+    "doc_view": "New",
+    "label": "Apply leave"
+   }
+  ]
+ },
+ "Helpdesk": {
+  "number_cards": [
+   "IK - Tickets",
+   "IK - Urgent tickets"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "HD Ticket",
+    "doc_view": "New",
+    "label": "New ticket"
+   },
+   {
+    "type": "DocType",
+    "link_to": "HD Ticket",
+    "doc_view": "List",
+    "label": "Open Helpdesk"
+   }
+  ]
+ },
+ "Human Resource": {
+  "number_cards": [
+   "IK - Active employees",
+   "IK - Leave requests open",
+   "IK - Open job positions"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Employee",
+    "doc_view": "New",
+    "label": "New employee"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Leave Application",
+    "doc_view": "New",
+    "label": "Apply leave"
+   }
+  ]
+ },
+ "Integrations": {
+  "number_cards": [
+   "IK - Users",
+   "IK - Roles",
+   "IK - Error logs"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "User",
+    "doc_view": "New",
+    "label": "New user"
+   },
+   {
+    "type": "DocType",
+    "link_to": "User",
+    "doc_view": "List",
+    "label": "System settings"
+   }
+  ]
+ },
+ "Invoicing": {
+  "number_cards": [
+   "IK - Unpaid invoices",
+   "IK - Unpaid bills",
+   "IK - Payments",
+   "IK - Journal entries"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Payment Entry",
+    "doc_view": "New",
+    "label": "New payment"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Journal Entry",
+    "doc_view": "New",
+    "label": "Journal entry"
+   },
+   {
+    "type": "Report",
+    "link_to": "General Ledger",
+    "label": "General ledger"
+   },
+   {
+    "type": "Report",
+    "link_to": "Profit and Loss Statement",
+    "label": "Profit and loss"
+   }
+  ]
+ },
+ "Leaves": {
+  "number_cards": [
+   "IK - Leave requests open",
+   "IK - Approved",
+   "IK - Allocations",
+   "IK - Leave types"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Leave Application",
+    "doc_view": "New",
+    "label": "Apply leave"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Leave Allocation",
+    "doc_view": "New",
+    "label": "Allocate leave"
+   },
+   {
+    "type": "Report",
+    "link_to": "Employee Leave Balance",
+    "label": "Leave balance"
+   }
+  ]
+ },
+ "Manufacturing": {
+  "number_cards": [
+   "IK - Bills of materials",
+   "IK - Work orders in progress",
+   "IK - Open job cards",
+   "IK - Production plans"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "BOM",
+    "doc_view": "New",
+    "label": "New BOM"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Work Order",
+    "doc_view": "New",
+    "label": "New work order"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Production Plan",
+    "doc_view": "New",
+    "label": "Production plan"
+   }
+  ]
+ },
+ "POS": {
+  "number_cards": [
+   "IK - POS profiles",
+   "IK - POS invoices",
+   "IK - Open shifts"
+  ],
+  "shortcuts": [
+   {
+    "type": "URL",
+    "url": "/posapp",
+    "label": "Open POS"
+   }
+  ]
+ },
+ "POSNext": {
+  "number_cards": [
+   "IK - POS profiles",
+   "IK - POS invoices",
+   "IK - Open shifts"
+  ],
+  "shortcuts": [
+   {
+    "type": "URL",
+    "url": "/posapp",
+    "label": "Open POS"
+   }
+  ]
+ },
+ "Payments": {
+  "number_cards": [
+   "IK - Unpaid invoices",
+   "IK - Unpaid bills",
+   "IK - Payments",
+   "IK - Journal entries"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Payment Entry",
+    "doc_view": "New",
+    "label": "New payment"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Journal Entry",
+    "doc_view": "New",
+    "label": "Journal entry"
+   },
+   {
+    "type": "Report",
+    "link_to": "General Ledger",
+    "label": "General ledger"
+   },
+   {
+    "type": "Report",
+    "link_to": "Profit and Loss Statement",
+    "label": "Profit and loss"
+   }
+  ]
+ },
+ "Payroll": {
+  "number_cards": [
+   "IK - Draft payslips",
+   "IK - Approved payslips",
+   "IK - Payroll runs",
+   "IK - Salary assignments",
+   "IK - Unpaid kasbon"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Payroll Entry",
+    "doc_view": "New",
+    "label": "New payroll run"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Kasbon",
+    "doc_view": "New",
+    "label": "New kasbon"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Salary Slip",
+    "doc_view": "List",
+    "label": "Salary slips"
+   },
+   {
+    "type": "Report",
+    "link_to": "Salary Register",
+    "label": "Salary register"
+   }
+  ]
+ },
+ "People": {
+  "number_cards": [
+   "IK - Active employees",
+   "IK - Leave requests open",
+   "IK - Open job positions"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Employee",
+    "doc_view": "New",
+    "label": "New employee"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Leave Application",
+    "doc_view": "New",
+    "label": "Apply leave"
+   }
+  ]
+ },
+ "Performance": {
+  "number_cards": [
+   "IK - Appraisals",
+   "IK - Appraisal cycles",
+   "IK - Goals",
+   "IK - Training events"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Appraisal",
+    "doc_view": "New",
+    "label": "New appraisal"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Goal",
+    "doc_view": "New",
+    "label": "New goal"
+   }
+  ]
+ },
+ "Point of Sale": {
+  "number_cards": [
+   "IK - POS profiles",
+   "IK - POS invoices",
+   "IK - Open shifts"
+  ],
+  "shortcuts": [
+   {
+    "type": "URL",
+    "url": "/posapp",
+    "label": "Open POS"
+   }
+  ]
+ },
+ "Project": {
+  "number_cards": [
+   "IK - Open projects",
+   "IK - Open tasks",
+   "IK - Completed tasks",
+   "IK - Timesheets"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Project",
+    "doc_view": "New",
+    "label": "New project"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Task",
+    "doc_view": "New",
+    "label": "New task"
+   }
+  ]
+ },
+ "Projects": {
+  "number_cards": [
+   "IK - Open projects",
+   "IK - Open tasks",
+   "IK - Completed tasks",
+   "IK - Timesheets"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Project",
+    "doc_view": "New",
+    "label": "New project"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Task",
+    "doc_view": "New",
+    "label": "New task"
+   }
+  ]
+ },
+ "Quality": {
+  "number_cards": [
+   "IK - Inspections",
+   "IK - Goals (Quality)",
+   "IK - Reviews"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Quality Inspection",
+    "doc_view": "New",
+    "label": "New inspection"
+   }
+  ]
+ },
+ "Recruitment": {
+  "number_cards": [
+   "IK - Open job positions",
+   "IK - Applicants",
+   "IK - Interviews",
+   "IK - Offers"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Job Opening",
+    "doc_view": "New",
+    "label": "New opening"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Job Applicant",
+    "doc_view": "New",
+    "label": "Add applicant"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Job Offer",
+    "doc_view": "New",
+    "label": "New offer"
+   }
+  ]
+ },
+ "Selling": {
+  "number_cards": [
+   "IK - Quotations",
+   "IK - Open sales orders",
+   "IK - Unpaid invoices",
+   "IK - Customers"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Quotation",
+    "doc_view": "New",
+    "label": "New quotation"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Sales Order",
+    "doc_view": "New",
+    "label": "New sales order"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Sales Invoice",
+    "doc_view": "New",
+    "label": "New invoice"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Customer",
+    "doc_view": "New",
+    "label": "New customer"
+   }
+  ]
+ },
+ "Shift & Attendance": {
+  "number_cards": [
+   "IK - Present records",
+   "IK - Absent records",
+   "IK - Check-ins",
+   "IK - Shift assignments"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Attendance",
+    "doc_view": "New",
+    "label": "Mark attendance"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Shift Assignment",
+    "doc_view": "New",
+    "label": "Assign shift"
+   },
+   {
+    "type": "Report",
+    "link_to": "Monthly Attendance Sheet",
+    "label": "Monthly sheet"
+   }
+  ]
+ },
+ "Stock": {
+  "number_cards": [
+   "IK - Items",
+   "IK - Warehouses",
+   "IK - Stock entries",
+   "IK - Deliveries"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Item",
+    "doc_view": "New",
+    "label": "New item"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Stock Entry",
+    "doc_view": "New",
+    "label": "Stock entry"
+   },
+   {
+    "type": "Report",
+    "link_to": "Stock Balance",
+    "label": "Stock balance"
+   }
+  ]
+ },
+ "Subcontracting": {
+  "number_cards": [
+   "IK - Suppliers",
+   "IK - Purchase orders",
+   "IK - Unpaid bills",
+   "IK - Material requests"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Purchase Order",
+    "doc_view": "New",
+    "label": "New purchase order"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Purchase Invoice",
+    "doc_view": "New",
+    "label": "New bill"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Supplier",
+    "doc_view": "New",
+    "label": "New supplier"
+   }
+  ]
+ },
+ "Support": {
+  "number_cards": [
+   "IK - Tickets",
+   "IK - Urgent tickets"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "HD Ticket",
+    "doc_view": "New",
+    "label": "New ticket"
+   },
+   {
+    "type": "DocType",
+    "link_to": "HD Ticket",
+    "doc_view": "List",
+    "label": "Open Helpdesk"
+   }
+  ]
+ },
+ "Tenure": {
+  "number_cards": [
+   "IK - Onboardings",
+   "IK - Promotions",
+   "IK - Transfers",
+   "IK - Separations"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "Employee Onboarding",
+    "doc_view": "New",
+    "label": "Start onboarding"
+   },
+   {
+    "type": "DocType",
+    "link_to": "Employee Separation",
+    "doc_view": "New",
+    "label": "New separation"
+   }
+  ]
+ },
+ "Users": {
+  "number_cards": [
+   "IK - Users",
+   "IK - Roles",
+   "IK - Error logs"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "User",
+    "doc_view": "New",
+    "label": "New user"
+   },
+   {
+    "type": "DocType",
+    "link_to": "User",
+    "doc_view": "List",
+    "label": "System settings"
+   }
+  ]
+ },
+ "Website": {
+  "number_cards": [
+   "IK - Users",
+   "IK - Roles",
+   "IK - Error logs"
+  ],
+  "shortcuts": [
+   {
+    "type": "DocType",
+    "link_to": "User",
+    "doc_view": "New",
+    "label": "New user"
+   },
+   {
+    "type": "DocType",
+    "link_to": "User",
+    "doc_view": "List",
+    "label": "System settings"
+   }
+  ]
+ }
+}
