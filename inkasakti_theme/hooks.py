@@ -32,8 +32,9 @@ doc_events = {
 scheduler_events = {"daily": ["inkasakti_theme.selfie.retention.purge"]}
 doctype_js = {"Employee Checkin": "public/js/employee_checkin.js"}
 page_js = {"point-of-sale": "public/js/pos_delivery.js"}
-after_install = "inkasakti_theme.pos_delivery.install_fields"
-after_migrate = "inkasakti_theme.pos_delivery.install_fields"
+# POS: field pengambilan/pengiriman, lalu Inkasakti POS Settings (docs/superpowers/specs/2026-12-14-pos-bukti-transfer-biaya-design.md)
+after_install = ["inkasakti_theme.pos_delivery.install_fields", "inkasakti_theme.pos_payment.install.run"]
+after_migrate = ["inkasakti_theme.pos_delivery.install_fields", "inkasakti_theme.pos_payment.install.run"]
 fixtures = [
 	{"dt": "Custom Field", "filters": [["dt", "=", "Employee Checkin"], ["fieldname", "like", "ik_%"]]},
 	{"dt": "Role", "filters": [["name", "in", ["HR v2 Tester", "Manager"]]]},  # HR v2: tester of the app at /hrms; Manager sees team attendance

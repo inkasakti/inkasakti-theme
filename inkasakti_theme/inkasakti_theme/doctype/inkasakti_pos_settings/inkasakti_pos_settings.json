@@ -1,0 +1,93 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-14 15:40:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-14 15:40:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inkasakti Theme",
+ "owner": "Administrator",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "name": "Inkasakti POS Settings",
+ "issingle": 1,
+ "editable_grid": 0,
+ "track_changes": 1,
+ "field_order": [
+  "aturan_section",
+  "aktifkan_foto_bukti",
+  "aktifkan_biaya",
+  "aturan_col",
+  "akun_biaya",
+  "metode_section",
+  "metode_bayar"
+ ],
+ "fields": [
+  {
+   "fieldname": "aturan_section",
+   "fieldtype": "Section Break",
+   "label": "Aturan terminal kasir (/posapp)"
+  },
+  {
+   "fieldname": "aktifkan_foto_bukti",
+   "fieldtype": "Check",
+   "label": "Wajib foto bukti transfer",
+   "default": "1",
+   "description": "Metode yang dicentang Wajib Foto Bukti di tabel harus difoto sebelum transaksi selesai."
+  },
+  {
+   "fieldname": "aktifkan_biaya",
+   "fieldtype": "Check",
+   "label": "Kenakan biaya metode bayar",
+   "default": "1",
+   "description": "Biaya (%) di tabel ditambahkan ke tagihan pelanggan."
+  },
+  {
+   "fieldname": "aturan_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "akun_biaya",
+   "fieldtype": "Link",
+   "options": "Account",
+   "label": "Akun Biaya",
+   "description": "Akun tempat biaya dicatat, misalnya biaya administrasi bank. Wajib bila ada biaya di atas 0%."
+  },
+  {
+   "fieldname": "metode_section",
+   "fieldtype": "Section Break",
+   "label": "Per metode bayar"
+  },
+  {
+   "fieldname": "metode_bayar",
+   "fieldtype": "Table",
+   "options": "Inkasakti POS Metode Bayar",
+   "label": "Metode bayar",
+   "description": "Metode yang tidak ada di tabel: tanpa foto, tanpa biaya. Biaya berlaku bila total belanja di atas Minimal Total (0 = selalu)."
+  }
+ ],
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  }
+ ]
+}
