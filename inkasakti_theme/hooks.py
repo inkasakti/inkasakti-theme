@@ -24,7 +24,11 @@ after_request = ["inkasakti_theme.inject.after_request"]
 # Selfie check-in (inkasakti_theme/selfie): see docs/superpowers/specs/2026-12-09-selfie-checkin-design.md
 # Office radius + approval: docs/superpowers/specs/2026-12-10-geofence-approval-design.md
 doc_events = {
-	"Sales Invoice": {"before_submit": "inkasakti_theme.pos_delivery.validate_before_submit"},
+	"Sales Invoice": {
+		# POS biaya metode bayar + foto bukti transfer: docs/superpowers/specs/2026-12-14-pos-bukti-transfer-biaya-design.md
+		"before_validate": "inkasakti_theme.pos_payment.invoice.before_validate",
+		"before_submit": ["inkasakti_theme.pos_delivery.validate_before_submit", "inkasakti_theme.pos_payment.invoice.before_submit"],
+	},
 	"Employee Checkin": {"validate": "inkasakti_theme.selfie.rules.validate"},
 	# Kasbon (doctype Kasbon): installments paid when the salary slip deducting them is submitted
 	"Salary Slip": {"on_submit": "inkasakti_theme.kasbon.payroll.on_submit", "on_cancel": "inkasakti_theme.kasbon.payroll.on_cancel"},
