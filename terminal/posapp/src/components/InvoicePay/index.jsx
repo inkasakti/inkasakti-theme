@@ -10,6 +10,9 @@ import { roundCurrency } from "../../utils/number";
 import { getServerMessage } from "../../utils/serverError";
 import useCurrencyFormatter from "../../hooks/useCurrencyFormatter";
 import { getLanguage, tData, useTranslation } from "../../translation";
+import { fetchPaymentRules } from "../../api/PaymentRules";
+import { buildPaymentPayload, computeFees, missingProofs, requiresProof, totalFees } from "../../utils/paymentRules";
+import ProofCamera from "./ProofCamera";
 
 const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
   const { __ } = useTranslation();
@@ -50,6 +53,13 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
   const discountPercentage = useCartStore((s) => s.discountPercentage);
   const couponCode = useCartStore((s) => s.couponCode);
   const updatePayment = useCartStore((s) => s.updatePayment);
+  const setPaymentProof = useCartStore((s) => s.setPaymentProof);
+  const [paymentRules, setPaymentRules] = useState([]);
+  const [cameraFor, setCameraFor] = useState("");
+
+  useEffect(() => {
+    fetchPaymentRules().then((data) => setPaymentRules(data?.rules ?? []));
+  }, []);
   const resetCart = useCartStore((s) => s.resetCart);
   const loyaltyProgram = useCartStore((s) => s.loyaltyProgram);
   const loyaltyPointsBalance = useCartStore((s) => s.loyaltyPointsBalance);
@@ -77,6 +87,14 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
       : 0;
 
   const balanceDue = roundCurrency(grandTotal - paidAmount - loyaltyAmount, currencyPrecision);
+
+  // Inkasakti: biaya per metode bayar dihitung dari porsi tiap baris (server menghitung ulang).
+  const feeLines = computeFees(grandTotal, payments, paymentRules, currencyPrecision);
+  const feeTotal = roundCurrency(totalFees(feeLines), currencyPrecision);
+  const totalTagihan = roundCurrency(grandTotal + feeTotal, currencyPrecision);
+  const feeFor = (mode) => feeLines.find((line) => line.mode_of_payment === mode)?.biaya || 0;
+  const missingProofModes = missingProofs(payments, paymentRules);
+  const paymentRowFor = (mode) => payments.find((row) => row.mode_of_payment === mode);
 
   const formatAmount = (value) => money(value);
 
@@ -107,7 +125,7 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
       ...useCartStore.getState().fulfillment,
       customer,
       items: buildCleanItems(),
-      payments,
+      payments: buildPaymentPayload(payments, feeLines),
       sales_invoice: salesInvoiceName,
       apply_discount_on: discountOn || undefined,
       additional_discount_percentage: roundCurrency(parseFloat(discountPercentage) || 0, floatPrecision),
@@ -138,7 +156,10 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
       .join("");
     const paymentRows = payments
       .filter((row) => parseFloat(row.amount) > 0)
-      .map((row) => `<tr><td colspan="2">${escape(tData(row.mode_of_payment))}</td><td style="text-align:end">${formatAmount(row.amount)}</td></tr>`)
+      .map((row) => `<tr><td colspan="2">${escape(tData(row.mode_of_payment))}</td><td style="text-align:end">${formatAmount((parseFloat(row.amount) || 0) + feeFor(row.mode_of_payment))}</td></tr>`)
+      .join("");
+    const feeRows = feeLines
+      .map((line) => `<tr><td colspan="2">${escape(line.description)}</td><td style="text-align:end">${formatAmount(line.biaya)}</td></tr>`)
       .join("");
     return `<!doctype html><html lang="${getLanguage()}" dir="${document.documentElement.dir || "ltr"}"><head><title>${__("Receipt")} — ${escape(displayId)}</title><style>
       @page{margin:0}body{box-sizing:border-box;font:10pt Arial,sans-serif;width:80mm;max-width:100%;padding:3mm;margin:0;color:#222}
@@ -153,9 +174,9 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
       <div class="muted">${escape(displayId)}</div>
       <div class="banner">${__("Offline — pending sync. Reprint from Invoices once synced.")}</div>
       <div class="muted">${__("Customer")}: ${escape(customerName || customer || __("Walk-in"))}</div>
-      <table>${itemRows}</table>
+      <table>${itemRows}${feeRows}</table>
       <table>${paymentRows}</table>
-      <div class="total"><span>${__("Grand Total")}</span><span>${formatAmount(grandTotal)}</span></div>
+      <div class="total"><span>${__("Grand Total")}</span><span>${formatAmount(totalTagihan)}</span></div>
       <script>window.print();</script>
     </body></html>`;
   };
@@ -180,8 +201,8 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
       }
       onComplete?.({
         invoiceName,
-        grandTotal,
-        amountPaid: paidAmount,
+        grandTotal: totalTagihan,
+        amountPaid: roundCurrency(paidAmount + feeTotal, currencyPrecision),
         changeDue: balanceDue < 0 ? roundCurrency(-balanceDue, currencyPrecision) : 0,
       });
       resetCart();
@@ -203,6 +224,10 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
     }
     if (payments.length < 1 || paidAmount <= 0) {
       setError(__("Please enter an amount for at least one payment mode"));
+      return false;
+    }
+    if (missingProofModes.length) {
+      setError(`Ambil foto bukti transfer: ${missingProofModes.join(", ")}`);
       return false;
     }
     return true;
@@ -271,7 +296,7 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
             type="button"
             className="pos-btn pos-btn-primary"
             onClick={createPaymentInvoice}
-            disabled={submitting}
+            disabled={submitting || missingProofModes.length > 0}
           >
             {submitting ? (
               <>
@@ -291,6 +316,12 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
         <span className="invoice-pay-pill-label">{__("Grand Total")}</span>
         <span className="invoice-pay-pill-value">{formatAmount(grandTotal)}</span>
       </div>
+      {feeTotal > 0 && (
+        <div className="invoice-pay-pill mb-3">
+          <span className="invoice-pay-pill-label">Total tagihan (+ biaya layanan {formatAmount(feeTotal)})</span>
+          <span className="invoice-pay-pill-value">{formatAmount(totalTagihan)}</span>
+        </div>
+      )}
 
       {loyaltyProgram && loyaltyPointsBalance > 0 && loyaltyRedemptionBlocked && (
         <div className="mb-3" style={{ fontSize: 12, color: "var(--color-text-muted)" }}>
@@ -345,22 +376,51 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
       ) : (
         <div className="invoice-pay-rows mb-3">
           {paymentModes.map((row) => (
-            <div className="invoice-pay-row" key={row.mode_of_payment}>
-              <div className="invoice-pay-row-label">
-                {tData(row.mode_of_payment)}
+            <div className="invoice-pay-row-wrap" key={row.mode_of_payment}>
+              <div className="invoice-pay-row">
+                <div className="invoice-pay-row-label">
+                  {tData(row.mode_of_payment)}
+                </div>
+                <div className="invoice-pay-row-field">
+                  <CurrencyField
+                    className="mb-0"
+                    placeholder="0"
+                    min={0}
+                    value={getPaymentAmount(row.mode_of_payment)}
+                    onChange={(value) => updatePayment(row.mode_of_payment, value === "" ? 0 : value)}
+                  />
+                </div>
               </div>
-              <div className="invoice-pay-row-field">
-                <CurrencyField
-                  className="mb-0"
-                  placeholder="0"
-                  min={0}
-                  value={getPaymentAmount(row.mode_of_payment)}
-                  onChange={(value) => updatePayment(row.mode_of_payment, value === "" ? 0 : value)}
-                />
-              </div>
+              {feeFor(row.mode_of_payment) > 0 && (
+                <div className="ik-pay-fee">+ biaya {formatAmount(feeFor(row.mode_of_payment))} = {formatAmount((parseFloat(getPaymentAmount(row.mode_of_payment)) || 0) + feeFor(row.mode_of_payment))}</div>
+              )}
+              {requiresProof(row.mode_of_payment, paymentRules) && parseFloat(getPaymentAmount(row.mode_of_payment)) > 0 && (
+                <div className="ik-proof">
+                  {paymentRowFor(row.mode_of_payment)?.custom_ik_bukti_transfer ? (
+                    <>
+                      <img className="ik-proof-thumb" src={paymentRowFor(row.mode_of_payment).custom_ik_bukti_transfer} alt="Bukti transfer" />
+                      <button type="button" className="pos-btn pos-btn-secondary" onClick={() => setCameraFor(row.mode_of_payment)}>Ganti foto</button>
+                    </>
+                  ) : (
+                    <button type="button" className="pos-btn pos-btn-primary" onClick={() => setCameraFor(row.mode_of_payment)}>📷 Foto Bukti</button>
+                  )}
+                </div>
+              )}
             </div>
           ))}
         </div>
+      )}
+
+      {missingProofModes.length > 0 && (
+        <div className="ik-proof-missing">Ambil foto bukti transfer: {missingProofModes.join(", ")}</div>
+      )}
+
+      {cameraFor && (
+        <ProofCamera
+          modeOfPayment={cameraFor}
+          onUse={(photo) => setPaymentProof(cameraFor, photo)}
+          onClose={() => setCameraFor("")}
+        />
       )}
 
       <div className="invoice-pay-summary">

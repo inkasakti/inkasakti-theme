@@ -76,3 +76,53 @@
   font-weight: 700;
   color: var(--color-text-secondary);
 }
+
+/* Inkasakti: biaya metode bayar + foto bukti transfer */
+.invoice-pay-row-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ik-pay-fee {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-muted);
+  text-align: end;
+}
+
+.ik-proof {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.ik-proof-thumb {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: var(--radius-sm, 4px);
+  border: 1px solid var(--color-border-soft);
+}
+
+.ik-proof-missing {
+  color: var(--color-danger-text);
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.ik-proof-video,
+.ik-proof-preview {
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  background: #000;
+  border-radius: var(--radius-md);
+}
+
+.ik-proof .pos-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+}

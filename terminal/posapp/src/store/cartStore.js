@@ -270,12 +270,25 @@ const useCartStore = create((set, get) => ({
 		const payments = get().payments;
 		const existing = payments.find((row) => row.mode_of_payment === mode_of_payment);
 		const updatedPayments = existing
-			? payments.map((row) =>
-					row.mode_of_payment === mode_of_payment ? { ...row, amount } : row
-			  )
+			? payments.map((row) => {
+					if (row.mode_of_payment !== mode_of_payment) return row;
+					// Nominal dikosongkan → foto bukti transfer baris itu ikut dibuang.
+					if (!(parseFloat(amount) > 0)) {
+						const { custom_ik_bukti_transfer, ...rest } = row; // eslint-disable-line no-unused-vars
+						return { ...rest, amount };
+					}
+					return { ...row, amount };
+			  })
 			: [...payments, { mode_of_payment, amount }];
 		set({ payments: updatedPayments });
 	},
+
+	setPaymentProof: (mode_of_payment, value) =>
+		set({
+			payments: get().payments.map((row) =>
+				row.mode_of_payment === mode_of_payment ? { ...row, custom_ik_bukti_transfer: value } : row
+			),
+		}),
 
 	setSalesInvoiceName: (salesInvoiceName) => set({ salesInvoiceName }),
 	setPendingOfflineId: (pendingOfflineId) => set({ pendingOfflineId }),

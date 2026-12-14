@@ -384,9 +384,11 @@ const Cart = ({ onSaleComplete }) => {
             item_tax_rate: item.item_tax_rate ? JSON.parse(item.item_tax_rate) : {},
           };
         }),
+        // amount di cart = porsi belanja (tanpa biaya metode bayar); foto bukti ikut dibawa
         payments: (doc.payments ?? []).map((p) => ({
           mode_of_payment: p.mode_of_payment,
-          amount: p.amount,
+          amount: p.custom_ik_porsi || p.amount,
+          ...(p.custom_ik_bukti_transfer ? { custom_ik_bukti_transfer: p.custom_ik_bukti_transfer } : {}),
         })),
         discountOn: doc.apply_discount_on || "",
         discountPercentage: doc.additional_discount_percentage || "",
