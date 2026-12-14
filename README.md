@@ -40,6 +40,20 @@ Lalu muat ulang browser dengan `Ctrl+Shift+R` (`Cmd+Shift+R` di Mac).
 
 Terminal kasir ada di folder `terminal/` sebagai app Frappe terpisah (`easy_pos`), diadaptasi dari EasyPOS. Theme ini tidak berubah karenanya. Semua fitur EasyPOS ikut, kecuali pembayaran online (payment gateway). Cara pasang dan daftar fitur ada di [terminal/README.md](terminal/README.md).
 
+### Biaya metode bayar & foto bukti transfer
+
+Diatur di **Inkasakti POS Settings** (shortcut di workspace **Inkasakti**, atau cari di kolom pencarian). Ubah angka di tabel, simpan, selesai — tanpa ubah kode.
+
+| Kolom | Arti |
+|---|---|
+| Wajib foto bukti transfer / Kenakan biaya metode bayar | Saklar utama kedua aturan |
+| Akun Biaya | Akun tempat biaya dicatat (misalnya biaya administrasi bank). **Wajib diisi** bila ada biaya di atas 0% |
+| Tabel Metode bayar | Per Mode of Payment: Wajib Foto Bukti, Biaya (%), Minimal Total (biaya hanya bila total belanja **di atas** nilai ini; 0 = selalu), Keterangan di struk |
+
+Isi awal: QRIS 1%, Debit BCA 0%, Debit 0,1% di atas Rp5.000.000, Transfer BCA/BRI/Mandiri dan FIF Transfer wajib foto. Metode yang tidak ada di tabel: tanpa foto, tanpa biaya.
+
+Di layar bayar `/posapp`, biaya tampil per baris dan menambah total tagihan; baris yang wajib foto punya tombol **📷 Foto Bukti** (kamera belakang, tanpa galeri) dan tombol **Complete Payment** terkunci sampai fotonya ada. Server menghitung ulang biaya dan menolak faktur tanpa foto, juga untuk transaksi offline. Foto tersimpan privat di faktur (baris pembayaran, kolom **Bukti Transfer**). Retur hanya mengembalikan nilai barang, biaya tidak ikut.
+
 ## Update theme
 
 ```bash

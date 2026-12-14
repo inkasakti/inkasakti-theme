@@ -14,6 +14,8 @@ Pemasang menghubungkan `apps/easy_pos` ke folder `terminal` pada checkout tema. 
 
 Buka `/posapp` dan pilih profil kasir. Ambil Sendiri mewajibkan nama pengambil dan nomor HP. Dikirim juga mewajibkan alamat. Gunakan menu terminal untuk penjualan, diskon, loyalitas, pelanggan, riwayat faktur, retur, shift, laporan, pengaturan, tampilan pelanggan dan sinkronisasi. Pengaturan PWA dan mode gelap tersedia di frontend.
 
+Biaya per metode bayar (misalnya QRIS 1%) dan wajib foto bukti transfer diatur di **Inkasakti POS Settings** milik `inkasakti_theme`; lihat README tema, bagian POS kasir.
+
 Pembayaran online (payment gateway Razorpay dari EasyPOS) sengaja dibuang karena tidak dipakai, begitu juga ketergantungan ke app Frappe Payments. Kasir tetap mencatat pembayaran per cara bayar (tunai, transfer, QRIS, kartu) sesuai daftar Mode of Payment di POS Profile, termasuk pembayaran terpisah di beberapa cara bayar.
 
 ## Asal sumber dan lisensi
