@@ -57,3 +57,14 @@ export const buildPaymentPayload = (payments, lines) =>
     if (!row[PROOF_FIELD]) delete row[PROOF_FIELD];
     return row;
   });
+
+// Isi cache perangkat (localStorage) → aturan; `cached` false berarti belum pernah dimuat.
+export const parseCachedRules = (raw) => {
+  try {
+    const data = JSON.parse(raw);
+    if (data && Array.isArray(data.rules)) return { rules: data.rules, cached: true };
+  } catch {
+    /* cache rusak: anggap belum ada */
+  }
+  return { rules: [], cached: false };
+};

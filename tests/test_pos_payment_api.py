@@ -51,3 +51,17 @@ class CreditNoteFeeTests(unittest.TestCase):
 		rows = pos._return_taxes(original, sent, 0)
 		self.assertEqual([r["description"] for r in rows], ["PPN 11%"])
 		self.assertEqual(rows[0]["rate"], 11.0)
+
+
+class PrecisionTests(unittest.TestCase):
+	def test_explicit_zero_currency_precision_is_zero(self):
+		pos = load_pos([10000])
+		pos.frappe.db.get_default = lambda key: "0" if key == "currency_precision" else None
+		pos.get_number_format_info = lambda fmt: (",", ".", 2)
+		self.assertEqual(pos.get_currency_precision(), 0)
+
+	def test_unset_currency_precision_uses_number_format(self):
+		pos = load_pos([10000])
+		pos.frappe.db.get_default = lambda key: None
+		pos.get_number_format_info = lambda fmt: (",", ".", 2)
+		self.assertEqual(pos.get_currency_precision(), 2)

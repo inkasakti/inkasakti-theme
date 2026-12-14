@@ -13,10 +13,14 @@ DT = APP / "inkasakti_theme" / "doctype"
 
 
 class Doc(frappe_stub._dict):
+	validator = None  # set to the controller's validate to mimic a real save
+
 	def append(self, field, row):
 		self.setdefault(field, []).append(frappe_stub._dict(row))
 
 	def save(self, ignore_permissions=False):
+		if Doc.validator and not (self.flags or {}).get("ignore_validate"):
+			Doc.validator(self)
 		self.saves = (self.saves or 0) + 1
 
 
@@ -24,6 +28,7 @@ def setup(settings=None, modes=(), workspace=None):
 	frappe = frappe_stub.install()
 	load_app_module("brand")
 	doc = Doc(settings or {})
+	doc.flags = frappe_stub._dict()  # every real Document has flags
 	frappe.get_cached_doc = lambda dt, name=None: doc
 	frappe.get_single = lambda dt: doc
 	docs = {("Workspace", "Inkasakti"): workspace} if workspace is not None else {}
@@ -87,6 +92,17 @@ class SettingsTests(unittest.TestCase):
 		self.assertEqual((rows["Debit"].biaya_persen, rows["Debit"].minimal_total), (0.1, 5000000))
 		self.assertEqual(rows["Debit BCA"].biaya_persen, 0)
 		self.assertTrue(all(rows[m].wajib_foto_bukti for m in ("Transfer BCA", "Transfer BRI", "Transfer Mandiri", "FIF Transfer")))
+
+	def test_seed_survives_settings_validate_without_account(self):
+		_, doc, _, install, _ = setup(dict(metode_bayar=[], akun_biaya=None), modes=("QRIS", "Debit"))
+		controller = importlib.import_module("inkasakti_theme.inkasakti_theme.doctype.inkasakti_pos_settings.inkasakti_pos_settings")
+		doc.flags = frappe_stub._dict()
+		Doc.validator = lambda d: controller.InkasaktiPOSSettings.validate(d)
+		try:
+			install.seed_rules()
+		finally:
+			Doc.validator = None
+		self.assertEqual(doc.saves, 1)
 
 	def test_seed_skips_missing_modes(self):
 		_, doc, _, install, _ = setup(dict(metode_bayar=[]), modes=("QRIS",))

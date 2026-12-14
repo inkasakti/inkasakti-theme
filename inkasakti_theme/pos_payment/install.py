@@ -51,6 +51,8 @@ def seed_rules():
 			doc.append("metode_bayar", {"mode_of_payment": mode, "wajib_foto_bukti": foto, "biaya_persen": persen, "minimal_total": minimal})
 			added = True
 	if added:
+		# Akun Biaya belum ada saat migrate pertama; validasi akun berlaku lagi saat admin menyimpan dari desk.
+		doc.flags.ignore_validate = True
 		doc.save(ignore_permissions=True)
 
 

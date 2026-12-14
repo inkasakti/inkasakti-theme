@@ -1,3 +1,4 @@
+import { fetchPaymentRules } from "../api/PaymentRules";
 import { create } from "zustand";
 import { fetchOpeningEntry } from "../api/OpeningEntry";
 import { fetchProfile } from "../api/POSProfile";
@@ -86,6 +87,7 @@ const usePOSSessionStore = create((set, get) => ({
 	},
 
 	loadProfileDetails: async (pos_profile) => {
+		fetchPaymentRules(); // isi cache aturan bayar Inkasakti selagi online
 		if (!pos_profile) return;
 		const [profile, precisionSettings] = await Promise.all([
 			fetchProfile(pos_profile),

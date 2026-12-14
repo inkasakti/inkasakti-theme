@@ -11,11 +11,11 @@ from easy_pos.api.currency import get_profile_currency, get_profile_currency_con
 def get_currency_precision() -> int:
 	"""Same resolution ERPNext itself uses (erpnext.accounts.utils.get_currency_precision):
 	System Settings' explicit Currency Precision, else derived from the Number Format."""
-	precision = cint(frappe.db.get_default("currency_precision"))
-	if not precision:
-		number_format = frappe.db.get_default("number_format") or "#,###.##"
-		precision = get_number_format_info(number_format)[2]
-	return precision
+	explicit = frappe.db.get_default("currency_precision")
+	if explicit not in (None, ""):
+		return cint(explicit)  # an explicit 0 (usual for IDR) means 0, not "unset"
+	number_format = frappe.db.get_default("number_format") or "#,###.##"
+	return get_number_format_info(number_format)[2]
 
 
 def get_float_precision() -> int:

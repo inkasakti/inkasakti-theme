@@ -10,7 +10,7 @@ import { roundCurrency } from "../../utils/number";
 import { getServerMessage } from "../../utils/serverError";
 import useCurrencyFormatter from "../../hooks/useCurrencyFormatter";
 import { getLanguage, tData, useTranslation } from "../../translation";
-import { fetchPaymentRules } from "../../api/PaymentRules";
+import { cachedPaymentRules, fetchPaymentRules } from "../../api/PaymentRules";
 import { buildPaymentPayload, computeFees, missingProofs, requiresProof, totalFees } from "../../utils/paymentRules";
 import ProofCamera from "./ProofCamera";
 
@@ -54,11 +54,16 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
   const couponCode = useCartStore((s) => s.couponCode);
   const updatePayment = useCartStore((s) => s.updatePayment);
   const setPaymentProof = useCartStore((s) => s.setPaymentProof);
-  const [paymentRules, setPaymentRules] = useState([]);
+  // Aturan dari cache perangkat langsung dipakai; server memperbaruinya di latar.
+  const [paymentRules, setPaymentRules] = useState(() => cachedPaymentRules().rules);
+  const [rulesReady, setRulesReady] = useState(() => cachedPaymentRules().cached);
   const [cameraFor, setCameraFor] = useState("");
 
   useEffect(() => {
-    fetchPaymentRules().then((data) => setPaymentRules(data?.rules ?? []));
+    fetchPaymentRules().then((data) => {
+      setPaymentRules(data.rules);
+      setRulesReady(true); // tanpa cache & tanpa koneksi: lanjut tanpa aturan, server tetap memeriksa
+    });
   }, []);
   const resetCart = useCartStore((s) => s.resetCart);
   const loyaltyProgram = useCartStore((s) => s.loyaltyProgram);
@@ -296,7 +301,7 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
             type="button"
             className="pos-btn pos-btn-primary"
             onClick={createPaymentInvoice}
-            disabled={submitting || missingProofModes.length > 0}
+            disabled={submitting || !rulesReady || missingProofModes.length > 0}
           >
             {submitting ? (
               <>
