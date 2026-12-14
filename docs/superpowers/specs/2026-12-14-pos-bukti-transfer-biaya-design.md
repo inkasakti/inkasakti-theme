@@ -51,7 +51,7 @@ Tanggal: 2026-12-14 · Lokasi kode: repo `inkasakti-theme` (app `inkasakti_theme
 |---|---|---|
 | `aktifkan_foto_bukti` | Check (default 1) | Saklar utama aturan wajib foto |
 | `aktifkan_biaya` | Check (default 1) | Saklar utama biaya metode bayar |
-| `akun_biaya` | Link Account | Akun pendapatan tempat biaya dicatat (wajib bila ada biaya > 0) |
+| `akun_biaya` | Link Account | Akun tempat biaya dicatat (wajib bila ada biaya > 0). Biaya ini menutup potongan administrasi bank, jadi akunnya dipilih pengguna, misalnya akun biaya administrasi bank, sehingga potongan bank tertutup oleh biaya dari pelanggan |
 | `metode_bayar` | Table → `Inkasakti POS Metode Bayar` | Aturan per metode |
 
 Tabel anak `Inkasakti POS Metode Bayar`: `mode_of_payment` (Link, unik), `wajib_foto_bukti` (Check), `biaya_persen` (Percent), `minimal_total` (Currency; 0 = selalu berlaku; biaya dikenakan bila total belanja **> nilai ini**), `keterangan` (Data, opsional, tampil di struk; default "Biaya layanan {metode} {persen}%").
@@ -98,6 +98,7 @@ Faktur terminal dikenali dari penanda yang dipasang `easy_pos` (misalnya `pos_pr
 - **`validate`**: data URL di `custom_ik_bukti_transfer` diubah menjadi File privat yang dilampirkan ke faktur, lalu field diisi URL file-nya. Biaya dihitung ulang dari pengaturan saat ini dengan rumus §3. Baris biaya lama (akun = `akun_biaya`, ditandai milik fitur ini) dihapus, lalu satu baris Sales Taxes and Charges `Actual` per metode yang kena biaya ditambahkan. `custom_ik_biaya` dan nominal baris pembayaran disesuaikan dengan hasil hitung server.
 - **`before_submit`**: setiap baris pembayaran dengan `amount > 0` yang metodenya `wajib_foto_bukti` harus punya file bukti. Kalau tidak, faktur ditolak dengan pesan "Foto bukti transfer untuk {metode} wajib diambil sebelum menyelesaikan transaksi." Ini digabung dengan `validate_before_submit` yang sudah ada (pengambilan/pengiriman), sebagai fungsi terpisah di hooks.
 - Faktur retur (credit note) tidak dicek wajib foto.
+- **Retur hanya mengembalikan nilai barang** (keputusan pengguna): baris biaya metode bayar tidak ikut ke credit note, karena biaya itu sudah terpakai untuk administrasi bank. `create_credit_note` harus membuang baris biaya milik fitur ini dari pajak/biaya yang disalin ke retur.
 
 ### 6. Struk
 
@@ -116,7 +117,7 @@ Nama endpoint dan letak file, penanda "faktur terminal", gaya komponen kamera (m
 
 ## Catatan keputusan Claude (bisa dikoreksi)
 
-- Biaya dibebankan ke pelanggan dan dicatat ke satu akun pendapatan yang dipilih di pengaturan.
+- Biaya dibebankan ke pelanggan dan dicatat ke satu akun yang dipilih di pengaturan (untuk menutup administrasi bank).
 - Pemetaan "Debit BCA" = sesama bank dan "Debit" = beda bank.
 - Kamera saja, tanpa galeri, mengikuti pola absen swafoto.
 - Foto bukti tidak dihapus otomatis.
