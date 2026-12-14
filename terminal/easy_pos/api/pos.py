@@ -421,6 +421,31 @@ def cancel_sales_invoice(name: str) -> dict:
 	return sales_invoice.as_dict()
 
 
+def _return_taxes(original, taxes: list | None, currency_precision: int) -> list:
+	"""Tax rows for a credit note. Inkasakti payment-method fees (rows marked custom_ik_biaya_metode on the
+	original) are not refunded: they already went to the bank's admin charges."""
+	fee_rows = {
+		(row.get("account_head"), row.get("description"))
+		for row in original.get("taxes") or []
+		if row.get("custom_ik_biaya_metode")
+	}
+	return_taxes = []
+	for tax in taxes or []:
+		if (tax.get("account_head"), tax.get("description")) in fee_rows:
+			continue
+		return_taxes.append(
+			{
+				"charge_type": tax.get("charge_type"),
+				"account_head": tax.get("account_head"),
+				"description": tax.get("description"),
+				"cost_center": tax.get("cost_center"),
+				"rate": flt(tax.get("rate")),
+				"tax_amount": flt(tax.get("tax_amount"), precision=currency_precision),
+			}
+		)
+	return return_taxes
+
+
 @frappe.whitelist()
 def create_credit_note(name: str, items: list, taxes: list | None = None) -> dict:
 	original = frappe.get_doc("Sales Invoice", name)
@@ -457,18 +482,7 @@ def create_credit_note(name: str, items: list, taxes: list | None = None) -> dic
 	# types (On Net Total, On Previous Row Amount, ...) recompute tax_amount
 	# from rate against the return's own (negative) net total — both fields
 	# are passed through so either editable column takes effect correctly.
-	return_taxes = []
-	for tax in taxes or []:
-		return_taxes.append(
-			{
-				"charge_type": tax.get("charge_type"),
-				"account_head": tax.get("account_head"),
-				"description": tax.get("description"),
-				"cost_center": tax.get("cost_center"),
-				"rate": flt(tax.get("rate")),
-				"tax_amount": flt(tax.get("tax_amount"), precision=currency_precision),
-			}
-		)
+	return_taxes = _return_taxes(original, taxes, currency_precision)
 
 	# The refund leaves the drawer of the shift that is open now, so the return counts there, not in the
 	# original sale's shift (often closed already). No open shift: keep the original one, as before.
