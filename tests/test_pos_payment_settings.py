@@ -141,7 +141,7 @@ class DocTypeTests(unittest.TestCase):
 	def test_doctype_json(self):
 		meta = json.loads((DT / "inkasakti_pos_settings" / "inkasakti_pos_settings.json").read_text())
 		self.assertEqual((meta["name"], meta["issingle"], meta["module"]), ("Inkasakti POS Settings", 1, "Inkasakti Theme"))
-		self.assertEqual({f["fieldname"] for f in meta["fields"] if f["fieldtype"] not in ("Section Break", "Column Break")}, {"aktifkan_foto_bukti", "aktifkan_biaya", "akun_biaya", "metode_bayar"})
+		self.assertEqual({f["fieldname"] for f in meta["fields"] if f["fieldtype"] not in ("Section Break", "Column Break") and not f["fieldname"].startswith("struk_")}, {"aktifkan_foto_bukti", "aktifkan_biaya", "akun_biaya", "metode_bayar"})
 		child = json.loads((DT / "inkasakti_pos_metode_bayar" / "inkasakti_pos_metode_bayar.json").read_text())
 		self.assertEqual(child["istable"], 1)
 		self.assertEqual([f["fieldname"] for f in child["fields"]], ["mode_of_payment", "wajib_foto_bukti", "biaya_persen", "minimal_total", "keterangan"])

@@ -300,7 +300,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 639.98px), (max-width: 959.98px) and (max-height: 500px) and (orientation: landscape) {
   .pos-items-scroll {
     padding: var(--ik-space-2);
   }
@@ -721,7 +721,7 @@ textarea.form-control {
   box-shadow: var(--ik-focus);
 }
 
-@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 639.98px), (max-width: 959.98px) and (max-height: 500px) and (orientation: landscape) {
   .ik-segmented label {
     min-height: 44px;
   }

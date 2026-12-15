@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./style.css";
 import { postPaymentInvoice } from "../../api/Invoice";
 import { updateQueuedInvoice } from "../../engine/outbox";
@@ -13,6 +14,9 @@ import useCurrencyFormatter from "../../hooks/useCurrencyFormatter";
 import { getLanguage, tData, useTranslation } from "../../translation";
 import { cachedPaymentRules, fetchPaymentRules } from "../../api/PaymentRules";
 import { buildPaymentPayload, computeFees, missingProofs, requiresProof, totalFees } from "../../utils/paymentRules";
+import { getPrinter } from "../../utils/receiptPrint";
+import useEngineSettingsStore from "../../engine/settingsStore";
+import useConnectivityStore from "../../engine/connectivity";
 import ProofCamera from "./ProofCamera";
 
 // Today as YYYY-MM-DD in the terminal's own timezone (the earliest settle-by date).
@@ -23,6 +27,7 @@ const localToday = () => {
 
 const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
   const { __ } = useTranslation();
+  const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [paymentModes, setPaymentModes] = useState([]);
@@ -41,7 +46,6 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
   const loyaltyRedemptionBlocked = currencyCode !== companyCurrency;
   const floatPrecision = usePOSSessionStore((s) => s.floatPrecision);
   const printReceiptOnOrderComplete = usePOSSessionStore((s) => s.printReceiptOnOrderComplete);
-  const printFormat = usePOSSessionStore((s) => s.printFormat);
 
   useEffect(() => {
     fetchProfile(openingDetail.pos_profile).then((data) => {
@@ -156,8 +160,8 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
 
   // Bare-bones client-rendered receipt for an invoice that only exists in the
   // local offline queue (engine/outbox.js) — there's no real Sales Invoice on
-  // the server yet, so /printview (which needs one) isn't reachable. Reprints
-  // with the real print format automatically once the queue entry syncs and
+  // the server yet, so the STRUK page (which needs one) isn't reachable. Reprints
+  // with the real receipt automatically once the queue entry syncs and
   // the cashier reopens it from Invoices/Sync.
   const buildOfflineReceiptHtml = (displayId) => {
     const escape = (value) => String(value).replace(/[&<>"']/g, (c) =>
@@ -199,23 +203,17 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
     </body></html>`;
   };
 
-  // Prints the receipt (if enabled) and closes out the cart.
+  // Closes out the cart and opens the STRUK page, which prints when auto print is on.
+  const autoPrint = printReceiptOnOrderComplete || getPrinter().autoPrint;
   const finishCheckout = (data, receiptTab) => {
     const invoiceName = data?.name;
     if (invoiceName) {
-      if (receiptTab) {
-        if (data?.__offline) {
-          receiptTab.document.open();
-          receiptTab.document.write(buildOfflineReceiptHtml(invoiceName));
-          receiptTab.document.close();
-        } else {
-          const formatParam = printFormat ? `&format=${encodeURIComponent(printFormat)}` : "";
-          // trigger_print=1 tells Frappe's own printview page to call window.print()
-          // (and auto-close afterwards) as soon as it renders — no separate
-          // window.print() call needed on our side, and it works even though
-          // this tab is a different origin/page than the POS app itself.
-          receiptTab.location.href = `/printview?doctype=Sales%20Invoice&name=${encodeURIComponent(invoiceName)}${formatParam}&trigger_print=1`;
-        }
+      if (receiptTab && data?.__offline) {
+        receiptTab.document.open();
+        receiptTab.document.write(buildOfflineReceiptHtml(invoiceName));
+        receiptTab.document.close();
+      } else {
+        receiptTab?.close();
       }
       onComplete?.({
         invoiceName,
@@ -225,6 +223,9 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
       });
       resetCart();
       onClose();
+      if (!data?.__offline) {
+        navigate(`/posapp/invoices/${encodeURIComponent(invoiceName)}/receipt`, { state: { autoPrint } });
+      }
     } else {
       receiptTab?.close();
       setError(__("Failed to complete payment"));
@@ -262,11 +263,13 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
   const submitManualPayment = () => {
     setError("");
     setSubmitting(true);
+    // Only an offline sale needs its own tab (its receipt is built here).
     // Opened synchronously, in the same click, so browsers still attribute it
     // to a user gesture — a window.open() called later inside the postPaymentInvoice
     // .then() (after the network round-trip) loses that gesture and gets
     // silently popup-blocked instead of actually opening a tab.
-    const receiptTab = printReceiptOnOrderComplete ? window.open("", "_blank") : null;
+    const offline = useEngineSettingsStore.getState().offlineModeEnabled && !useConnectivityStore.getState().isOnline;
+    const receiptTab = offline && autoPrint ? window.open("", "_blank") : null;
     const invoicePayload = buildInvoicePayload();
     // Resuming a still-queued offline draft (see Cart/index.jsx's selectDraft)
     // updates that same queue row instead of going through create_invoice

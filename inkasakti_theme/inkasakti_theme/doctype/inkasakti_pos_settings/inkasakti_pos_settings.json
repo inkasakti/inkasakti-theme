@@ -5,7 +5,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "links": [],
- "modified": "2026-12-14 15:40:00.000000",
+ "modified": "2026-12-15 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Inkasakti Theme",
  "owner": "Administrator",
@@ -23,7 +23,22 @@
   "aturan_col",
   "akun_biaya",
   "metode_section",
-  "metode_bayar"
+  "metode_bayar",
+  "struk_section",
+  "struk_logo",
+  "struk_no_struk",
+  "struk_kasir",
+  "struk_alamat",
+  "struk_no_urut",
+  "struk_col",
+  "struk_satuan",
+  "struk_total_qty",
+  "struk_persen_pajak",
+  "struk_tanda_tangan",
+  "struk_lebar_logo",
+  "struk_teks_section",
+  "struk_header",
+  "struk_footer"
  ],
  "fields": [
   {
@@ -67,6 +82,92 @@
    "options": "Inkasakti POS Metode Bayar",
    "label": "Metode bayar",
    "description": "Metode yang tidak ada di tabel: tanpa foto, tanpa biaya. Biaya berlaku bila total belanja di atas Minimal Total (0 = selalu)."
+  },
+  {
+   "fieldname": "struk_section",
+   "fieldtype": "Section Break",
+   "label": "Struk",
+   "description": "Bisa juga diatur dari /posapp: Settings > Printer dan Struk."
+  },
+  {
+   "fieldname": "struk_logo",
+   "fieldtype": "Check",
+   "label": "Tampilkan logo",
+   "default": "1"
+  },
+  {
+   "fieldname": "struk_no_struk",
+   "fieldtype": "Check",
+   "label": "Tampilkan No. struk",
+   "default": "1"
+  },
+  {
+   "fieldname": "struk_kasir",
+   "fieldtype": "Check",
+   "label": "Tampilkan kasir",
+   "default": "1"
+  },
+  {
+   "fieldname": "struk_alamat",
+   "fieldtype": "Check",
+   "label": "Tampilkan telepon dan alamat pelanggan",
+   "default": "1"
+  },
+  {
+   "fieldname": "struk_no_urut",
+   "fieldtype": "Check",
+   "label": "Tampilkan No. urut",
+   "default": "1"
+  },
+  {
+   "fieldname": "struk_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "struk_satuan",
+   "fieldtype": "Check",
+   "label": "Tampilkan satuan di sebelah qty",
+   "default": "0"
+  },
+  {
+   "fieldname": "struk_total_qty",
+   "fieldtype": "Check",
+   "label": "Tampilkan total kuantitas",
+   "default": "1"
+  },
+  {
+   "fieldname": "struk_persen_pajak",
+   "fieldtype": "Check",
+   "label": "Tampilkan persentase pajak",
+   "default": "1"
+  },
+  {
+   "fieldname": "struk_tanda_tangan",
+   "fieldtype": "Check",
+   "label": "Tampilkan kolom tanda tangan piutang",
+   "default": "1"
+  },
+  {
+   "fieldname": "struk_lebar_logo",
+   "fieldtype": "Int",
+   "label": "Lebar logo (mm)",
+   "default": "28"
+  },
+  {
+   "fieldname": "struk_teks_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "struk_header",
+   "fieldtype": "Small Text",
+   "label": "Keterangan header",
+   "description": "Kosong = telepon dan NPWP dari data Company."
+  },
+  {
+   "fieldname": "struk_footer",
+   "fieldtype": "Small Text",
+   "label": "Keterangan footer",
+   "description": "Baris kosong memberi jarak."
   }
  ],
  "permissions": [

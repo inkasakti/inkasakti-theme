@@ -8,6 +8,8 @@ import LoginPage from "./pages/LoginPage";
 import POSTerminalPage from "./pages/POSTerminalPage";
 import InvoiceRegisterPage from "./pages/InvoiceRegisterPage";
 import InvoiceDetailPage from "./pages/InvoiceDetailPage";
+import ReceiptPage from "./pages/ReceiptPage";
+import ReceiptSettingsPage from "./pages/ReceiptSettingsPage";
 import CustomerListPage from "./pages/CustomerListPage";
 import CustomerDetailPage from "./pages/CustomerDetailPage";
 import SettingsPage from "./pages/SettingsPage";
@@ -105,6 +107,7 @@ function AppRoutes() {
         <Route path="/posapp/customers" element={<CustomerListPage />} />
         <Route path="/posapp/customers/:name" element={<CustomerDetailPage />} />
         <Route path="/posapp/settings" element={<SettingsPage />} />
+        <Route path="/posapp/settings/receipt" element={<ReceiptSettingsPage />} />
         <Route path="/posapp/pos-profile" element={<POSProfileListPage />} />
         <Route path="/posapp/pos-profile/new" element={<POSProfileDetailPage />} />
         <Route path="/posapp/pos-profile/:name" element={<POSProfileDetailPage />} />
@@ -123,6 +126,14 @@ function AppRoutes() {
         <Route path="/posapp/sync" element={<SyncPage />} />
         <Route path="/posapp/reports" element={<ReportsPage />} />
       </Route>
+      <Route
+        path="/posapp/invoices/:name/receipt"
+        element={
+          <RequireAuth>
+            <ReceiptPage />
+          </RequireAuth>
+        }
+      />
       <Route
         path="/posapp/customer-display"
         element={

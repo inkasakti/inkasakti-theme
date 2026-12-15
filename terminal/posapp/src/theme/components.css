@@ -1357,7 +1357,7 @@
 }
 
 /* Mobile foundations (< 640px; see utils/breakpoints.js) */
-@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 639.98px), (max-width: 959.98px) and (max-height: 500px) and (orientation: landscape) {
   html,
   body {
     overflow-x: hidden;
@@ -1539,7 +1539,7 @@
   display: none;
 }
 
-@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 639.98px), (max-width: 959.98px) and (max-height: 500px) and (orientation: landscape) {
   .pos-app-shell {
     flex-direction: column;
   }
@@ -1682,7 +1682,7 @@
   display: none;
 }
 
-@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 639.98px), (max-width: 959.98px) and (max-height: 500px) and (orientation: landscape) {
   .pos-terminal-body {
     padding: 8px 12px;
     gap: 0;
@@ -1790,7 +1790,7 @@
 }
 
 /* Shared components on phones (Phase 3) */
-@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 639.98px), (max-width: 959.98px) and (max-height: 500px) and (orientation: landscape) {
   /* Modal: full-screen sheet, body scrolls, footer pinned. Small confirm /
      alert / scanner dialogs (.modal-sm) stay as centered cards. */
   .modal-dialog:not(.modal-sm) {
@@ -1974,7 +1974,7 @@
   background: var(--color-primary);
 }
 
-@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 639.98px), (max-width: 959.98px) and (max-height: 500px) and (orientation: landscape) {
   .pos-page-scroll .px-4 {
     padding-inline: 12px !important;
   }
@@ -2039,7 +2039,7 @@
   }
 }
 
-@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 639.98px), (max-width: 959.98px) and (max-height: 500px) and (orientation: landscape) {
   /* Sync center: master list stacks above the detail panels */
   .pos-sync-header {
     flex-wrap: wrap;
@@ -2079,7 +2079,7 @@
 
 /* Landscape phone: compact chrome (width is >= 640px, so the portrait phone
    rules above only apply through the combined query). */
-@media (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 959.98px) and (max-height: 500px) and (orientation: landscape) {
   :root {
     --topbar-height: 44px;
     --bottom-nav-height: 44px;
@@ -2139,7 +2139,7 @@
   }
 }
 
-@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 639.98px), (max-width: 959.98px) and (max-height: 500px) and (orientation: landscape) {
   /* Category chips: swipe, no scrollbar eating a row of height */
   .pos-category-row {
     scrollbar-width: none;
@@ -2151,7 +2151,7 @@
 }
 
 /* Touch-target pass (found by the mobile sweep): controls that were <40px */
-@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 639.98px), (max-width: 959.98px) and (max-height: 500px) and (orientation: landscape) {
   .pos-user-trigger {
     min-width: 44px;
     min-height: 44px;
@@ -2208,7 +2208,7 @@
 
 /* Long translations (found by the language sweep): labels may wrap inside
    their box instead of overflowing it. */
-@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 639.98px), (max-width: 959.98px) and (max-height: 500px) and (orientation: landscape) {
   .pos-bottom-nav-item > span {
     max-width: 100%;
     line-height: 1.15;

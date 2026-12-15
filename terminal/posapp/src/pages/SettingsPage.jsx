@@ -5,6 +5,12 @@ import { _t, useTranslation } from "../translation";
 
 const SETTINGS_ITEMS = [
   {
+    icon: "bi-printer",
+    label: "Printer dan Struk",
+    description: "Atur printer perangkat ini dan isi struk",
+    to: "/posapp/settings/receipt",
+  },
+  {
     icon: "bi-award",
     label: _t("Loyalty Program"),
     description: _t("Configure tiers, points and redemption rules"),

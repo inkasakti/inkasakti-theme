@@ -94,7 +94,7 @@
 
 /* Phones: the full-screen modal body already scrolls, so don't nest a second
    (320px-capped) scroller inside it. */
-@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 639.98px), (max-width: 959.98px) and (max-height: 500px) and (orientation: landscape) {
   .closing-rows {
     max-height: none;
     overflow-y: visible;
