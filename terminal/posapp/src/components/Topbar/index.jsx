@@ -24,6 +24,8 @@ const Topbar = ({ title, searchValue, onSearchChange, searchPlaceholder, onScanC
   const navigate = useNavigate();
   const openingDetail = usePOSSessionStore((s) => s.openingDetail);
   const hasOpeningEntry = usePOSSessionStore((s) => s.hasOpeningEntry);
+  const sessionLoading = usePOSSessionStore((s) => s.loading);
+  const openOpeningModal = usePOSSessionStore((s) => s.openOpeningModal);
   const fullName = useAuthStore((s) => s.user?.full_name);
   const email = useAuthStore((s) => s.user?.email);
   const logout = useAuthStore((s) => s.logout);
@@ -93,10 +95,19 @@ const Topbar = ({ title, searchValue, onSearchChange, searchPlaceholder, onScanC
               <span className="pos-status-label">{openingDetail?.pos_profile}</span>
             </div>
           ) : (
-            <div className="pos-status-pill" style={{ background: "var(--color-warning-bg)", color: "var(--color-warning-text)" }}>
-              <span className="dot" style={{ background: "var(--color-warning-text-strong)" }} />
-              <span className="pos-status-label">{__("No shift open")}</span>
-            </div>
+            <button
+              type="button"
+              className="pos-btn pos-btn-primary"
+              style={{ height: 30, fontSize: 12, padding: "0 12px", whiteSpace: "nowrap" }}
+              title={__("No shift open")}
+              disabled={sessionLoading}
+              onClick={() => {
+                navigate("/posapp/terminal"); // the shift dialog lives on the terminal page
+                openOpeningModal();
+              }}
+            >
+              {__("Open till")}
+            </button>
           )}
 
           {hasOpeningEntry && (

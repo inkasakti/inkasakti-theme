@@ -128,7 +128,7 @@ const POSProfileListPage = () => {
               placeholder={__("All companies")}
               value={company}
               onChange={resetToFirstPage(setCompany)}
-              options={companies.map((c) => ({ label: c.company_name, value: c.name }))}
+              options={companies.map((c) => ({ label: c.company_name || c.name, value: c.name }))}
             />
           </div>
           {hasActiveFilters && (

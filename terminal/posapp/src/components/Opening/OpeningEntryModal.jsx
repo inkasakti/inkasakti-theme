@@ -174,7 +174,7 @@ const OpeningEntryModal = () => {
         required
         value={openingForm.company}
         onChange={onChangeCompany}
-        options={companies.map((c) => ({ label: c.company_name, value: c.name }))}
+        options={companies.map((c) => ({ label: c.company_name || c.name, value: c.name }))}
       />
 
       <SelectField
