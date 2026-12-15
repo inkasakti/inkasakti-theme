@@ -40,10 +40,6 @@ test("status labels", () => {
 	assert.equal(K.statusLabel({ docstatus: 1, status: "Disetujui", repayment_status: "Belum lunas", outstanding_amount: 2000000 }).text, "Sisa Rp2.000.000");
 });
 
-test("intercepts only the new-advance quick link, and escapes user text", () => {
-	const el = (match) => ({ closest: (sel) => (match && sel === 'a[href$="/employee-advances/new"]' ? {} : null) });
-	assert.equal(K.shouldIntercept(el(true)), true);
-	assert.equal(K.shouldIntercept(el(false)), false);
-	assert.equal(K.shouldIntercept(null), false);
+test("escapes user text", () => {
 	assert.equal(K.esc('<img src=x onerror="a">'), "&lt;img src=x onerror=&quot;a&quot;&gt;");
 });

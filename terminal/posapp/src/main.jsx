@@ -5,7 +5,6 @@ import './index.css'
 import './theme/index.js'
 import { languageReady } from './store/languageStore.js'
 import AppRoutes from './routes.jsx'
-import "bootstrap-icons/font/bootstrap-icons.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import "./api/config.js";
 import { fetchCsrfToken } from "./api/Auth.js";

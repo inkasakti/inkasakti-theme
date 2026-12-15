@@ -1,3 +1,4 @@
+import Icon from "../common/Icon";
 import { tData, useTranslation } from "../../translation";
 import { useEffect, useState } from "react";
 import { fetchCompanies } from "../../api/Company";
@@ -157,7 +158,7 @@ const OpeningEntryModal = () => {
     >
       {blockedOffline && (
         <div className="text-muted mb-3" style={{ fontSize: 12.5 }}>
-          <i className="bi bi-cloud-slash me-1" />
+          <Icon name="cloud-slash" className="me-1" />
           {__(
             "Opening a shift requires an internet connection — stock and pricing for the profile you pick have to be resolved live. Reconnect to open your till.",
           )}

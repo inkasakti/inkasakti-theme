@@ -25,6 +25,33 @@ html:not([data-theme="dark"]) {
   body :is(button, a, [tabindex]):focus-visible { outline: 0; box-shadow: var(--ik-focus); }
   body :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--ik-black); color: var(--ik-black); }
 
+  /* frappe-ui form controls (TextInput, Textarea, Select, Autocomplete, DatePicker): same field as the desk and
+     the POS. White, field-line edge, 8px corner, black edge on hover and focus, yellow-soft focus ring. */
+  body :is(.form-input, .form-textarea, .form-select),
+  body button:is(.bg-surface-gray-2, .bg-surface-white).border-\[--surface-gray-2\],
+  body :is(input, textarea, button).border-outline-gray-2.bg-surface-white {
+    background-color: var(--ik-surface) !important; /* frappe-ui subtle inputs paint a grey fill via utilities */
+    border: 1px solid var(--ik-field-line) !important; /* frappe-ui subtle inputs hide the edge via utilities */
+    border-radius: var(--ik-radius-sm) !important; /* frappe-ui sets corners via utilities */
+    color: var(--ik-text);
+    transition: border-color var(--ik-dur-fast) var(--ik-ease), box-shadow var(--ik-dur-fast) var(--ik-ease);
+  }
+  body :is(.form-input, .form-textarea, .form-select):hover:not(:disabled):not(:focus),
+  body button.border-\[--surface-gray-2\]:hover:not(:disabled) {
+    border-color: var(--ik-black) !important; /* frappe-ui hover utilities */
+  }
+  body :is(.form-input, .form-textarea, .form-select):disabled {
+    background-color: var(--ik-surface-sunk) !important; /* frappe-ui disabled utilities */
+    border-color: var(--ik-line) !important; /* frappe-ui disabled utilities */
+    color: var(--ik-text-muted);
+  }
+  body :is(.form-input, .form-textarea)::placeholder { color: var(--ik-text-muted); opacity: .75; }
+  /* field labels: quiet 13px, medium weight (frappe-ui FormLabel) */
+  body label:is(.text-xs, .text-sm):is(.text-ink-gray-5, .text-gray-600, .text-ink-gray-6) {
+    color: var(--ik-text-muted) !important; /* frappe-ui text utilities */
+    font-size: var(--ik-text-sm); font-weight: 500;
+  }
+
   /* CRM and Helpdesk sidebar: night, like the desk */
   body [data-slot="sidebar"] {
     --surface-sidebar: var(--ik-night);

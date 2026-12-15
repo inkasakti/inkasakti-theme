@@ -15,7 +15,8 @@ COMPONENT = "Kasbon"
 class Kasbon(Document):
 	def validate(self):
 		if self.docstatus == 0:
-			self.approver = approver_for(self.employee)  # always from Employee, never from the request
+			# always from Employee, never from the request: the expense approver (as on Expense Claim), else the person in charge
+			self.approver = frappe.db.get_value("Employee", self.employee, "expense_approver") or approver_for(self.employee)
 			try:
 				rows = schedule.build(flt(self.amount), self.installments, getdate(self.first_deduction_date))
 			except ValueError as e:

@@ -28,7 +28,6 @@
 	const NOTE_MAX = 140;
 	const PENDING = "Menunggu persetujuan";
 
-	const shouldIntercept = (target) => !!(target && typeof target.closest === "function" && target.closest("#open-checkin-modal"));
 	const nextLabel = (action) => (action === "OUT" ? "Check-out" : "Check-in");
 	const successMessage = (action, status) => (status === PENDING ? TEXT.pending : `${nextLabel(action)} berhasil`);
 
@@ -78,5 +77,5 @@
 		return [];
 	}
 
-	window.ik_selfie_core = { TEXT, REASONS, NOTE_MAX, shouldIntercept, nextLabel, successMessage, messageFor, serverMessages, distance, distanceLabel, zone, locationText, canSend };
+	window.ik_selfie_core = { TEXT, REASONS, NOTE_MAX, nextLabel, successMessage, messageFor, serverMessages, distance, distanceLabel, zone, locationText, canSend };
 })();

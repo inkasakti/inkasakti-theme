@@ -15,7 +15,6 @@
     "@zxing/library": "^0.21.3",
     "axios": "^1.13.4",
     "bootstrap": "^5.3.8",
-    "bootstrap-icons": "^1.13.1",
     "dexie": "^4.4.4",
     "frappe-charts": "2.0.0-rc27",
     "react": "^19.2.0",

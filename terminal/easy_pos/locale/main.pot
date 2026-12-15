@@ -3562,3 +3562,32 @@ msgstr ""
 msgid "{rate} each"
 msgstr ""
 
+msgid "Customer name and mobile number are required"
+msgstr ""
+
+msgid "Address and city are required for delivery"
+msgstr ""
+
+msgid "e.g. Budi Santoso"
+msgstr ""
+
+msgid "Optional"
+msgstr ""
+
+msgid "Delivered order: the shipping address is saved to the customer."
+msgstr ""
+
+msgid "Shipping Address"
+msgstr ""
+
+msgid "Address"
+msgstr ""
+
+msgid "Street, house number, RT/RW, village"
+msgstr ""
+
+msgid "Decrease quantity"
+msgstr ""
+
+msgid "Add to cart"
+msgstr ""

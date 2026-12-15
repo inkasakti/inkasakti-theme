@@ -28,13 +28,15 @@ class BrandTest(unittest.TestCase):
 		for js in (PUBLIC / "js").glob("*.js"):
 			text = js.read_text()
 			missing |= {s for s in re.findall(r'\bt\("([^"]+)"\)|__\("([^"]+)"\)', text) for s in s if s and s not in rows}
-		config = (PUBLIC / "js" / "config.js").read_text()
-		for label in re.findall(r'(?:label|title|subtitle)"?\s*:\s*"([^"]+)"', config):
-			if label not in rows:
-				missing.add(label)
-		for label in re.findall(r'link\("([^"]+)"', config):
-			if label not in rows:
-				missing.add(label)
+		# labels of the Inkasakti workspace, its number cards, and the shortcuts added to module workspaces
+		module = APP / "inkasakti_theme"
+		labels = {json.loads(p.read_text(encoding="utf-8"))["label"] for p in (module / "number_card").glob("*/*.json")}
+		ws = json.loads((module / "workspace" / "inkasakti" / "inkasakti.json").read_text(encoding="utf-8"))
+		labels |= {r["label"] for key in ("links", "shortcuts", "number_cards") for r in ws[key]}
+		labels |= set(re.findall(r"<b>([^<]+)</b>", ws["content"]))
+		add = json.loads((APP / "desk" / "workspaces.json").read_text(encoding="utf-8"))
+		labels |= {s["label"] for w in add.values() for s in w["shortcuts"]}
+		missing |= labels - set(rows)
 		self.assertEqual(sorted(missing), [])
 
 
@@ -58,7 +60,7 @@ class BrandTest(unittest.TestCase):
 		text = (ROOT / "README.md").read_text()
 		self.assertIn("bench get-app https://github.com/inkasakti/inkasakti-theme", text)
 		self.assertIn("install-app inkasakti_theme", text)
-		self.assertIn("sidebar_logo", text)
+		self.assertIn("/desk/inkasakti", text)
 
 	def test_license_keeps_original_copyright(self):
 		text = (ROOT / "LICENSE").read_text()

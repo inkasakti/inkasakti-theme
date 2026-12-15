@@ -1,6 +1,4 @@
-// Kasbon screen in the HR app (/hrms). Added to the page by inject.py, after selfie_core.js.
-//
-// Takes over the home screen's "Request an Advance" quick link (the company uses kasbon, not advances):
+// Kasbon screen in the HR app (/hrms, hr/shell.py), loaded after selfie_core.js. The app calls window.ik_kasbon.open():
 // apply for a kasbon, see your own kasbon, and approve or reject your team's. Server: inkasakti_theme.kasbon.api.
 // Text is Indonesian: every employee account uses Indonesian.
 (function () {
@@ -42,10 +40,9 @@
 		return { text: `Sisa ${rupiah(row.outstanding_amount)}`, tone: "wait" };
 	}
 
-	const shouldIntercept = (target) => !!(target && typeof target.closest === "function" && target.closest('a[href$="/employee-advances/new"]'));
 	const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-	window.ik_kasbon_core = { MAX, PAYDAY, paydayLabel, parseAmount, rupiah, preview, nextMonth, statusLabel, shouldIntercept, esc };
+	window.ik_kasbon_core = { MAX, PAYDAY, paydayLabel, parseAmount, rupiah, preview, nextMonth, statusLabel, esc };
 	if (typeof document === "undefined") return; // Node tests load only the helpers above
 
 	const API = "/api/method/inkasakti_theme.kasbon.api.";
@@ -209,15 +206,5 @@
 		if (lastFocus && lastFocus.focus) lastFocus.focus();
 	}
 
-	document.addEventListener(
-		"click",
-		(event) => {
-			if (!shouldIntercept(event.target)) return;
-			event.preventDefault();
-			event.stopImmediatePropagation();
-			open();
-		},
-		true,
-	);
 	window.ik_kasbon = { open, close };
 })();

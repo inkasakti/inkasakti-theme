@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 import { tLabel, useTranslation } from "../../translation";
 import { useEffect, useRef, useState } from "react";
 import useIsMobile from "../../hooks/useIsMobile";
@@ -146,7 +147,7 @@ const ChildTable = ({
                 ))}
                 {errorMsg && (
                   <div className="pos-ct-row-error">
-                    <i className="bi bi-exclamation-circle" />
+                    <Icon name="exclamation-circle" />
                     {errorMsg}
                   </div>
                 )}
@@ -211,7 +212,7 @@ const ChildTable = ({
             ) : rows.length === 0 ? (
               <div className="pos-ct-empty">
                 <div className="pos-ct-empty-icon">
-                  <i className="bi bi-inbox" />
+                  <Icon name="inbox" />
                 </div>
                 <div className="pos-ct-empty-title">{emptyMessage ?? __("No rows")}</div>
                 {emptyDescription && <div className="pos-ct-empty-desc">{emptyDescription}</div>}
@@ -251,7 +252,7 @@ const ChildTable = ({
                           onClick={() => toggleExpanded(key)}
                           title={isOpen ? __("Collapse") : __("Expand")}
                         >
-                          <i className="bi bi-chevron-right" />
+                          <Icon name="chevron-right" />
                         </button>
                       )}
                       {columns.map((c) => (
@@ -272,7 +273,7 @@ const ChildTable = ({
                             onClick={() => onMoveRow(idx, "up")}
                             title={__("Move up")}
                           >
-                            <i className="bi bi-chevron-up" />
+                            <Icon name="chevron-up" />
                           </button>
                           <button
                             type="button"
@@ -281,7 +282,7 @@ const ChildTable = ({
                             onClick={() => onMoveRow(idx, "down")}
                             title={__("Move down")}
                           >
-                            <i className="bi bi-chevron-down" />
+                            <Icon name="chevron-down" />
                           </button>
                         </span>
                       )}
@@ -289,7 +290,7 @@ const ChildTable = ({
                     {isOpen && <div className="pos-ct-expand-panel">{renderExpanded(row, idx)}</div>}
                     {errorMsg && (
                       <div className="pos-ct-row-error">
-                        <i className="bi bi-exclamation-circle" />
+                        <Icon name="exclamation-circle" />
                         {errorMsg}
                       </div>
                     )}
@@ -325,7 +326,7 @@ const ChildTable = ({
 
       {onAddRow && addRowPosition === "bottom" && (
         <button type="button" className="pos-ct-add-strip" onClick={onAddRow}>
-          <i className="bi bi-plus-lg" />
+          <Icon name="plus-lg" />
           {(addRowLabel ?? __("+ Add row")).replace(/^\+\s*/, "")}
         </button>
       )}

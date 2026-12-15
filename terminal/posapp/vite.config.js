@@ -49,7 +49,7 @@ export default defineConfig({
 				runtimeCaching: [
 					{
 						urlPattern: ({ url }) => url.origin === self.location.origin &&
-							/^\/assets\/inkasakti_theme\/(css\/tokens\.css|fonts\/archivo-[^/]+\.woff2|brand\/logo-horizontal-on-dark\.png)$/.test(url.pathname),
+							/^\/assets\/(inkasakti_theme\/(css\/tokens\.css|fonts\/archivo-[^/]+\.woff2|brand\/logo-horizontal-on-dark\.png)|frappe\/icons\/lucide\/icons\.svg)$/.test(url.pathname),
 						handler: "StaleWhileRevalidate",
 						options: { cacheName: "inkasakti-pos-brand" },
 					},

@@ -1,3 +1,4 @@
+import Icon from "../common/Icon";
 import { tData, useTranslation } from "../../translation";
 import { useEffect, useState, useMemo } from "react";
 import { fetchItemGroups } from "../../api/ItemGroup";
@@ -32,28 +33,32 @@ const ItemGroup = ({ selectedGroup, onChangeGroup }) => {
   }, [allowedGroups, selectedGroup]);
 
   return (
-    <div className="pos-category-row" style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 2 }}>
-      <div
+    <div className="pos-category-row pos-scroll" role="tablist" aria-label={__("Item Group")}>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={selectedGroup === ""}
         className={`pos-category-chip ${selectedGroup === "" ? "active" : ""}`}
         onClick={() => onChangeGroup("")}
       >
-        <i className="bi bi-grid" />
-        <span>{__("All")}</span>
-      </div>
+        <Icon name="grid" />
+        <span>Semua</span>
+      </button>
 
       {itemGroups.map((row) => (
-        <div
+        <button
+          type="button"
+          role="tab"
           key={row.item_group}
+          aria-selected={selectedGroup === row.item_group}
           className={`pos-category-chip ${selectedGroup === row.item_group ? "active" : ""}`}
           onClick={() => onChangeGroup(row.item_group)}
         >
           {row.image ? (
-            <img src={row.image} alt={row.item_group} width={16} height={16} style={{ objectFit: "cover", borderRadius: 4 }} />
-          ) : (
-            <i className="bi bi-tag" />
-          )}
+            <img src={row.image} alt="" width={16} height={16} />
+          ) : null}
           <span>{tData(row.item_group)}</span>
-        </div>
+        </button>
       ))}
     </div>
   );

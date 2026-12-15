@@ -115,7 +115,7 @@ msgstr "Tambahkan cara pembayaran yang dapat digunakan kasir untuk menyelesaikan
 
 #: posapp/src/components/Items/ItemVariantModal.jsx:95
 msgid "Add to Cart"
-msgstr ""
+msgstr "Tambah ke Keranjang"
 
 #: posapp/src/pages/InvoiceDetailPage.jsx:349
 msgid "Additional Discount"
@@ -229,7 +229,7 @@ msgstr ""
 #: posapp/src/pages/InvoiceRegisterPage.jsx:40
 #: posapp/src/pages/ReportsPage.jsx:374
 msgid "Amount"
-msgstr ""
+msgstr "Jumlah"
 
 #: posapp/src/components/CustomerDisplay/ThankYouScreen.jsx:16
 msgid "Amount Paid"
@@ -253,7 +253,7 @@ msgstr ""
 
 #: posapp/src/components/Cart/index.jsx:700
 msgid "Apply"
-msgstr ""
+msgstr "Terapkan"
 
 #: posapp/src/pages/DiscountDetailPage.jsx:812
 #: posapp/src/pages/InvoiceDetailPage.jsx:351
@@ -427,7 +427,7 @@ msgstr ""
 #: posapp/src/components/Items/ItemVariantModal.jsx:87
 #: posapp/src/components/Opening/OpeningEntryModal.jsx:137
 msgid "Cancel"
-msgstr ""
+msgstr "Batal"
 
 #: posapp/src/pages/InvoiceDetailPage.jsx:227
 #: posapp/src/pages/InvoiceDetailPage.jsx:429
@@ -485,7 +485,7 @@ msgstr "Pilih opsi untuk memilih varian"
 
 #: posapp/src/components/Customer/AddressModal.jsx:114
 msgid "City/Town"
-msgstr ""
+msgstr "Kota/Kabupaten"
 
 #: posapp/src/components/Cart/index.jsx:441
 msgid "Clear all"
@@ -505,11 +505,11 @@ msgstr "Klik/pindai barang lagi untuk menambah satu unit"
 
 #: posapp/src/components/common/Modal.jsx:27
 msgid "Close"
-msgstr ""
+msgstr "Tutup"
 
 #: posapp/src/pages/POSTerminalPage.jsx:101
 msgid "Close cart"
-msgstr ""
+msgstr "Tutup keranjang"
 
 #: posapp/src/components/Topbar/index.jsx:112
 #: posapp/src/components/Topbar/index.jsx:188
@@ -568,7 +568,7 @@ msgstr "Aturan pengumpulan (tingkat)"
 #: posapp/src/pages/POSProfileDetailPage.jsx:236
 #: posapp/src/pages/POSProfileListPage.jsx:126
 msgid "Company"
-msgstr ""
+msgstr "Perusahaan"
 
 #: posapp/src/pages/POSProfileDetailPage.jsx:259
 msgid "Company Address"
@@ -646,7 +646,7 @@ msgstr "Dihitung"
 #: posapp/src/components/Customer/AddressModal.jsx:123
 #: posapp/src/pages/PriceListDetailPage.jsx:201
 msgid "Country"
-msgstr ""
+msgstr "Negara"
 
 #: posapp/src/pages/PriceListDetailPage.jsx:106
 msgid "Country added more than once: {countries}"
@@ -680,7 +680,7 @@ msgstr "Buat nota kredit"
 
 #: posapp/src/components/Customer/NewCustomerModal.jsx:73
 msgid "Create Customer"
-msgstr ""
+msgstr "Buat Pelanggan"
 
 #: easy_pos/easy_pos/doctype/easypos_settings/easypos_settings.js:6
 #: easy_pos/easy_pos/doctype/easypos_settings/easypos_settings.js:8
@@ -759,7 +759,7 @@ msgstr "Shift saat ini · {profile}"
 #: posapp/src/pages/POSProfileDetailPage.jsx:239
 #: posapp/src/pages/ReportsPage.jsx:373
 msgid "Customer"
-msgstr ""
+msgstr "Pelanggan"
 
 #: posapp/src/pages/CustomerDetailPage.jsx:167
 #: posapp/src/pages/CustomerDetailPage.jsx:365
@@ -775,7 +775,7 @@ msgstr ""
 #: posapp/src/pages/LoyaltyProgramListPage.jsx:36
 #: posapp/src/pages/POSProfileDetailPage.jsx:528
 msgid "Customer Group"
-msgstr ""
+msgstr "Grup Pelanggan"
 
 #: posapp/src/pages/POSProfileDetailPage.jsx:520
 msgid "Customer Groups"
@@ -784,7 +784,7 @@ msgstr ""
 #: posapp/src/components/Customer/NewCustomerModal.jsx:82
 #: posapp/src/pages/CustomerDetailPage.jsx:171
 msgid "Customer Name"
-msgstr ""
+msgstr "Nama Pelanggan"
 
 #: posapp/src/pages/CustomerDetailPage.jsx:115
 msgid "Customer Name, Customer Group and Territory are required"
@@ -805,7 +805,7 @@ msgstr ""
 #: posapp/src/components/Customer/NewCustomerModal.jsx:90
 #: posapp/src/pages/CustomerDetailPage.jsx:175
 msgid "Customer Type"
-msgstr ""
+msgstr "Tipe Pelanggan"
 
 #: posapp/src/components/Customer/NewCustomerModal.jsx:31
 msgid "Customer name is required"
@@ -819,11 +819,11 @@ msgstr "Pelanggan berhasil disimpan"
 #: posapp/src/pages/CustomerDetailPage.jsx:159
 #: posapp/src/pages/CustomerListPage.jsx:112
 msgid "Customers"
-msgstr ""
+msgstr "Pelanggan"
 
 #: posapp/src/components/Topbar/index.jsx:177
 msgid "Dark mode"
-msgstr ""
+msgstr "Mode gelap"
 
 #: posapp/src/components/Cart/DraftPickerModal.jsx:40
 #: posapp/src/pages/InvoiceRegisterPage.jsx:34
@@ -908,7 +908,7 @@ msgstr ""
 #: posapp/src/pages/DiscountDetailPage.jsx:137
 #: posapp/src/pages/DiscountListPage.jsx:37
 msgid "Discount"
-msgstr ""
+msgstr "Diskon"
 
 #: posapp/src/pages/InvoiceDetailPage.jsx:289
 msgid "Discount %"
@@ -969,7 +969,7 @@ msgstr ""
 #: easy_pos/easy_pos/doctype/ep_opening_entry/ep_opening_entry.json
 #: posapp/src/pages/SyncPage.jsx:198 posapp/src/utils/format.js:31
 msgid "Draft"
-msgstr ""
+msgstr "Draf"
 
 #: posapp/src/pages/DiscountDetailPage.jsx:268
 msgid "Duplicate Brand found in the table"
@@ -1042,7 +1042,7 @@ msgstr "Edit kontak"
 #: posapp/src/pages/CustomerListPage.jsx:184
 #: posapp/src/pages/InvoiceRegisterPage.jsx:213
 msgid "Email"
-msgstr ""
+msgstr "Email"
 
 #: posapp/src/components/Customer/AddressModal.jsx:132
 #: posapp/src/components/Customer/ContactModal.jsx:99
@@ -1076,7 +1076,7 @@ msgstr "Masukkan jumlah yang diterima untuk setiap cara pembayaran."
 
 #: posapp/src/pages/LoginPage.jsx:123
 msgid "Enter your password"
-msgstr ""
+msgstr "Masukkan kata sandi"
 
 #: posapp/src/pages/LoginPage.jsx:101
 msgid "Enter your workstation credentials to start a shift."
@@ -1311,7 +1311,7 @@ msgstr "Ke terminal"
 #: posapp/src/pages/InvoiceDetailPage.jsx:263
 #: posapp/src/pages/POSProfileDetailPage.jsx:740
 msgid "Grand Total"
-msgstr ""
+msgstr "Total Akhir"
 
 #: posapp/src/pages/ReportsPage.jsx:209
 msgid "Gross sales"
@@ -1382,7 +1382,7 @@ msgstr ""
 #: posapp/src/components/Customer/NewCustomerModal.jsx:94
 #: posapp/src/pages/CustomerDetailPage.jsx:178
 msgid "Individual"
-msgstr ""
+msgstr "Perorangan"
 
 #: posapp/src/pages/CustomerDetailPage.jsx:256
 msgid "Industry"
@@ -1406,7 +1406,7 @@ msgstr "Kode kupon tidak valid atau kedaluwarsa"
 
 #: posapp/src/store/authStore.js:37
 msgid "Invalid username or password"
-msgstr ""
+msgstr "Nama pengguna atau kata sandi salah"
 
 #: posapp/src/components/Cart/DraftPickerModal.jsx:15
 #: posapp/src/pages/InvoiceDetailPage.jsx:106
@@ -1435,7 +1435,7 @@ msgstr ""
 #: posapp/src/pages/InvoiceDetailPage.jsx:214
 #: posapp/src/pages/InvoiceRegisterPage.jsx:133
 msgid "Invoices"
-msgstr ""
+msgstr "Faktur"
 
 #: posapp/src/pages/DiscountDetailPage.jsx:431
 msgid "Is Cumulative"
@@ -1485,7 +1485,7 @@ msgstr "Diskon barang"
 #: posapp/src/pages/DiscountDetailPage.jsx:625
 #: posapp/src/pages/POSProfileDetailPage.jsx:489
 msgid "Item Group"
-msgstr ""
+msgstr "Grup Barang"
 
 #: posapp/src/pages/POSProfileDetailPage.jsx:481
 msgid "Item Groups"
@@ -1562,7 +1562,7 @@ msgstr ""
 
 #: posapp/src/components/Topbar/index.jsx:177
 msgid "Light mode"
-msgstr ""
+msgstr "Mode terang"
 
 #: posapp/src/components/Cart/DraftPickerModal.jsx:129
 #: posapp/src/components/Cart/index.jsx:836
@@ -1586,7 +1586,7 @@ msgstr "Memuat…"
 
 #: posapp/src/components/Topbar/index.jsx:195
 msgid "Log out"
-msgstr ""
+msgstr "Keluar"
 
 #. Label of a Link in the EASYPOS Workspace
 #: easy_pos/easy_pos/workspace/easypos/easypos.json
@@ -1711,7 +1711,7 @@ msgstr ""
 #: posapp/src/pages/CustomerListPage.jsx:175
 #: posapp/src/pages/InvoiceRegisterPage.jsx:204
 msgid "Mobile No"
-msgstr ""
+msgstr "Nomor HP"
 
 #. Label of a Link field in DocType 'EP Closing Entry Detail'
 #: easy_pos/easy_pos/doctype/ep_closing_entry_detail/ep_closing_entry_detail.json
@@ -1843,7 +1843,7 @@ msgstr ""
 #: posapp/src/pages/PriceListListPage.jsx:32
 #: posapp/src/pages/PriceListListPage.jsx:38
 msgid "No"
-msgstr ""
+msgstr "Tidak"
 
 #: posapp/src/pages/LoyaltyProgramListPage.jsx:104
 msgid "No Loyalty Programs found"
@@ -1932,7 +1932,7 @@ msgstr "Belum ada barang"
 
 #: posapp/src/components/Cart/index.jsx:451
 msgid "No items in cart"
-msgstr ""
+msgstr "Keranjang masih kosong"
 
 #: posapp/src/components/Items/index.jsx:357
 msgid "No items in this category"
@@ -2033,7 +2033,7 @@ msgstr ""
 
 #: posapp/src/pages/ItemPriceDetailPage.jsx:252
 msgid "Note"
-msgstr ""
+msgstr "Catatan"
 
 #: posapp/src/pages/SyncPage.jsx:173
 msgid "Nothing queued — every offline sale on this device has synced."
@@ -2050,7 +2050,7 @@ msgstr ""
 #: posapp/src/components/Cart/DraftPickerModal.jsx:26
 #: posapp/src/components/Topbar/index.jsx:87 posapp/src/pages/SyncPage.jsx:129
 msgid "Offline"
-msgstr ""
+msgstr "Offline"
 
 #: posapp/src/pages/SyncPage.jsx:136
 msgid "Offline mode isn't enabled for this deployment (EasyPOS Settings). Data still caches below for later, but the Terminal won't fall back to it while offline until it's turned on."
@@ -2090,7 +2090,7 @@ msgstr "Satu login per kasir, satu catatan per shift"
 
 #: posapp/src/components/Topbar/index.jsx:87
 msgid "Online"
-msgstr ""
+msgstr "Online"
 
 #: easy_pos/api/pos.py:385
 msgid "Only a submitted invoice can be returned"
@@ -2170,7 +2170,7 @@ msgstr ""
 #: posapp/src/components/Items/ItemVariantModal.jsx:159
 #: posapp/src/components/Items/index.jsx:77
 msgid "Out of stock"
-msgstr ""
+msgstr "Stok habis"
 
 #: posapp/src/pages/InvoiceDetailPage.jsx:266
 msgid "Outstanding Amount"
@@ -2233,7 +2233,7 @@ msgstr "Halaman {page} dari {total}"
 
 #: posapp/src/pages/InvoiceRegisterPage.jsx:14 posapp/src/utils/format.js:32
 msgid "Paid"
-msgstr ""
+msgstr "Lunas"
 
 #: posapp/src/components/InvoicePay/index.jsx:473
 #: posapp/src/pages/InvoiceDetailPage.jsx:264
@@ -2259,7 +2259,7 @@ msgstr ""
 
 #: posapp/src/pages/LoginPage.jsx:122
 msgid "Password"
-msgstr ""
+msgstr "Kata sandi"
 
 #: posapp/src/components/InvoicePay/index.jsx:367
 msgid "Pay with {gateway}"
@@ -2390,7 +2390,7 @@ msgstr ""
 
 #: posapp/src/components/Customer/AddressModal.jsx:126
 msgid "Postal Code"
-msgstr ""
+msgstr "Kode Pos"
 
 #. Label of a Date field in DocType 'EP Closing Entry'
 #. Label of a Date field in DocType 'EP Opening Entry'
@@ -2518,7 +2518,7 @@ msgstr ""
 
 #: posapp/src/components/Items/index.jsx:44
 msgid "Product Bundle"
-msgstr ""
+msgstr "Paket produk"
 
 #: posapp/src/pages/DiscountDetailPage.jsx:867
 msgid "Product Discount Scheme"
@@ -2572,7 +2572,7 @@ msgstr "Mengirim…"
 #: posapp/src/pages/InvoiceDetailPage.jsx:278
 #: posapp/src/pages/InvoiceDetailPage.jsx:337
 msgid "Qty"
-msgstr ""
+msgstr "Jml"
 
 #: posapp/src/pages/DiscountDetailPage.jsx:926
 msgid "Qty for which recursion isn't applicable."
@@ -2600,7 +2600,7 @@ msgstr ""
 #: posapp/src/pages/ItemPriceDetailPage.jsx:231
 #: posapp/src/pages/ItemPriceListPage.jsx:36
 msgid "Rate"
-msgstr ""
+msgstr "Harga"
 
 #: posapp/src/components/Invoice/CreditNoteModal.jsx:203
 msgid "Rate (%)"
@@ -2694,7 +2694,7 @@ msgstr "Ingat perangkat ini"
 
 #: posapp/src/components/Cart/index.jsx:520
 msgid "Remove"
-msgstr ""
+msgstr "Hapus"
 
 #: posapp/src/components/Cart/index.jsx:706
 msgid "Remove coupon"
@@ -2707,7 +2707,7 @@ msgstr "Hapus baris"
 #: posapp/src/components/Sidebar/index.jsx:19
 #: posapp/src/pages/ReportsPage.jsx:101 posapp/src/pages/ReportsPage.jsx:155
 msgid "Reports"
-msgstr ""
+msgstr "Laporan"
 
 #: posapp/src/pages/SyncPage.jsx:212
 msgid "Retry"
@@ -2815,7 +2815,7 @@ msgstr ""
 #: posapp/src/components/Customer/ContactModal.jsx:83
 #: posapp/src/components/common/SaveButton.jsx:28
 msgid "Save"
-msgstr ""
+msgstr "Simpan"
 
 #: posapp/src/components/Cart/index.jsx:824
 msgid "Save Draft"
@@ -2896,7 +2896,7 @@ msgstr "Cari no. seri"
 #: posapp/src/components/Topbar/index.jsx:53
 #: posapp/src/components/common/LinkField.jsx:162
 msgid "Search..."
-msgstr ""
+msgstr "Cari..."
 
 #: posapp/src/components/Items/index.jsx:351
 msgid "Searching…"
@@ -3010,7 +3010,7 @@ msgstr ""
 #: posapp/src/components/Sidebar/index.jsx:20
 #: posapp/src/pages/SettingsPage.jsx:25
 msgid "Settings"
-msgstr ""
+msgstr "Pengaturan"
 
 #: posapp/src/pages/ReportsPage.jsx:22
 msgid "Shift"
@@ -3031,7 +3031,7 @@ msgstr ""
 
 #: posapp/src/components/Cart/index.jsx:358
 msgid "Shopping Cart"
-msgstr ""
+msgstr "Keranjang"
 
 #: posapp/src/pages/LoginPage.jsx:127
 msgid "Show password"
@@ -3063,7 +3063,7 @@ msgstr "Batas belanja dan berapa unit mata uang untuk mendapatkan 1 poin loyalit
 
 #: posapp/src/components/Customer/AddressModal.jsx:120
 msgid "State/Province"
-msgstr ""
+msgstr "Provinsi"
 
 #. Label of a Select field in DocType 'EP Opening Entry'
 #: easy_pos/easy_pos/doctype/ep_opening_entry/ep_opening_entry.json
@@ -3089,7 +3089,7 @@ msgstr ""
 
 #: posapp/src/components/CustomerDisplay/CartView.jsx:29
 msgid "Subtotal"
-msgstr ""
+msgstr "Subtotal"
 
 #: posapp/src/pages/DiscountDetailPage.jsx:100
 #: posapp/src/pages/DiscountDetailPage.jsx:701
@@ -3112,7 +3112,7 @@ msgstr "Beralih ke mode terang"
 
 #: posapp/src/components/Sidebar/index.jsx:18 posapp/src/pages/SyncPage.jsx:58
 msgid "Sync"
-msgstr ""
+msgstr "Sinkronisasi"
 
 #: posapp/src/pages/SyncPage.jsx:121
 msgid "Sync center"
@@ -3171,7 +3171,7 @@ msgstr ""
 
 #: posapp/src/components/Cart/index.jsx:756
 msgid "Taxes"
-msgstr ""
+msgstr "Pajak"
 
 #: posapp/src/components/Invoice/CreditNoteModal.jsx:192
 #: posapp/src/pages/InvoiceDetailPage.jsx:368
@@ -3194,7 +3194,7 @@ msgstr ""
 #: posapp/src/pages/DiscountDetailPage.jsx:99
 #: posapp/src/pages/DiscountDetailPage.jsx:680
 msgid "Territory"
-msgstr ""
+msgstr "Wilayah"
 
 #: posapp/src/components/CustomerDisplay/ThankYouScreen.jsx:13
 msgid "Thank You!"
@@ -3274,7 +3274,7 @@ msgstr "Barang terlaris"
 #: posapp/src/pages/InvoiceDetailPage.jsx:172
 #: posapp/src/pages/InvoiceDetailPage.jsx:382
 msgid "Total"
-msgstr ""
+msgstr "Total"
 
 #: posapp/src/pages/InvoiceDetailPage.jsx:399
 msgid "Total Taxes and Charges"
@@ -3319,7 +3319,7 @@ msgstr "Tidak dapat memulai kamera."
 
 #: posapp/src/pages/InvoiceRegisterPage.jsx:15 posapp/src/utils/format.js:33
 msgid "Unpaid"
-msgstr ""
+msgstr "Belum dibayar"
 
 #: posapp/src/utils/format.js:40
 msgid "Unpaid and Discounted"
@@ -3393,7 +3393,7 @@ msgstr "Lihat semua"
 
 #: posapp/src/components/Cart/CartBar.jsx:20
 msgid "View cart"
-msgstr ""
+msgstr "Lihat keranjang"
 
 #: posapp/src/components/Cart/index.jsx:427
 msgid "View purchase history"
@@ -3457,7 +3457,7 @@ msgstr ""
 #: posapp/src/pages/PriceListListPage.jsx:32
 #: posapp/src/pages/PriceListListPage.jsx:38
 msgid "Yes"
-msgstr ""
+msgstr "Ya"
 
 #: posapp/src/pages/InvoiceDetailPage.jsx:431
 msgid "Yes, Cancel"
@@ -3564,3 +3564,87 @@ msgstr "Sisa {qty}"
 msgid "{rate} each"
 msgstr "{rate} per unit"
 
+
+msgid "Customer name and mobile number are required"
+msgstr "Nama pelanggan dan nomor HP wajib diisi"
+
+msgid "Address and city are required for delivery"
+msgstr "Alamat dan kota wajib diisi untuk pengiriman"
+
+msgid "e.g. Budi Santoso"
+msgstr "mis. Budi Santoso"
+
+msgid "Optional"
+msgstr "Opsional"
+
+msgid "Delivered order: the shipping address is saved to the customer."
+msgstr "Pesanan dikirim: alamat pengiriman disimpan ke pelanggan."
+
+msgid "Shipping Address"
+msgstr "Alamat Pengiriman"
+
+msgid "Address"
+msgstr "Alamat"
+
+msgid "Street, house number, RT/RW, village"
+msgstr "Jalan, nomor rumah, RT/RW, kelurahan"
+
+msgid "Decrease quantity"
+msgstr "Kurangi jumlah"
+
+msgid "Add to cart"
+msgstr "Tambah ke keranjang"
+
+msgid "No price yet"
+msgstr "Harga belum ada"
+
+msgid "Open a shift to see prices"
+msgstr "Buka shift untuk lihat harga"
+
+msgid "Add coupon"
+msgstr "Tambah kupon"
+
+msgid "Add note"
+msgstr "Tambah catatan"
+
+msgid "Edit note"
+msgstr "Ubah catatan"
+
+msgid "Coupon"
+msgstr "Kupon"
+
+msgid "Enter the coupon code from the customer."
+msgstr "Masukkan kode kupon dari pelanggan."
+
+msgid "Order note"
+msgstr "Catatan pesanan"
+
+msgid "Saved on the invoice."
+msgstr "Disimpan di faktur."
+
+msgid "Save note"
+msgstr "Simpan catatan"
+
+msgid "e.g. deliver in the afternoon, call before arriving"
+msgstr "Mis. kirim sore hari, telepon sebelum tiba"
+
+msgid "Payment must cover the full total. Turn on Allow Partial Payment in the POS Profile to take a down payment."
+msgstr "Pembayaran harus lunas. Aktifkan Izinkan Pembayaran Sebagian di Profil POS untuk menerima DP."
+
+msgid "The settle-by date can't be before today."
+msgstr "Tanggal pelunasan tidak boleh sebelum hari ini."
+
+msgid "Save Down Payment"
+msgstr "Simpan DP"
+
+msgid "Partial payment (down payment)"
+msgstr "Bayar sebagian (DP)"
+
+msgid "The remaining {amount} is recorded as the customer's receivable. Collect it on delivery, then record it as a Payment Entry."
+msgstr "Sisa {amount} dicatat sebagai piutang pelanggan. Tagih saat barang diantar, lalu catat sebagai Payment Entry."
+
+msgid "Settle by"
+msgstr "Lunas paling lambat"
+
+msgid "Remaining (receivable)"
+msgstr "Sisa (piutang)"

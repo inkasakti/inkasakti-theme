@@ -113,6 +113,8 @@ export const formatCurrency = (value, fmt = {}, precision = 2) => {
 	const negative = formatted.startsWith("-");
 	const digits = negative ? formatted.slice(1) : formatted;
 	const symbol = fmt.symbol ?? "";
-	const body = fmt.symbol_on_right ? `${digits} ${symbol}`.trim() : `${symbol}${digits}`;
+	// A letter symbol ("Rp") gets a space before the digits: "Rp 15.000", but "$15.00".
+	const gap = /\p{L}$/u.test(symbol) ? " " : "";
+	const body = fmt.symbol_on_right ? `${digits} ${symbol}`.trim() : `${symbol}${gap}${digits}`;
 	return negative ? `-${body}` : body;
 };

@@ -1,3 +1,4 @@
+import Icon from "../common/Icon";
 import { useTranslation } from "../../translation";
 import useCurrencyFormatter from "../../hooks/useCurrencyFormatter";
 import useCartStore from "../../store/cartStore";
@@ -14,12 +15,12 @@ const CartBar = ({ onOpen }) => {
   return (
     <button type="button" className="pos-cart-bar" onClick={onOpen} aria-haspopup="dialog">
       <span className="pos-cart-bar-count">
-        <i className="bi bi-cart3" />
+        <Icon name="cart3" />
         <span className="pos-cart-bar-badge">{itemCount}</span>
       </span>
       <span className="pos-cart-bar-label">{__("View cart")}</span>
       <span className="pos-cart-bar-total">{money(grandTotal)}</span>
-      <i className="bi bi-chevron-up" />
+      <Icon name="chevron-up" />
     </button>
   );
 };

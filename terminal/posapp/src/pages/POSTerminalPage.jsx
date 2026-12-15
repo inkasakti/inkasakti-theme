@@ -1,3 +1,4 @@
+import Icon from "../components/common/Icon";
 import { useCallback, useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import ItemGroup from "../components/ItemGroup";
@@ -71,7 +72,7 @@ const POSTerminalPage = () => {
             flexShrink: 0,
           }}
         >
-          <i className="bi bi-cloud-slash" />
+          <Icon name="cloud-slash" />
           {__("Offline — showing cached catalog and pricing. Sales ring up and sync automatically once reconnected.")}
         </div>
       )}
@@ -101,7 +102,7 @@ const POSTerminalPage = () => {
               aria-label={__("Close cart")}
               onClick={() => setCartOpen(false)}
             >
-              <i className="bi bi-chevron-down" />
+              <Icon name="chevron-down" />
             </button>
           </div>
           <Cart onSaleComplete={() => setCartOpen(false)} />

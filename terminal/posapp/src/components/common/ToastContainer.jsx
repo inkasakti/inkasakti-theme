@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 import useToastStore from "../../store/toastStore";
 import { useTranslation } from "../../translation";
 
@@ -25,10 +26,10 @@ const ToastContainer = () => {
     <div className="pos-toast-viewport">
       {toasts.map((toast) => (
         <div key={toast.id} className={`pos-toast pos-toast-${toast.type}`} role="status">
-          <i className={`bi ${ICON_BY_TYPE[toast.type] || ICON_BY_TYPE.info} pos-toast-icon`} />
+          <Icon name={ICON_BY_TYPE[toast.type] || ICON_BY_TYPE.info} className="pos-toast-icon" />
           <span className="pos-toast-message">{toast.message}</span>
           <button type="button" className="pos-toast-close" aria-label={__("Dismiss")} onClick={() => dismiss(toast.id)}>
-            <i className="bi bi-x" />
+            <Icon name="x" />
           </button>
         </div>
       ))}
