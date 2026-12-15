@@ -1,8 +1,8 @@
-import { imageToEscPos } from "./escpos.js";
+import { imageToEscPos, textToEscPos } from "./escpos.js";
 
 // Setelan printer disimpan per perangkat: tablet kasir dan HP admin bisa memakai printer berbeda.
 const STORAGE_KEY = "ik-pos-printer";
-const DEFAULT_PRINTER = { method: "dialog", paper: "80", autoPrint: false };
+const DEFAULT_PRINTER = { method: "dialog", paper: "80", autoPrint: false, textOnly: false };
 
 export const getPrinter = () => {
 	try {
@@ -158,7 +158,15 @@ const printBluetooth = async (html, paper) => {
 	await writePrinterBytes(output, imageToEscPos(data, canvas.width, canvas.height));
 };
 
+const printBluetoothText = async (frame) => {
+	const text = frame?.contentDocument?.querySelector(".ik-struk")?.innerText?.trim();
+	if (!text) throw new Error("Isi struk belum tersedia. Tunggu pratinjau lalu cetak ulang.");
+	await connectBluetooth();
+	await writePrinterBytes(output, textToEscPos(text));
+};
+
 export const printReceipt = (frame, html) => {
-	const { method, paper } = getPrinter();
-	return method === "bluetooth" ? printBluetooth(html, paper) : printDialog(frame, html, paper);
+	const { method, paper, textOnly } = getPrinter();
+	if (method !== "bluetooth") return printDialog(frame, html, paper);
+	return textOnly ? printBluetoothText(frame) : printBluetooth(html, paper);
 };

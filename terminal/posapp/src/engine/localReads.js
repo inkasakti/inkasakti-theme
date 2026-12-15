@@ -1,4 +1,5 @@
 import db from "./db";
+import { expandItemGroups } from "../utils/itemGroups";
 
 const ok = (message) => ({ data: { message } });
 
@@ -68,12 +69,10 @@ const listReader =
 // --- Item catalog ------------------------------------------------------------
 
 const readItems = async ({ item_group } = {}) => {
-	let items = await db.items.toArray();
-	// Exact-group match only — unlike easy_pos.api.item.get_items, there's no
-	// parent/child group expansion offline (the cached item_groups rows don't
-	// carry the hierarchy needed to walk descendants).
-	if (item_group) items = items.filter((item) => item.item_group === item_group);
-	return ok(items);
+	const items = await db.items.toArray();
+	if (!item_group) return ok(items);
+	const groups = expandItemGroups(await db.item_groups.toArray(), [item_group]);
+	return ok(items.filter((item) => groups.has(item.item_group)));
 };
 
 const readSearchItem = async ({ search_text } = {}) => {
