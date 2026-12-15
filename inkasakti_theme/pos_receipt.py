@@ -201,6 +201,11 @@ def render(doc, settings, company=None, kasir="", later_payments=()) -> str:
 		)
 		blocks.append(f"<div>Riwayat Pembayaran :</div>{table(rows)}")
 
+	# Catatan dari kasir, sebelum ucapan di kaki struk.
+	note = str(doc.get("remarks") or "").strip()
+	note_html = "<br>".join(escape(line) for line in note.splitlines()) if note else "-"
+	blocks.append(f'<div class="c catatan"><b>Catatan</b><br>{note_html}</div>')
+
 	# Kaki
 	foot = [f"<div>{lines(part)}</div>" for part in str(s["struk_footer"] or "").replace("\r", "").split("\n\n") if part.strip()]
 	foot += [f"<div>Harga Sudah Termasuk {tax_label(tax)}</div>" for tax in taxes if cint(tax.get("included_in_print_rate"))]
@@ -269,6 +274,7 @@ def preview_receipt(settings: dict) -> str:
 
 SAMPLE = {
 	"docstatus": 1, "name": "ACC-SINV-CONTOH", "posting_date": "2026-01-31", "posting_time": "12:18:27", "due_date": "2026-02-28",
+	"remarks": "Hubungi penerima sebelum pengiriman.",
 	"currency": "IDR", "customer_name": "Nama Pelanggan", "contact_mobile": "0800-0000-0000", "address_display": "Alamat pelanggan",
 	"custom_ik_pos_fulfillment": "Dikirim", "total": 3132580, "discount_amount": 156629, "coupon_code": "PROMO",
 	"additional_discount_percentage": 5, "grand_total": 2975951, "outstanding_amount": 1975951,

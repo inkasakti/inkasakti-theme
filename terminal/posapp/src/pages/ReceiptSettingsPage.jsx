@@ -124,8 +124,8 @@ const ReceiptSettingsPage = () => {
             <CheckboxField label="Cetak otomatis setelah pembayaran" checked={printer.autoPrint} onChange={updatePrinter("autoPrint")} />
             {printer.method === "bluetooth" && (
               <>
-                <CheckboxField label="Mode teks untuk printer ODI" checked={Boolean(printer.textOnly)} onChange={updatePrinter("textOnly")} />
-                {printer.textOnly && <p className="text-muted" style={{ fontSize: 13 }}>Cetak isi struk tanpa logo atau gambar.</p>}
+                <CheckboxField label="Mode cepat ODI (teks dan logo kecil)" checked={Boolean(printer.textOnly)} onChange={updatePrinter("textOnly")} />
+                {printer.textOnly && <p className="text-muted" style={{ fontSize: 13 }}>Kirim teks langsung ke printer. Logo dicetak kecil jika diaktifkan.</p>}
                 <button type="button" className="pos-btn pos-btn-secondary" disabled={!bluetoothSupported()} onClick={connect}>
                   Sambungkan printer
                 </button>

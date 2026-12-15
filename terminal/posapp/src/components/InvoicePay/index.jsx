@@ -197,6 +197,7 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
       <table>${itemRows}${feeRows}</table>
       <table>${paymentRows}</table>
       <div class="total"><span>${__("Grand Total")}</span><span>${formatAmount(totalTagihan)}</span></div>
+      <div style="margin-top:8px;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere"><b>${__("Note")}</b><br>${escape(useCartStore.getState().fulfillment.remarks?.trim() || "-")}</div>
       <script>window.print();</script>
     </body></html>`;
   };
