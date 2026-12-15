@@ -31,7 +31,7 @@ const POSTerminalPage = () => {
 
   useEffect(() => {
     setTopbar({
-      title: __("POS Terminal"),
+      title: "INKASAKTI POINT OF SALES",
       searchValue: searchText,
       onSearchChange: setSearchText,
       searchPlaceholder: __("Scan barcode/serial/batch or search items"),
