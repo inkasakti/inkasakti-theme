@@ -57,14 +57,18 @@ class ReceiptTests(unittest.TestCase):
 
 	def test_pos_note_is_centered_before_the_footer_and_escaped(self):
 		html = self.html(invoice(remarks="Kirim sore\n<jaga baik-baik>"))
-		note = '<div class="c catatan"><b>Catatan</b><br>Kirim sore<br>&lt;jaga baik-baik&gt;</div>'
+		note = '<div class="c catatan catatan-tebal"><b>Catatan</b><br>Kirim sore<br>&lt;jaga baik-baik&gt;</div>'
 		self.assertIn(note, html)
 		self.assertLess(html.index("STATUS:"), html.index(note))
 		self.assertLess(html.index(note), html.index("Terima kasih"))
 
+	def test_pos_note_can_be_printed_without_bold(self):
+		html = self.html(invoice(remarks="Kirim sore"), struk_catatan_tebal=0)
+		self.assertIn('<div class="c catatan"><b>Catatan</b><br>Kirim sore</div>', html)
+
 	def test_empty_pos_note_prints_a_dash(self):
 		for value in (None, "", "  \n "):
-			self.assertIn('<div class="c catatan"><b>Catatan</b><br>-</div>', self.html(invoice(remarks=value)))
+			self.assertIn('<div class="c catatan catatan-tebal"><b>Catatan</b><br>-</div>', self.html(invoice(remarks=value)))
 
 	def test_paid_return_cancelled_draft(self):
 		self.assertIn("STATUS: LUNAS", self.html(invoice(outstanding_amount=0)))

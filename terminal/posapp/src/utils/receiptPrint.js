@@ -189,6 +189,7 @@ const printBluetoothText = async (frame, paper, fastLogo) => {
 		.map((block) => ({
 			text: block.tagName === "HR" ? divider : block.innerText?.trim(),
 			center: block.classList.contains("c"),
+			bold: block.classList.contains("catatan-tebal"),
 		}))
 		.filter(({ text }) => text);
 	const logo = fastLogo ? await loadFastLogo(receipt.querySelector("img")) : null;

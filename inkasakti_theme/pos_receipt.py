@@ -12,6 +12,7 @@ DOCTYPE = "Inkasakti POS Settings"
 # (field, nilai awal)
 CHECKS = {
 	"struk_logo": 1,
+	"struk_catatan_tebal": 1,
 	"struk_no_struk": 1,
 	"struk_kasir": 1,
 	"struk_alamat": 1,
@@ -37,6 +38,7 @@ CSS = """
 .ik-struk td.n { white-space: nowrap; overflow-wrap: normal; }
 .ik-struk hr { margin: 1.8mm 0; border: 0; border-top: 1px dashed #000; }
 .ik-struk .c { text-align: center; }
+.ik-struk .catatan-tebal { font-weight: 700; }
 .ik-struk .kanan { text-align: right; }
 .ik-struk .item { margin-bottom: 1.2mm; break-inside: avoid; }
 .ik-struk .total td { font-size: 1.12em; font-weight: 700; }
@@ -204,7 +206,8 @@ def render(doc, settings, company=None, kasir="", later_payments=()) -> str:
 	# Catatan dari kasir, sebelum ucapan di kaki struk.
 	note = str(doc.get("remarks") or "").strip()
 	note_html = "<br>".join(escape(line) for line in note.splitlines()) if note else "-"
-	blocks.append(f'<div class="c catatan"><b>Catatan</b><br>{note_html}</div>')
+	note_class = "c catatan catatan-tebal" if s["struk_catatan_tebal"] else "c catatan"
+	blocks.append(f'<div class="{note_class}"><b>Catatan</b><br>{note_html}</div>')
 
 	# Kaki
 	foot = [f"<div>{lines(part)}</div>" for part in str(s["struk_footer"] or "").replace("\r", "").split("\n\n") if part.strip()]

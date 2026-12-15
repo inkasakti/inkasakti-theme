@@ -9,6 +9,7 @@ import { toastSuccess } from "../store/toastStore";
 
 const SWITCHES = [
   ["struk_logo", "Tampilkan logo"],
+  ["struk_catatan_tebal", "Tebalkan catatan"],
   ["struk_no_struk", "Tampilkan No. struk"],
   ["struk_kasir", "Tampilkan kasir"],
   ["struk_alamat", "Tampilkan telepon dan alamat pelanggan"],

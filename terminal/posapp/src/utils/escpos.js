@@ -3,7 +3,7 @@ const FEED_AND_CUT = [0x1b, 0x64, 4, 0x1d, 0x56, 66, 0];
 const BAND_ROWS = 200; // printer murah menolak gambar yang terlalu tinggi sekaligus
 
 // `rgba`: data ImageData; piksel gelap dicetak hitam. `width` kelipatan 8.
-const raster = (rgba, width, height) => {
+const raster = (rgba, width, height, threshold = 160) => {
 	const rowBytes = width / 8;
 	const out = [];
 	for (let top = 0; top < height; top += BAND_ROWS) {
@@ -15,7 +15,7 @@ const raster = (rgba, width, height) => {
 				for (let bit = 0; bit < 8; bit += 1) {
 					const i = (y * width + x + bit) * 4;
 					const light = rgba[i] * 0.299 + rgba[i + 1] * 0.587 + rgba[i + 2] * 0.114;
-					if (rgba[i + 3] > 127 && light < 160) byte |= 0x80 >> bit;
+					if (rgba[i + 3] > 127 && light < threshold) byte |= 0x80 >> bit;
 				}
 				out.push(byte);
 			}
@@ -44,15 +44,18 @@ export const textToEscPos = (receipt, logo) => {
 	const parts = [[0x1b, 0x40]];
 	let centered = false;
 	if (logo) {
-		parts.push([0x1b, 0x61, 1], raster(logo.data, logo.width, logo.height), [0x0a]);
+		// Logo berwarna kuning tetap terlihat setelah dikonversi ke hitam-putih.
+		parts.push([0x1b, 0x61, 1], raster(logo.data, logo.width, logo.height, 220), [0x0a]);
 		centered = true;
 	}
-	for (const { text, center = false } of sections) {
+	for (const { text, center = false, bold = false } of sections) {
 		if (center !== centered) {
 			parts.push([0x1b, 0x61, Number(center)]);
 			centered = center;
 		}
+		if (bold) parts.push([0x1b, 0x45, 1]);
 		parts.push(encodeText(text));
+		if (bold) parts.push([0x1b, 0x45, 0]);
 	}
 	parts.push(FEED_AND_CUT);
 	const bytes = new Uint8Array(parts.reduce((size, part) => size + part.length, 0));

@@ -26,6 +26,7 @@
   "metode_bayar",
   "struk_section",
   "struk_logo",
+  "struk_catatan_tebal",
   "struk_no_struk",
   "struk_kasir",
   "struk_alamat",
@@ -93,6 +94,12 @@
    "fieldname": "struk_logo",
    "fieldtype": "Check",
    "label": "Tampilkan logo",
+   "default": "1"
+  },
+  {
+   "fieldname": "struk_catatan_tebal",
+   "fieldtype": "Check",
+   "label": "Tebalkan catatan",
    "default": "1"
   },
   {
