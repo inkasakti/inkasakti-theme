@@ -22,6 +22,7 @@ const ReceiptPage = () => {
   const [outstanding, setOutstanding] = useState(0);
   const [settling, setSettling] = useState(false);
   const [notice, setNotice] = useState("");
+  const [printFeedback, setPrintFeedback] = useState("");
   const [version, setVersion] = useState(0);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -60,7 +61,16 @@ const ReceiptPage = () => {
     }
   };
 
-  const print = () => run(() => printReceipt(frameRef.current, html));
+  const print = () => run(async () => {
+    setPrintFeedback("");
+    const { method, textOnly } = getPrinter();
+    const started = performance.now();
+    await printReceipt(frameRef.current, html);
+    if (method === "bluetooth") {
+      const seconds = ((performance.now() - started) / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 });
+      setPrintFeedback(`Data dikirim dalam ${seconds} detik (${textOnly ? "mode cepat" : "mode gambar"}).`);
+    }
+  });
 
   const share = () =>
     run(async () => {
@@ -120,6 +130,7 @@ const ReceiptPage = () => {
       <main className="ik-receipt-scroll">
         <ErrorAlert message={error} />
         {notice && <div className="ik-receipt-notice" role="status">{notice}</div>}
+        {printFeedback && <div className="ik-receipt-notice" role="status">{printFeedback}</div>}
         {html ? (
           <ReceiptPaper html={html} frameRef={frameRef} onReady={handleReady} />
         ) : (
