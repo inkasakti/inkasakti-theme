@@ -430,7 +430,9 @@ def get_item_groups():
 	shows the root itself), or every group when that root does not exist. Cached offline."""
 	subtree = _item_group_subtree(POS_ROOT_ITEM_GROUP)
 	filters = {"name": ["in", subtree[1:]]} if subtree else {}
-	return frappe.get_all("Item Group", filters=filters, fields=["name as item_group", "image"], order_by="lft asc")
+	return frappe.get_all(
+		"Item Group", filters=filters, fields=["name as item_group", "image", "parent_item_group"], order_by="lft asc"
+	)
 
 
 @frappe.whitelist()

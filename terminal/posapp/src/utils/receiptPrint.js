@@ -1,8 +1,8 @@
-import { imageToEscPos } from "./escpos";
+import { imageToEscPos, textToEscPos } from "./escpos.js";
 
 // Setelan printer disimpan per perangkat: tablet kasir dan HP admin bisa memakai printer berbeda.
 const STORAGE_KEY = "ik-pos-printer";
-const DEFAULT_PRINTER = { method: "dialog", paper: "80", autoPrint: false };
+const DEFAULT_PRINTER = { method: "dialog", paper: "80", autoPrint: false, textOnly: false };
 
 export const getPrinter = () => {
 	try {
@@ -104,7 +104,9 @@ const PRINTER_SERVICES = [
 	"49535343-fe7d-4ae5-8fa9-9fafd205e455",
 	"e7810a71-73ae-499d-8c15-faa9aef0c3f2",
 ];
-const CHUNK = 180;
+// Web Bluetooth tidak mengekspos MTU. MTU ATT minimum 23 menyisakan 20 byte data.
+const CHUNK = 20;
+const UNACKNOWLEDGED_DELAY_MS = 10;
 
 let device = null;
 let output = null;
@@ -135,19 +137,36 @@ export const connectBluetooth = async ({ choose = false } = {}) => {
 	return device.name || "Printer Bluetooth";
 };
 
+export const writePrinterBytes = async (characteristic, bytes) => {
+	const acknowledged = characteristic.properties.write;
+	for (let offset = 0; offset < bytes.length; offset += CHUNK) {
+		const part = bytes.subarray(offset, offset + CHUNK);
+		if (acknowledged) {
+			await characteristic.writeValueWithResponse(part);
+		} else {
+			await characteristic.writeValueWithoutResponse(part);
+			// Beri waktu untuk buffer printer saat perangkat tidak mengirim konfirmasi.
+			await new Promise((resolve) => setTimeout(resolve, UNACKNOWLEDGED_DELAY_MS));
+		}
+	}
+};
+
 const printBluetooth = async (html, paper) => {
 	await connectBluetooth();
 	const canvas = await renderCanvas(html, PAPERS[paper], PAPERS[paper].dots, true);
 	const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
-	const bytes = imageToEscPos(data, canvas.width, canvas.height);
-	for (let start = 0; start < bytes.length; start += CHUNK) {
-		const part = bytes.slice(start, start + CHUNK);
-		if (output.properties.writeWithoutResponse) await output.writeValueWithoutResponse(part);
-		else await output.writeValueWithResponse(part);
-	}
+	await writePrinterBytes(output, imageToEscPos(data, canvas.width, canvas.height));
+};
+
+const printBluetoothText = async (frame) => {
+	const text = frame?.contentDocument?.querySelector(".ik-struk")?.innerText?.trim();
+	if (!text) throw new Error("Isi struk belum tersedia. Tunggu pratinjau lalu cetak ulang.");
+	await connectBluetooth();
+	await writePrinterBytes(output, textToEscPos(text));
 };
 
 export const printReceipt = (frame, html) => {
-	const { method, paper } = getPrinter();
-	return method === "bluetooth" ? printBluetooth(html, paper) : printDialog(frame, html, paper);
+	const { method, paper, textOnly } = getPrinter();
+	if (method !== "bluetooth") return printDialog(frame, html, paper);
+	return textOnly ? printBluetoothText(frame) : printBluetooth(html, paper);
 };

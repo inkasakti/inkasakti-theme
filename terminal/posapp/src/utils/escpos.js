@@ -1,4 +1,5 @@
 // Gambar struk -> perintah ESC/POS (GS v 0) untuk printer thermal.
+const FEED_AND_CUT = [0x1b, 0x64, 4, 0x1d, 0x56, 66, 0];
 const BAND_ROWS = 200; // printer murah menolak gambar yang terlalu tinggi sekaligus
 
 // `rgba`: data ImageData; piksel gelap dicetak hitam. `width` kelipatan 8.
@@ -20,6 +21,23 @@ export const imageToEscPos = (rgba, width, height) => {
 			}
 		}
 	}
-	out.push(0x1b, 0x64, 4, 0x1d, 0x56, 66, 0); // maju 4 baris, potong (diabaikan printer tanpa pemotong)
+	out.push(...FEED_AND_CUT); // maju 4 baris, potong (diabaikan printer tanpa pemotong)
 	return Uint8Array.from(out);
+};
+
+export const textToEscPos = (text) => {
+	// ASCII menghindari perbedaan code page dan karakter perintah dari isi transaksi.
+	const printable = text.normalize("NFKD")
+		.replace(/\p{M}/gu, "")
+		.replace(/\r\n?/g, "\n")
+		.replace(/\t/g, "  ")
+		.replace(/[\x00-\x09\x0B-\x1F\x7F]/g, "")
+		.replace(/[^\x20-\x7E\n]/gu, "?")
+		.trimEnd();
+	const body = new TextEncoder().encode(printable + "\n");
+	const bytes = new Uint8Array(2 + body.length + FEED_AND_CUT.length);
+	bytes.set([0x1b, 0x40]);
+	bytes.set(body, 2);
+	bytes.set(FEED_AND_CUT, 2 + body.length);
+	return bytes;
 };
