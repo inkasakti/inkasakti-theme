@@ -394,7 +394,7 @@
 /* Phone cart sheet (< 640px): the whole body scrolls as one column so the
    customer/discount/coupon blocks can't squeeze the line list to a sliver, and
    the totals + Pay actions stay pinned to the bottom. */
-@media (max-width: 639.98px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 639.98px), (max-width: 959.98px) and (max-height: 500px) and (orientation: landscape) {
   .cart-items-section {
     flex: none;
   }
@@ -481,7 +481,7 @@
 
 /* Landscape phones are wider than 640px, so the tablet rule above would pin
    the cart to a 340-380px column inside the sheet; let it fill the sheet. */
-@media (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 959.98px) and (max-height: 500px) and (orientation: landscape) {
   .cart-section {
     width: 100%;
     flex: 1 1 auto;

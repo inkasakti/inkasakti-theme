@@ -1,4 +1,7 @@
 import { __, _t, getLanguage } from "../translation";
+import { DEFAULT_NUMBER_FORMAT, groupDigits, numberFormatInfo } from "./number";
+
+export { DEFAULT_NUMBER_FORMAT };
 
 // UI language -> date locale (see src/translation). Dates follow the cashier's
 // chosen language; amounts follow the currency (formatCurrency below).
@@ -68,36 +71,8 @@ export const invoiceStatusBadgeClass = (status) => {
 	}
 };
 
-// Frappe's Number Format options (Currency.number_format / System Settings) ->
-// separators, mirroring frappe's own get_number_format_info. Digit grouping
-// follows the currency itself (e.g. INR's lakh/crore "#,##,###.##" vs USD's
-// "#,###.##" vs EUR's "#.###,##"), never a hardcoded locale.
-const NUMBER_FORMATS = {
-	"#,###.##": { decimal: ".", group: "," },
-	"#.###,##": { decimal: ",", group: "." },
-	"# ###.##": { decimal: ".", group: " " },
-	"# ###,##": { decimal: ",", group: " " },
-	"#'###.##": { decimal: ".", group: "'" },
-	"#, ###.##": { decimal: ".", group: ", " },
-	"#,##,###.##": { decimal: ".", group: ",", indian: true },
-	"#,###.###": { decimal: ".", group: "," },
-	"#.###": { decimal: ",", group: "." },
-	"#,###": { decimal: ".", group: "," },
-	"#.########": { decimal: ".", group: "" },
-};
-export const DEFAULT_NUMBER_FORMAT = "#,###.##";
-
-const groupDigits = (digits, { group, indian }) => {
-	if (!group || digits.length <= 3) return digits;
-	if (indian) {
-		const head = digits.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, group);
-		return `${head}${group}${digits.slice(-3)}`;
-	}
-	return digits.replace(/\B(?=(\d{3})+(?!\d))/g, group);
-};
-
 export const formatNumber = (value, numberFormat = DEFAULT_NUMBER_FORMAT, precision = 2) => {
-	const info = NUMBER_FORMATS[numberFormat] || NUMBER_FORMATS[DEFAULT_NUMBER_FORMAT];
+	const info = numberFormatInfo(numberFormat);
 	const num = Number(value) || 0;
 	const [intPart, fracPart] = Math.abs(num).toFixed(precision).split(".");
 	const negative = num < 0 && Number(Math.abs(num).toFixed(precision)) !== 0;

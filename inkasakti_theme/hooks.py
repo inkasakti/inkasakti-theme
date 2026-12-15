@@ -37,8 +37,9 @@ scheduler_events = {"daily": ["inkasakti_theme.selfie.retention.purge"]}
 doctype_js = {"Employee Checkin": "public/js/employee_checkin.js"}
 page_js = {"point-of-sale": "public/js/pos_delivery.js"}
 # POS: field pengambilan/pengiriman, lalu Inkasakti POS Settings (docs/superpowers/specs/2026-12-14-pos-bukti-transfer-biaya-design.md)
-after_install = ["inkasakti_theme.pos_delivery.install_fields", "inkasakti_theme.pos_payment.install.run"]
-after_migrate = ["inkasakti_theme.pos_delivery.install_fields", "inkasakti_theme.pos_payment.install.run", "inkasakti_theme.desk.apply"]  # desk: figures on module workspaces
+after_install = ["inkasakti_theme.pos_delivery.install_fields", "inkasakti_theme.pos_payment.install.run", "inkasakti_theme.pos_receipt.seed_settings"]
+after_migrate = ["inkasakti_theme.pos_delivery.install_fields", "inkasakti_theme.pos_payment.install.run", "inkasakti_theme.pos_receipt.seed_settings", "inkasakti_theme.desk.apply"]  # desk: figures on module workspaces
+jinja = {"methods": ["inkasakti_theme.pos_receipt.ik_struk"]}  # Print Format "Struk POS Inkasakti"
 fixtures = [
 	{"dt": "Custom Field", "filters": [["dt", "=", "Employee Checkin"], ["fieldname", "like", "ik_%"]]},
 ]

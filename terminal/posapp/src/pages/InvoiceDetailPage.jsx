@@ -3,7 +3,7 @@ import { getServerMessage } from "../utils/serverError";
 import { _t, tData, useTranslation } from "../translation";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, useOutletContext } from "react-router-dom";
-import { fetchInvoice, fetchProfilePrintFormat, cancelInvoice } from "../api/Invoice";
+import { fetchInvoice, cancelInvoice } from "../api/Invoice";
 import { getPendingInvoices, retryOfflineInvoice } from "../engine/outbox";
 import usePOSSessionStore from "../store/posSessionStore";
 import { FormView, ConfirmModal, ErrorAlert } from "../components/common";
@@ -39,13 +39,11 @@ const InvoiceDetailPage = () => {
   const { setTopbar } = useOutletContext();
 
   const [invoice, setInvoice] = useState(null);
-  const [profilePrintFormat, setProfilePrintFormat] = useState("");
   // Formatted in the invoice's own currency, not the open shift's — the
   // Invoices list spans every profile, each possibly in a different currency.
   const formatCurrency = useCurrencyFormatter([invoice?.currency]);
   const companyCurrency = usePOSSessionStore((s) => s.companyCurrency);
   const sessionCompany = usePOSSessionStore((s) => s.openingDetail?.company);
-  const printFormat = usePOSSessionStore((s) => s.printFormat);
   const [loadedName, setLoadedName] = useState(null);
   const loading = loadedName !== name;
 
@@ -83,8 +81,6 @@ const InvoiceDetailPage = () => {
     fetchInvoice(name).then((data) => {
       setInvoice(data ?? null);
       setLoadedName(name);
-      setProfilePrintFormat("");
-      if (data?.pos_profile) fetchProfilePrintFormat(data.pos_profile).then(setProfilePrintFormat);
     });
   };
 
@@ -112,14 +108,6 @@ const InvoiceDetailPage = () => {
   }, [invoice, pendingRow, setTopbar]);
 
   const money = (value) => formatCurrency(value, invoice?.currency);
-
-  // Reprint with the receipt format of the invoice's POS Profile (the one its checkout
-  // printed), else the open shift's.
-  const openPrintView = () => {
-    const format = profilePrintFormat || printFormat;
-    const formatParam = format ? `&format=${encodeURIComponent(format)}` : "";
-    window.open(`/printview?doctype=Sales%20Invoice&name=${encodeURIComponent(name)}${formatParam}`, "_blank");
-  };
 
   const handleCancel = async () => {
     setCancelError("");
@@ -236,7 +224,7 @@ const InvoiceDetailPage = () => {
                 <Icon name="x-circle" style={{ fontSize: 14 }} /> {__("Cancel Invoice")}
               </button>
             )}
-            <button type="button" className="pos-btn pos-btn-primary" onClick={openPrintView}>
+            <button type="button" className="pos-btn pos-btn-primary" onClick={() => navigate(`/posapp/invoices/${encodeURIComponent(name)}/receipt`)}>
               <Icon name="printer" style={{ fontSize: 14 }} /> {__("Print / Reprint")}
             </button>
           </>

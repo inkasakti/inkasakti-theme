@@ -68,10 +68,9 @@ const usePOSSessionStore = create((set, get) => ({
 	allowDiscountChange: false,
 	itemGroups: [],
 	customerGroups: [],
-	// Print Settings — consumed by InvoicePay to auto-open a receipt print
-	// preview right after checkout completes.
+	// Print Settings — consumed by InvoicePay to auto-print the receipt
+	// right after checkout completes.
 	printReceiptOnOrderComplete: false,
-	printFormat: "",
 	// Gates the "Open Customer Display" button on the Terminal — see
 	// easy_pos.patches.add_pos_profile_customer_display.
 	customerDisplayEnabled: false,
@@ -134,7 +133,6 @@ const usePOSSessionStore = create((set, get) => ({
 			itemGroups: (profile.item_groups ?? []).map((row) => row.item_group),
 			customerGroups: (profile.customer_groups ?? []).map((row) => row.customer_group),
 			printReceiptOnOrderComplete: !!profile.print_receipt_on_order_complete,
-			printFormat: profile.print_format || "",
 			customerDisplayEnabled: !!profile.ep_customer_display_enabled,
 		});
 
@@ -186,7 +184,6 @@ const usePOSSessionStore = create((set, get) => ({
 			itemGroups: [],
 			customerGroups: [],
 			printReceiptOnOrderComplete: false,
-			printFormat: "",
 			customerDisplayEnabled: false,
 		});
 	},
