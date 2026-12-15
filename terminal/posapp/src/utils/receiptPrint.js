@@ -158,15 +158,43 @@ const printBluetooth = async (html, paper) => {
 	await writePrinterBytes(output, imageToEscPos(data, canvas.width, canvas.height));
 };
 
-const printBluetoothText = async (frame) => {
-	const text = frame?.contentDocument?.querySelector(".ik-struk")?.innerText?.trim();
-	if (!text) throw new Error("Isi struk belum tersedia. Tunggu pratinjau lalu cetak ulang.");
+const loadFastLogo = async (image) => {
+	if (!image) return null;
+	try {
+		await image.decode();
+		if (!image.naturalWidth || !image.naturalHeight) return null;
+		// Hanya logo dirasterisasi. Batasi ukurannya agar transfer Bluetooth tetap singkat.
+		const scale = Math.min(96 / image.naturalWidth, 72 / image.naturalHeight, 1);
+		const width = Math.max(1, Math.round(image.naturalWidth * scale));
+		const height = Math.max(1, Math.round(image.naturalHeight * scale));
+		const canvas = document.createElement("canvas");
+		canvas.width = Math.ceil(width / 8) * 8;
+		canvas.height = height;
+		const context = canvas.getContext("2d");
+		context.drawImage(image, (canvas.width - width) / 2, 0, width, height);
+		return context.getImageData(0, 0, canvas.width, canvas.height);
+	} catch {
+		return null;
+	}
+};
+
+const printBluetoothText = async (frame, paper) => {
+	const receipt = frame?.contentDocument?.querySelector(".ik-struk");
+	if (!receipt?.innerText?.trim()) throw new Error("Isi struk belum tersedia. Tunggu pratinjau lalu cetak ulang.");
 	await connectBluetooth();
-	await writePrinterBytes(output, textToEscPos(text));
+	const divider = "-".repeat(paper === "58" ? 32 : 48);
+	const sections = [...receipt.children]
+		.map((block) => ({
+			text: block.tagName === "HR" ? divider : block.innerText?.trim(),
+			center: block.classList.contains("c"),
+		}))
+		.filter(({ text }) => text);
+	const logo = await loadFastLogo(receipt.querySelector("img"));
+	await writePrinterBytes(output, textToEscPos(sections, logo));
 };
 
 export const printReceipt = (frame, html) => {
 	const { method, paper, textOnly } = getPrinter();
 	if (method !== "bluetooth") return printDialog(frame, html, paper);
-	return textOnly ? printBluetoothText(frame) : printBluetooth(html, paper);
+	return textOnly ? printBluetoothText(frame, paper) : printBluetooth(html, paper);
 };

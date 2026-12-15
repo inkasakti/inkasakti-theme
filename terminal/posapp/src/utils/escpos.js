@@ -3,9 +3,9 @@ const FEED_AND_CUT = [0x1b, 0x64, 4, 0x1d, 0x56, 66, 0];
 const BAND_ROWS = 200; // printer murah menolak gambar yang terlalu tinggi sekaligus
 
 // `rgba`: data ImageData; piksel gelap dicetak hitam. `width` kelipatan 8.
-export const imageToEscPos = (rgba, width, height) => {
+const raster = (rgba, width, height) => {
 	const rowBytes = width / 8;
-	const out = [0x1b, 0x40];
+	const out = [];
 	for (let top = 0; top < height; top += BAND_ROWS) {
 		const rows = Math.min(BAND_ROWS, height - top);
 		out.push(0x1d, 0x76, 0x30, 0, rowBytes & 255, rowBytes >> 8, rows & 255, rows >> 8);
@@ -21,11 +21,13 @@ export const imageToEscPos = (rgba, width, height) => {
 			}
 		}
 	}
-	out.push(...FEED_AND_CUT); // maju 4 baris, potong (diabaikan printer tanpa pemotong)
-	return Uint8Array.from(out);
+	return out;
 };
 
-export const textToEscPos = (text) => {
+export const imageToEscPos = (rgba, width, height) =>
+	Uint8Array.from([0x1b, 0x40].concat(raster(rgba, width, height), FEED_AND_CUT));
+
+const encodeText = (text) => {
 	// ASCII menghindari perbedaan code page dan karakter perintah dari isi transaksi.
 	const printable = text.normalize("NFKD")
 		.replace(/\p{M}/gu, "")
@@ -34,10 +36,30 @@ export const textToEscPos = (text) => {
 		.replace(/[\x00-\x09\x0B-\x1F\x7F]/g, "")
 		.replace(/[^\x20-\x7E\n]/gu, "?")
 		.trimEnd();
-	const body = new TextEncoder().encode(printable + "\n");
-	const bytes = new Uint8Array(2 + body.length + FEED_AND_CUT.length);
-	bytes.set([0x1b, 0x40]);
-	bytes.set(body, 2);
-	bytes.set(FEED_AND_CUT, 2 + body.length);
+	return new TextEncoder().encode(printable + "\n");
+};
+
+export const textToEscPos = (receipt, logo) => {
+	const sections = typeof receipt === "string" ? [{ text: receipt }] : receipt;
+	const parts = [[0x1b, 0x40]];
+	let centered = false;
+	if (logo) {
+		parts.push([0x1b, 0x61, 1], raster(logo.data, logo.width, logo.height), [0x0a]);
+		centered = true;
+	}
+	for (const { text, center = false } of sections) {
+		if (center !== centered) {
+			parts.push([0x1b, 0x61, Number(center)]);
+			centered = center;
+		}
+		parts.push(encodeText(text));
+	}
+	parts.push(FEED_AND_CUT);
+	const bytes = new Uint8Array(parts.reduce((size, part) => size + part.length, 0));
+	let offset = 0;
+	for (const part of parts) {
+		bytes.set(part, offset);
+		offset += part.length;
+	}
 	return bytes;
 };

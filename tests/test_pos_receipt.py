@@ -55,6 +55,17 @@ class ReceiptTests(unittest.TestCase):
 		self.assertNotIn("Budi <b>", html)
 		self.assertNotIn("<script>", html)
 
+	def test_pos_note_is_centered_before_the_footer_and_escaped(self):
+		html = self.html(invoice(remarks="Kirim sore\n<jaga baik-baik>"))
+		note = '<div class="c catatan"><b>Catatan</b><br>Kirim sore<br>&lt;jaga baik-baik&gt;</div>'
+		self.assertIn(note, html)
+		self.assertLess(html.index("STATUS:"), html.index(note))
+		self.assertLess(html.index(note), html.index("Terima kasih"))
+
+	def test_empty_pos_note_prints_a_dash(self):
+		for value in (None, "", "  \n "):
+			self.assertIn('<div class="c catatan"><b>Catatan</b><br>-</div>', self.html(invoice(remarks=value)))
+
 	def test_paid_return_cancelled_draft(self):
 		self.assertIn("STATUS: LUNAS", self.html(invoice(outstanding_amount=0)))
 		self.assertNotIn("Jatuh Tempo", self.html(invoice(outstanding_amount=0)))
