@@ -35,7 +35,7 @@ class Invoice(D):
 
 def invoice(total, *payments, **kw):
 	values = dict(name="SINV-1", is_pos=1, is_return=0, pos_profile="Toko", company="IK", custom_ep_opening_entry="EP-OPEN-1",
-		net_total=total, taxes=[], payments=[D(p) for p in payments])
+		net_total=total, grand_total=total, taxes=[], payments=[D(p) for p in payments])
 	values.update(kw)
 	return Invoice(values)
 
@@ -47,6 +47,7 @@ def setup(rows=(QRIS, DEBIT, TRANSFER), **settings):
 	frappe.get_cached_doc = lambda dt, name=None: doc
 	frappe.db.lookup = lambda dt, filters=None, field=None, *a: "Toko - IK" if dt == "POS Profile" else None
 	frappe.get_cached_value = lambda dt, name, field: "Main - IK"
+	frappe.get_all = lambda dt, filters=None, pluck=None: ["Cash"]
 	for m in [m for m in sys.modules if m.startswith("inkasakti_theme.pos_payment")]:
 		del sys.modules[m]
 	return doc, importlib.import_module("inkasakti_theme.pos_payment.invoice")
@@ -158,6 +159,24 @@ class BeforeSubmitTests(unittest.TestCase):
 		_, hook = setup()
 		with self.assertRaises(frappe_stub.ValidationError):
 			hook.before_submit(invoice(100000, {"mode_of_payment": "Transfer BCA", "amount": 100000, "custom_ik_porsi": 100000}, ep_offline_id="uuid-1"))
+
+	def test_submit_refuses_non_cash_above_the_bill(self):
+		_, hook = setup()
+		for kw in ({}, {"rounded_total": 100000}, {"loyalty_amount": 20000}):
+			qris = 90000 if "loyalty_amount" in kw else 100001
+			with self.assertRaises(frappe_stub.ValidationError) as ctx:
+				hook.before_submit(invoice(100000, {"mode_of_payment": "QRIS", "amount": qris}, {"mode_of_payment": "Cash", "amount": 50000}, **kw))
+			self.assertEqual(str(ctx.exception), hook.EXCESS_MESSAGE)
+
+	def test_submit_allows_cash_change_exact_fee_and_offline(self):
+		_, hook = setup()
+		hook.before_submit(invoice(100000, {"mode_of_payment": "QRIS", "amount": 40000}, {"mode_of_payment": "Cash", "amount": 100000}))
+		hook.before_submit(invoice(99999.6, {"mode_of_payment": "QRIS", "amount": 100000}, rounded_total=100000))
+		hook.before_submit(invoice(100000, {"mode_of_payment": "QRIS", "amount": 150000}, ep_offline_id="uuid-1"))
+		inv = invoice(100000, {"mode_of_payment": "QRIS", "amount": 100000})
+		hook.before_validate(inv)
+		inv.calculate_taxes_and_totals()
+		hook.before_submit(inv)
 
 	def test_submit_accepts_file_url(self):
 		_, hook = setup()

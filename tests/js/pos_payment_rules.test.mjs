@@ -9,6 +9,7 @@ import {
 	totalFees,
 	requiresProof,
 	missingProofs,
+	nonCashExcess,
 	buildPaymentPayload,
 } from "../../terminal/posapp/src/utils/paymentRules.js";
 
@@ -62,4 +63,12 @@ test("buildPaymentPayload adds fee to amount", () => {
 		{ mode_of_payment: "QRIS", amount: 101000, custom_ik_porsi: 100000, custom_ik_biaya: 1000 },
 		{ mode_of_payment: "Transfer BCA", amount: 10000, custom_ik_porsi: 10000, custom_ik_biaya: 0, custom_ik_bukti_transfer: "data:x" },
 	]);
+});
+
+test("non-cash above the bill is excess, cash is change", () => {
+	const pay = (qris, cash) => [{ mode_of_payment: "QRIS", amount: qris }, { mode_of_payment: "Cash", amount: cash }];
+	assert.equal(nonCashExcess(129000, pay("150000", ""), ["Cash"]), 21000);
+	assert.equal(nonCashExcess(129000, pay("129000", "50000"), ["Cash"]), 0);
+	assert.equal(nonCashExcess(129000, pay("", "200000"), ["Cash"]), 0);
+	assert.equal(nonCashExcess(129000, pay("150000", ""), undefined), 0);
 });

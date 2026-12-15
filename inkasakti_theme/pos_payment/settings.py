@@ -39,6 +39,11 @@ def load() -> PaymentSettings:
 	return PaymentSettings(foto, biaya, doc.get("akun_biaya") or None, rules)
 
 
+def cash_modes() -> list:
+	"""Metode berjenis Cash: hanya dari sini kembalian bisa diberikan."""
+	return frappe.get_all("Mode of Payment", filters={"type": "Cash"}, pluck="name")
+
+
 def as_client(ps: PaymentSettings) -> dict:
 	return {"rules": [
 		{"mode_of_payment": r.mode_of_payment, "wajib_foto": r.wajib_foto, "biaya_persen": float(r.biaya_persen),

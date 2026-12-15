@@ -64,6 +64,7 @@ class SettleTests(unittest.TestCase):
 			return self.inv
 
 		f.get_doc = get_doc
+		f.get_all = lambda dt, filters=None, pluck=None: ["Cash"]
 		self.s = importlib.import_module("inkasakti_theme.pos_payment.settle")
 
 	def lookup(self, doctype, filters=None, field=None, *a):
@@ -139,7 +140,7 @@ class SettleTests(unittest.TestCase):
 	def test_dialog_data(self):
 		data = self.s.get_settlement("SINV-1")
 		self.assertEqual((data["outstanding"], data["total_belanja"], data["cashiers"]), (400000, 1000000, ["Ani", "Budi"]))
-		self.assertEqual(data["modes"], ["Cash", "QRIS", "Transfer BCA"])
+		self.assertEqual((data["modes"], data["cash"]), (["Cash", "QRIS", "Transfer BCA"], ["Cash"]))
 		self.assertEqual(data["rules"][0]["mode_of_payment"], "QRIS")
 
 

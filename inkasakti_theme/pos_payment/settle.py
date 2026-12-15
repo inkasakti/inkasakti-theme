@@ -69,6 +69,7 @@ def get_settlement(name: str) -> dict:
 		"precision": cint(invoice.precision("grand_total")),
 		"modes": _modes(shift),
 		"cashiers": _cashiers(),
+		"cash": settings.cash_modes(),
 		**settings.as_client(settings.load()),
 	}
 
