@@ -30,6 +30,13 @@ def get_precision_settings() -> dict:
 	}
 
 
+@frappe.whitelist(methods=["GET"])
+def get_duty_cashiers() -> list[str]:
+	"""Names for the Kasir Bertugas picker, kept in the Select options of the Sales Invoice custom field."""
+	field = frappe.get_meta("Sales Invoice").get_field("custom_kasir_bertugas")
+	return [name for name in (field.options or "").split("\n") if name] if field else []
+
+
 @frappe.whitelist()
 def check_opening_entry(user: str) -> dict:
 	if user != frappe.session.user:
@@ -291,7 +298,7 @@ def _save_sales_invoice(invoice: dict, opening_details: dict, ep_offline_id: str
 	fulfillment = {
 		field: invoice[field] for field in (
 			"custom_ik_pos_fulfillment", "custom_ik_pos_recipient",
-			"custom_ik_pos_phone", "custom_ik_pos_address",
+			"custom_ik_pos_phone", "custom_ik_pos_address", "custom_kasir_bertugas",
 		) if field in invoice
 	}
 	if invoice.get("sales_invoice"):

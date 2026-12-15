@@ -25,6 +25,9 @@ def validate_before_submit(invoice, method=None):
 	if not invoice.is_pos or not invoice.pos_profile or invoice.is_return:
 		return
 
+	if frappe.get_meta("Sales Invoice").get_field("custom_kasir_bertugas") and not invoice.get("custom_kasir_bertugas"):
+		frappe.throw(frappe._("Pilih Kasir Bertugas sebelum checkout."))
+
 	mode = invoice.get("custom_ik_pos_fulfillment")
 	if mode not in ("Ambil Sendiri", "Dikirim"):
 		frappe.throw("Pilih Ambil Sendiri atau Dikirim sebelum checkout.")

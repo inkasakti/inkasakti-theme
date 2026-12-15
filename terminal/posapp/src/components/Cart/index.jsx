@@ -350,10 +350,8 @@ const Cart = ({ onSaleComplete }) => {
     loadDraft(
       {
         fulfillment: Object.fromEntries(
-          ["fulfillment", "recipient", "phone", "address"].map((key) => {
-            const field = "custom_ik_pos_" + key;
-            return [field, doc[field] || ""];
-          }),
+          ["custom_ik_pos_fulfillment", "custom_ik_pos_recipient", "custom_ik_pos_phone",
+            "custom_ik_pos_address", "custom_kasir_bertugas"].map((field) => [field, doc[field] || ""]),
         ),
         name: doc.name,
         customer: doc.customer,

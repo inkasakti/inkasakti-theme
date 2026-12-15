@@ -41,6 +41,14 @@ def profile(rate=0, discount=0):
 	return frappe_stub._dict(name="Toko", allow_rate_change=rate, allow_discount_change=discount)
 
 
+class DutyCashierTest(unittest.TestCase):
+	def test_names_come_from_field_options(self):
+		pos = load([])
+		for field, names in ((None, []), (types.SimpleNamespace(options="\nFarhan\nSilvia"), ["Farhan", "Silvia"])):
+			pos.frappe.get_meta = lambda doctype: types.SimpleNamespace(get_field=lambda name: field)
+			self.assertEqual(pos.get_duty_cashiers(), names)
+
+
 class PriceLockTest(unittest.TestCase):
 	def test_lowered_price_is_refused(self):
 		pos = load([10000])

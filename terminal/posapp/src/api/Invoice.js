@@ -9,6 +9,16 @@ export const fetchPrecisionSettings = async () => {
 	}
 };
 
+export const fetchDutyCashiers = async () => {
+	try {
+		const response = await engineGet("/api/method/easy_pos.api.pos.get_duty_cashiers");
+		return response.data.message ?? [];
+	} catch (error) {
+		console.error(error);
+		return [];
+	}
+};
+
 export const postDraftInvoice = async (invoice, opening_details, submit, coupon_code) => {
 	try {
 		const response = await enginePost("/api/method/easy_pos.api.pos.create_invoice", {

@@ -1,8 +1,11 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { fetchDutyCashiers } from "../../api/Invoice";
 import useCartStore from "../../store/cartStore";
 
 export default function FulfillmentFields() {
   const data = useCartStore((state) => state.fulfillment);
+  const [cashiers, setCashiers] = useState([]);
+  useEffect(() => { fetchDutyCashiers().then(setCashiers); }, []);
   const mode = data.custom_ik_pos_fulfillment || "";
   function change(key, value) {
     useCartStore.setState(({ fulfillment }) => {
@@ -19,6 +22,11 @@ export default function FulfillmentFields() {
   }
   return <fieldset className="ik-pos-fulfillment">
     <legend>Pengambilan pesanan</legend>
+    {cashiers.length > 0 && <label>Kasir bertugas<select required value={data.custom_kasir_bertugas || ""}
+      onChange={(e) => change("custom_kasir_bertugas", e.target.value)}>
+      <option value="">Pilih kasir bertugas</option>
+      {cashiers.map((name) => <option key={name}>{name}</option>)}
+    </select></label>}
     <label>Cara pengambilan<select required value={mode} onChange={(e) => change("custom_ik_pos_fulfillment", e.target.value)}>
       <option value="">Pilih cara pengambilan</option>
       <option>Ambil Sendiri</option><option>Dikirim</option>

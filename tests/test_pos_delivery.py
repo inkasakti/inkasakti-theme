@@ -10,6 +10,8 @@ class PickupTests(unittest.TestCase):
     def setUp(self):
         frappe_stub.install()
         self.delivery = load_app_module("pos_delivery")
+        self.cashier_field = None
+        self.delivery.frappe.get_meta = lambda doctype: SimpleNamespace(get_field=lambda name: self.cashier_field)
 
     def invoice(self, mode, **values):
         fields = dict(custom_ik_pos_fulfillment=mode, custom_ik_pos_recipient="Pelanggan",
@@ -27,6 +29,12 @@ class PickupTests(unittest.TestCase):
             for key in ("custom_ik_pos_recipient", "custom_ik_pos_phone"):
                 with self.subTest(mode=mode, field=key), patch.object(self.delivery.frappe, "throw", side_effect=ValueError), self.assertRaises(ValueError):
                     self.delivery.validate_before_submit(self.invoice(mode, **{key: " "}))
+
+    def test_cashier_required_once_field_exists(self):
+        self.cashier_field = SimpleNamespace(options="\nSilvia")
+        with patch.object(self.delivery.frappe, "throw", side_effect=ValueError), self.assertRaises(ValueError):
+            self.delivery.validate_before_submit(self.invoice("Ambil Sendiri"))
+        self.delivery.validate_before_submit(self.invoice("Ambil Sendiri", custom_kasir_bertugas="Silvia"))
 
     def test_delivery_requires_address(self):
         with patch.object(self.delivery.frappe, "throw", side_effect=ValueError), self.assertRaises(ValueError):
