@@ -48,6 +48,14 @@ export const missingProofs = (payments, rules) =>
     .filter((p) => toNumber(p.amount) > 0 && requiresProof(p.mode_of_payment, rules) && !p[PROOF_FIELD])
     .map((p) => p.mode_of_payment);
 
+// Kelebihan bayar non-tunai (tanpa biaya): tidak bisa jadi kembalian. `cash` = metode berjenis Cash;
+// kosong berarti belum dimuat, lalu server yang menolak.
+export const nonCashExcess = (total, payments, cash) => {
+  if (!cash) return 0;
+  const nonCash = (payments || []).reduce((sum, p) => sum + (cash.includes(p.mode_of_payment) ? 0 : toNumber(p.amount)), 0);
+  return Math.max(0, Number((nonCash - toNumber(total)).toFixed(2)));
+};
+
 // Baris pembayaran untuk Sales Invoice: amount = porsi + biaya.
 export const buildPaymentPayload = (payments, lines) =>
   (payments || []).map((payment) => {
@@ -62,7 +70,7 @@ export const buildPaymentPayload = (payments, lines) =>
 export const parseCachedRules = (raw) => {
   try {
     const data = JSON.parse(raw);
-    if (data && Array.isArray(data.rules)) return { rules: data.rules, cached: true };
+    if (data && Array.isArray(data.rules)) return { rules: data.rules, cash: data.cash, cached: true };
   } catch {
     /* cache rusak: anggap belum ada */
   }

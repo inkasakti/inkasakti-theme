@@ -24,7 +24,7 @@ export const fetchPaymentRules = async () => {
 		} catch {
 			/* storage penuh/diblokir: tetap pakai data dari server */
 		}
-		return { rules: data.rules ?? [], cached: true };
+		return { rules: data.rules ?? [], cash: data.cash, cached: true };
 	} catch {
 		return cachedPaymentRules();
 	}

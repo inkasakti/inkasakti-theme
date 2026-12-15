@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ErrorAlert, Modal } from "../common";
 import PaymentRows from "../InvoicePay/PaymentRows";
 import { fetchSettlement, postSettlement } from "../../api/Receipt";
-import { computeFees, missingProofs, PROOF_FIELD, totalFees } from "../../utils/paymentRules";
+import { computeFees, missingProofs, nonCashExcess, PROOF_FIELD, totalFees } from "../../utils/paymentRules";
 import { roundCurrency } from "../../utils/number";
 import { getServerMessage } from "../../utils/serverError";
 import useCurrencyFormatter from "../../hooks/useCurrencyFormatter";
@@ -36,7 +36,8 @@ const SettleModal = ({ name, onClose, onDone }) => {
   const left = roundCurrency((info?.outstanding ?? 0) - paid, 2);
   const feeLines = info ? computeFees(info.total_belanja, payments, info.rules, info.precision) : [];
   const fees = totalFees(feeLines);
-  const blocked = !info || submitting || paid <= 0 || missingProofs(payments, info.rules).length > 0 || (info.cashiers.length > 0 && !cashier);
+  const excess = nonCashExcess(info?.outstanding, payments, info?.cash);
+  const blocked = !info || excess > 0 || submitting || paid <= 0 || missingProofs(payments, info.rules).length > 0 || (info.cashiers.length > 0 && !cashier);
 
   const submit = (event) => {
     event.preventDefault();
@@ -102,6 +103,7 @@ const SettleModal = ({ name, onClose, onDone }) => {
             payments={payments}
             rules={info.rules}
             feeLines={feeLines}
+            excess={excess}
             onAmount={(mode, amount) => change(mode, { amount })}
             onProof={(mode, photo) => change(mode, { [PROOF_FIELD]: photo })}
           />
@@ -112,8 +114,8 @@ const SettleModal = ({ name, onClose, onDone }) => {
               <div className="invoice-pay-figure-value">{money(paid + fees)}</div>
             </div>
             <div>
-              <div className="invoice-pay-figure-label">{left < 0 ? "Kembali" : "Sisa setelah ini"}</div>
-              <div className="invoice-pay-figure-value" style={{ color: left > 0 ? "var(--color-danger-text)" : "var(--color-success-text)" }}>
+              <div className="invoice-pay-figure-label">{excess > 0 ? "Kelebihan" : left < 0 ? "Kembali" : "Sisa setelah ini"}</div>
+              <div className="invoice-pay-figure-value" style={{ color: left > 0 || excess > 0 ? "var(--color-danger-text)" : "var(--color-success-text)" }}>
                 {money(Math.abs(left))}
               </div>
             </div>

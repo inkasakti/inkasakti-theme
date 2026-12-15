@@ -16,6 +16,7 @@ def setup_api(user="kasir@inkasakti.co.id", can_read=True):
 	load_app_module("brand")
 	doc = D(metode_bayar=[D(mode_of_payment="QRIS", wajib_foto_bukti=0, biaya_persen=1, minimal_total=0)])
 	frappe.get_cached_doc = lambda dt, name=None: doc
+	frappe.get_all = lambda dt, filters=None, pluck=None: ["Cash"]
 	frappe.has_permission = lambda doctype, ptype="read", *a, **k: can_read
 	for m in [m for m in sys.modules if m.startswith("inkasakti_theme.pos_payment")]:
 		del sys.modules[m]
@@ -27,6 +28,7 @@ class ApiTests(unittest.TestCase):
 		data = setup_api().get_payment_rules()
 		self.assertEqual(data["rules"][0]["mode_of_payment"], "QRIS")
 		self.assertEqual(data["rules"][0]["biaya_persen"], 1.0)
+		self.assertEqual(data["cash"], ["Cash"])
 
 	def test_guest_rejected(self):
 		with self.assertRaises(frappe_stub.PermissionError):

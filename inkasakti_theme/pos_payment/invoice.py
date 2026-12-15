@@ -11,6 +11,7 @@ from inkasakti_theme.pos_payment.fees import FeeLine, Rule, compute_fees, descri
 from inkasakti_theme.pos_payment.proof import FIELD as PROOF, store_proofs
 
 MARK = "custom_ik_biaya_metode"
+EXCESS_MESSAGE = "Pembayaran non-tunai melebihi tagihan. Kembalian hanya bisa dari uang tunai."
 PROOF_MESSAGE = "Foto bukti transfer untuk {0} wajib diambil sebelum menyelesaikan transaksi."
 
 
@@ -94,9 +95,21 @@ def before_validate(invoice, method=None):
 			row.amount = row.custom_ik_porsi + line.biaya
 
 
+def _refuse_non_cash_excess(invoice):
+	"""ERPNext tidak mencatat kembalian untuk uang lebih dari transfer, QRIS, atau kartu."""
+	cash = settings.cash_modes()
+	non_cash = flt(invoice.get("loyalty_amount")) + sum(
+		flt(row.get("amount")) for row in invoice.get("payments") or [] if row.get("mode_of_payment") not in cash
+	)
+	if flt(non_cash - max(flt(invoice.get("grand_total")), flt(invoice.get("rounded_total"))), 2) > 0:
+		frappe.throw(EXCESS_MESSAGE)
+
+
 def before_submit(invoice, method=None):
 	if not is_terminal_invoice(invoice):
 		return
+	if not _is_offline(invoice):  # penjualan offline sudah dibayar: harus tetap bisa masuk
+		_refuse_non_cash_excess(invoice)
 	ps = settings.load()
 	if not ps.foto_aktif:
 		return

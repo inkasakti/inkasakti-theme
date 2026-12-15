@@ -7,7 +7,7 @@ import { missingProofs, PROOF_FIELD, requiresProof } from "../../utils/paymentRu
 import ProofCamera from "./ProofCamera";
 
 /** Nominal per metode bayar, dengan biaya metode dan foto bukti. Dipakai checkout dan Lunasi Piutang. */
-const PaymentRows = ({ modes, payments, rules, feeLines, onAmount, onProof }) => {
+const PaymentRows = ({ modes, payments, rules, feeLines, excess, onAmount, onProof }) => {
   const money = useCurrencyFormatter();
   const [cameraFor, setCameraFor] = useState("");
   const missing = missingProofs(payments, rules);
@@ -55,6 +55,12 @@ const PaymentRows = ({ modes, payments, rules, feeLines, onAmount, onProof }) =>
 
       {missing.length > 0 && (
         <div className="ik-proof-missing">Ambil foto bukti transfer: {missing.join(", ")}</div>
+      )}
+
+      {excess > 0 && (
+        <div className="ik-proof-missing" role="alert">
+          Pembayaran non-tunai melebihi tagihan {money(excess)}. Kembalian hanya bisa dari uang tunai.
+        </div>
       )}
 
       {cameraFor && (

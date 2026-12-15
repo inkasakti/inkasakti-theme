@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import { parseCachedRules } from "../../terminal/posapp/src/utils/paymentRules.js";
 
 test("cached rules are read synchronously", () => {
-	const raw = JSON.stringify({ rules: [{ mode_of_payment: "QRIS", biaya_persen: 1 }] });
-	assert.deepEqual(parseCachedRules(raw), { rules: [{ mode_of_payment: "QRIS", biaya_persen: 1 }], cached: true });
+	const raw = JSON.stringify({ rules: [{ mode_of_payment: "QRIS", biaya_persen: 1 }], cash: ["Cash"] });
+	assert.deepEqual(parseCachedRules(raw), { rules: [{ mode_of_payment: "QRIS", biaya_persen: 1 }], cash: ["Cash"], cached: true });
 });
 
 test("no or broken cache means not ready yet", () => {

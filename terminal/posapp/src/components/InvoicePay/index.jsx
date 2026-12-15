@@ -13,7 +13,7 @@ import { getServerMessage } from "../../utils/serverError";
 import useCurrencyFormatter from "../../hooks/useCurrencyFormatter";
 import { getLanguage, tData, useTranslation } from "../../translation";
 import { cachedPaymentRules, fetchPaymentRules } from "../../api/PaymentRules";
-import { buildPaymentPayload, computeFees, missingProofs, totalFees } from "../../utils/paymentRules";
+import { buildPaymentPayload, computeFees, missingProofs, nonCashExcess, totalFees } from "../../utils/paymentRules";
 import { getPrinter } from "../../utils/receiptPrint";
 import useEngineSettingsStore from "../../engine/settingsStore";
 import useConnectivityStore from "../../engine/connectivity";
@@ -71,11 +71,13 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
   const setPaymentProof = useCartStore((s) => s.setPaymentProof);
   // Aturan dari cache perangkat langsung dipakai; server memperbaruinya di latar.
   const [paymentRules, setPaymentRules] = useState(() => cachedPaymentRules().rules);
+  const [cashModes, setCashModes] = useState(() => cachedPaymentRules().cash);
   const [rulesReady, setRulesReady] = useState(() => cachedPaymentRules().cached);
 
   useEffect(() => {
     fetchPaymentRules().then((data) => {
       setPaymentRules(data.rules);
+      setCashModes(data.cash);
       setRulesReady(true); // tanpa cache & tanpa koneksi: lanjut tanpa aturan, server tetap memeriksa
     });
   }, []);
@@ -114,6 +116,7 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
   const totalTagihan = roundCurrency(grandTotal + feeTotal, currencyPrecision);
   const feeFor = (mode) => feeLines.find((line) => line.mode_of_payment === mode)?.biaya || 0;
   const missingProofModes = missingProofs(payments, paymentRules);
+  const excess = nonCashExcess(roundCurrency(grandTotal - loyaltyAmount, currencyPrecision), payments, cashModes);
 
   const formatAmount = (value) => money(value);
 
@@ -320,7 +323,7 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
             type="button"
             className="pos-btn pos-btn-primary"
             onClick={createPaymentInvoice}
-            disabled={submitting || !rulesReady || missingProofModes.length > 0}
+            disabled={submitting || !rulesReady || missingProofModes.length > 0 || excess > 0}
           >
             {submitting ? (
               <>
@@ -405,6 +408,7 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
           payments={payments}
           rules={paymentRules}
           feeLines={feeLines}
+          excess={excess}
           onAmount={updatePayment}
           onProof={setPaymentProof}
         />
@@ -440,13 +444,13 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
         )}
         <div>
           <div className="invoice-pay-figure-label">
-            {balanceDue > 0 ? (allowPartial ? __("Remaining (receivable)") : __("Balance Due")) : __("Change to Return")}
+            {excess > 0 ? "Kelebihan" : balanceDue > 0 ? (allowPartial ? __("Remaining (receivable)") : __("Balance Due")) : __("Change to Return")}
           </div>
           <div
             className="invoice-pay-figure-value"
             style={{
               color:
-                balanceDue > 0
+                balanceDue > 0 || excess > 0
                   ? "var(--color-danger-text)"
                   : balanceDue < 0
                   ? "var(--color-success-text)"
