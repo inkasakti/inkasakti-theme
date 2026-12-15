@@ -83,7 +83,16 @@ required_apps = ["erpnext"]
 # ------------
 
 # before_install = "easy_pos.install.before_install"
-# after_install = "easy_pos.install.after_install"
+# A fresh install logs every patch as done without running it, so the patches that add POS fields run here too.
+after_install = [
+	"easy_pos.patches.add_pos_profile_closing_entry_type.execute",
+	"easy_pos.patches.add_pos_payment_method_auto_calculated.execute",
+	"easy_pos.patches.add_sales_invoice_opening_entry.execute",
+	"easy_pos.patches.rename_ep_opening_entry_closing_field.execute",
+	"easy_pos.patches.add_pos_profile_receipt_notifications.execute",
+	"easy_pos.patches.add_pos_profile_customer_display.execute",
+	"easy_pos.patches.add_sales_invoice_offline_id.execute",
+]
 
 # Uninstallation
 # ------------
