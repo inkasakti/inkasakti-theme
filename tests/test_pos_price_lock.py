@@ -4,6 +4,7 @@ import importlib
 import sys
 import types
 import unittest
+from unittest import mock
 
 from tests import frappe_stub
 from tests.helpers import ROOT
@@ -47,6 +48,23 @@ class DutyCashierTest(unittest.TestCase):
 		for field, names in ((None, []), (types.SimpleNamespace(options="\nFarhan\nSilvia"), ["Farhan", "Silvia"])):
 			pos.frappe.get_meta = lambda doctype: types.SimpleNamespace(get_field=lambda name: field)
 			self.assertEqual(pos.get_duty_cashiers(), names)
+
+
+class PaymentTotalsTest(unittest.TestCase):
+	def test_change_reaches_erpnext_totals(self):
+		"""ERPNext's get_payments takes the change off the cash row, if the invoice carries these fields."""
+		pos = load([])
+		row = frappe_stub._dict(name="SINV-1", change_amount=9000, account_for_change_amount="Kas")
+		query = mock.MagicMock()
+		query.from_.return_value.select.return_value.where.return_value.run.return_value = [row]
+		pos.frappe.qb = query
+		name = "erpnext.accounts.doctype.pos_closing_entry.pos_closing_entry"
+		closing = types.SimpleNamespace(get_payments=mock.Mock(return_value=["totals"]))
+		parents = {name.rsplit(".", i)[0]: types.ModuleType("parent") for i in range(1, 5)}
+		with mock.patch.dict(sys.modules, {**parents, name: closing}):
+			self.assertEqual(pos._payments_by_mode("condition"), ["totals"])
+		query.from_.return_value.select.return_value.where.assert_called_once_with("condition")
+		closing.get_payments.assert_called_once_with([{**row, "doctype": "Sales Invoice"}])
 
 
 class PriceLockTest(unittest.TestCase):
