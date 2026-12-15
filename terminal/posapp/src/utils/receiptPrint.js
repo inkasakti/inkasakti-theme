@@ -2,7 +2,7 @@ import { imageToEscPos, textToEscPos } from "./escpos.js";
 
 // Setelan printer disimpan per perangkat: tablet kasir dan HP admin bisa memakai printer berbeda.
 const STORAGE_KEY = "ik-pos-printer";
-const DEFAULT_PRINTER = { method: "dialog", paper: "80", autoPrint: false, textOnly: false };
+const DEFAULT_PRINTER = { method: "dialog", paper: "80", autoPrint: false, textOnly: false, fastLogo: true };
 
 export const getPrinter = () => {
 	try {
@@ -137,8 +137,10 @@ export const connectBluetooth = async ({ choose = false } = {}) => {
 	return device.name || "Printer Bluetooth";
 };
 
-export const writePrinterBytes = async (characteristic, bytes) => {
-	const acknowledged = characteristic.properties.write;
+export const writePrinterBytes = async (characteristic, bytes, { fast = false } = {}) => {
+	// Mode cepat tetap mengirim potongan 20 byte agar paket tidak terpotong oleh MTU.
+	const acknowledged = characteristic.properties.write
+		&& (!fast || !characteristic.properties.writeWithoutResponse);
 	for (let offset = 0; offset < bytes.length; offset += CHUNK) {
 		const part = bytes.subarray(offset, offset + CHUNK);
 		if (acknowledged) {
@@ -164,7 +166,7 @@ const loadFastLogo = async (image) => {
 		await image.decode();
 		if (!image.naturalWidth || !image.naturalHeight) return null;
 		// Hanya logo dirasterisasi. Batasi ukurannya agar transfer Bluetooth tetap singkat.
-		const scale = Math.min(96 / image.naturalWidth, 72 / image.naturalHeight, 1);
+		const scale = Math.min(64 / image.naturalWidth, 48 / image.naturalHeight, 1);
 		const width = Math.max(1, Math.round(image.naturalWidth * scale));
 		const height = Math.max(1, Math.round(image.naturalHeight * scale));
 		const canvas = document.createElement("canvas");
@@ -178,7 +180,7 @@ const loadFastLogo = async (image) => {
 	}
 };
 
-const printBluetoothText = async (frame, paper) => {
+const printBluetoothText = async (frame, paper, fastLogo) => {
 	const receipt = frame?.contentDocument?.querySelector(".ik-struk");
 	if (!receipt?.innerText?.trim()) throw new Error("Isi struk belum tersedia. Tunggu pratinjau lalu cetak ulang.");
 	await connectBluetooth();
@@ -189,12 +191,12 @@ const printBluetoothText = async (frame, paper) => {
 			center: block.classList.contains("c"),
 		}))
 		.filter(({ text }) => text);
-	const logo = await loadFastLogo(receipt.querySelector("img"));
-	await writePrinterBytes(output, textToEscPos(sections, logo));
+	const logo = fastLogo ? await loadFastLogo(receipt.querySelector("img")) : null;
+	await writePrinterBytes(output, textToEscPos(sections, logo), { fast: true });
 };
 
 export const printReceipt = (frame, html) => {
-	const { method, paper, textOnly } = getPrinter();
+	const { method, paper, textOnly, fastLogo } = getPrinter();
 	if (method !== "bluetooth") return printDialog(frame, html, paper);
-	return textOnly ? printBluetoothText(frame, paper) : printBluetooth(html, paper);
+	return textOnly ? printBluetoothText(frame, paper, fastLogo) : printBluetooth(html, paper);
 };
