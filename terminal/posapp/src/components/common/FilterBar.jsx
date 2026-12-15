@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 import { useState } from "react";
 import useIsMobile from "../../hooks/useIsMobile";
 import BottomSheet from "./BottomSheet";
@@ -25,7 +26,7 @@ const FilterBar = ({ active = false, children }) => {
     <>
       <div className="px-4 pt-3">
         <button type="button" className="pos-btn pos-btn-secondary w-100" onClick={() => setOpen(true)}>
-          <i className="bi bi-funnel me-1" />
+          <Icon name="funnel" className="me-1" />
           {__("Filters")}
           {active && <span className="pos-filter-dot" aria-label={__("Filters applied")} />}
         </button>

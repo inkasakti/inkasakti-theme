@@ -1,3 +1,4 @@
+import Icon from "../components/common/Icon";
 import { _t, useTranslation } from "../translation";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
@@ -164,7 +165,7 @@ const InvoiceRegisterPage = () => {
             style={{ height: 32, fontSize: "12.5px", padding: "0 14px" }}
             onClick={() => navigate("/posapp/terminal")}
           >
-            <i className="bi bi-plus-lg" style={{ fontSize: 14 }} />
+            <Icon name="plus-lg" style={{ fontSize: 14 }} />
             {__("New invoice")}
           </button>
         </div>

@@ -1,3 +1,4 @@
+import Icon from "../components/common/Icon";
 import { getServerMessage } from "../utils/serverError";
 import { _t, useTranslation } from "../translation";
 import { useEffect, useState } from "react";
@@ -347,7 +348,7 @@ const CustomerDetailPage = () => {
                   className="btn btn-link btn-sm text-danger"
                   onClick={() => removeRow("credit_limits", idx)}
                 >
-                  <i className="bi bi-trash" />
+                  <Icon name="trash" />
                 </button>
               ),
             },

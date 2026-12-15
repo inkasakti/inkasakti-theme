@@ -1,0 +1,559 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"ik-h-figures\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Today</b></span>\", \"col\": 12}}, {\"id\": \"ik-n0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Active sales orders\", \"col\": 3}}, {\"id\": \"ik-n1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Work orders in progress\", \"col\": 3}}, {\"id\": \"ik-n2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Present today\", \"col\": 3}}, {\"id\": \"ik-n3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Unpaid sales invoices\", \"col\": 3}}, {\"id\": \"ik-h-shortcuts\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Shortcuts</b></span>\", \"col\": 12}}, {\"id\": \"ik-s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"New sales order\", \"col\": 3}}, {\"id\": \"ik-s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"New sales invoice\", \"col\": 3}}, {\"id\": \"ik-s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stock entry\", \"col\": 3}}, {\"id\": \"ik-s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"New work order\", \"col\": 3}}, {\"id\": \"ik-s4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stock balance\", \"col\": 3}}, {\"id\": \"ik-s5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"New employee\", \"col\": 3}}, {\"id\": \"ik-s6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Apply for leave\", \"col\": 3}}, {\"id\": \"ik-s7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Open POS\", \"col\": 3}}, {\"id\": \"ik-h-menu\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Menu</b></span>\", \"col\": 12}}, {\"id\": \"ik-c0\", \"type\": \"card\", \"data\": {\"card_name\": \"Sales\", \"col\": 4}}, {\"id\": \"ik-c1\", \"type\": \"card\", \"data\": {\"card_name\": \"Buying\", \"col\": 4}}, {\"id\": \"ik-c2\", \"type\": \"card\", \"data\": {\"card_name\": \"Stock\", \"col\": 4}}, {\"id\": \"ik-c3\", \"type\": \"card\", \"data\": {\"card_name\": \"Manufacturing\", \"col\": 4}}, {\"id\": \"ik-c4\", \"type\": \"card\", \"data\": {\"card_name\": \"Employees and attendance\", \"col\": 4}}, {\"id\": \"ik-c5\", \"type\": \"card\", \"data\": {\"card_name\": \"Payroll\", \"col\": 4}}, {\"id\": \"ik-c6\", \"type\": \"card\", \"data\": {\"card_name\": \"Accounting\", \"col\": 4}}, {\"id\": \"ik-c7\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}, {\"id\": \"ik-c8\", \"type\": \"card\", \"data\": {\"card_name\": \"Settings\", \"col\": 4}}, {\"id\": \"ik-c9\", \"type\": \"card\", \"data\": {\"card_name\": \"Requests\", \"col\": 4}}]",
+ "creation": "2026-12-11 12:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "home",
+ "idx": 0,
+ "indicator_color": "",
+ "is_hidden": 0,
+ "label": "Inkasakti",
+ "links": [
+  {
+   "type": "Card Break",
+   "label": "Sales",
+   "link_count": 5,
+   "hidden": 0,
+   "onboard": 0
+  },
+  {
+   "type": "Link",
+   "label": "Sales orders",
+   "link_type": "DocType",
+   "link_to": "Sales Order",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Quotations",
+   "link_type": "DocType",
+   "link_to": "Quotation",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Sales invoices",
+   "link_type": "DocType",
+   "link_to": "Sales Invoice",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Delivery notes",
+   "link_type": "DocType",
+   "link_to": "Delivery Note",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Customers",
+   "link_type": "DocType",
+   "link_to": "Customer",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Buying",
+   "link_count": 4,
+   "hidden": 0,
+   "onboard": 0
+  },
+  {
+   "type": "Link",
+   "label": "Purchase orders",
+   "link_type": "DocType",
+   "link_to": "Purchase Order",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Material requests",
+   "link_type": "DocType",
+   "link_to": "Material Request",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Purchase invoices",
+   "link_type": "DocType",
+   "link_to": "Purchase Invoice",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Suppliers",
+   "link_type": "DocType",
+   "link_to": "Supplier",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Stock",
+   "link_count": 5,
+   "hidden": 0,
+   "onboard": 0
+  },
+  {
+   "type": "Link",
+   "label": "Items",
+   "link_type": "DocType",
+   "link_to": "Item",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Stock entries",
+   "link_type": "DocType",
+   "link_to": "Stock Entry",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Batches",
+   "link_type": "DocType",
+   "link_to": "Batch",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Warehouses",
+   "link_type": "DocType",
+   "link_to": "Warehouse",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Stock balance",
+   "link_type": "Report",
+   "link_to": "Stock Balance",
+   "is_query_report": 1,
+   "report_ref_doctype": "Stock Ledger Entry",
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Manufacturing",
+   "link_count": 4,
+   "hidden": 0,
+   "onboard": 0
+  },
+  {
+   "type": "Link",
+   "label": "Bills of materials",
+   "link_type": "DocType",
+   "link_to": "BOM",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Work orders",
+   "link_type": "DocType",
+   "link_to": "Work Order",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Job cards",
+   "link_type": "DocType",
+   "link_to": "Job Card",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Production plans",
+   "link_type": "DocType",
+   "link_to": "Production Plan",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Employees and attendance",
+   "link_count": 5,
+   "hidden": 0,
+   "onboard": 0
+  },
+  {
+   "type": "Link",
+   "label": "Employees",
+   "link_type": "DocType",
+   "link_to": "Employee",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Attendance",
+   "link_type": "DocType",
+   "link_to": "Attendance",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Check-ins",
+   "link_type": "DocType",
+   "link_to": "Employee Checkin",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Shift assignments",
+   "link_type": "DocType",
+   "link_to": "Shift Assignment",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Leave applications",
+   "link_type": "DocType",
+   "link_to": "Leave Application",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Payroll",
+   "link_count": 3,
+   "hidden": 0,
+   "onboard": 0
+  },
+  {
+   "type": "Link",
+   "label": "Payroll runs",
+   "link_type": "DocType",
+   "link_to": "Payroll Entry",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Salary slips",
+   "link_type": "DocType",
+   "link_to": "Salary Slip",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Salary register",
+   "link_type": "Report",
+   "link_to": "Salary Register",
+   "is_query_report": 1,
+   "report_ref_doctype": "Salary Slip",
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Accounting",
+   "link_count": 3,
+   "hidden": 0,
+   "onboard": 0
+  },
+  {
+   "type": "Link",
+   "label": "Payments",
+   "link_type": "DocType",
+   "link_to": "Payment Entry",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Journal entries",
+   "link_type": "DocType",
+   "link_to": "Journal Entry",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Chart of accounts",
+   "link_type": "DocType",
+   "link_to": "Account",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Reports",
+   "link_count": 3,
+   "hidden": 0,
+   "onboard": 0
+  },
+  {
+   "type": "Link",
+   "label": "General ledger",
+   "link_type": "Report",
+   "link_to": "General Ledger",
+   "is_query_report": 1,
+   "report_ref_doctype": "GL Entry",
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Accounts receivable",
+   "link_type": "Report",
+   "link_to": "Accounts Receivable",
+   "is_query_report": 1,
+   "report_ref_doctype": "Sales Invoice",
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Monthly attendance",
+   "link_type": "Report",
+   "link_to": "Monthly Attendance Sheet",
+   "is_query_report": 1,
+   "report_ref_doctype": "Attendance",
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Settings",
+   "link_count": 3,
+   "hidden": 0,
+   "onboard": 0
+  },
+  {
+   "type": "Link",
+   "label": "Company",
+   "link_type": "DocType",
+   "link_to": "Company",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Users",
+   "link_type": "DocType",
+   "link_to": "User",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "System settings",
+   "link_type": "DocType",
+   "link_to": "System Settings",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Requests",
+   "link_count": 3,
+   "hidden": 0,
+   "onboard": 0
+  },
+  {
+   "type": "Link",
+   "label": "Kasbon",
+   "link_type": "DocType",
+   "link_to": "Kasbon",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Expense claims",
+   "link_type": "DocType",
+   "link_to": "Expense Claim",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Shift requests",
+   "link_type": "DocType",
+   "link_to": "Shift Request",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  }
+ ],
+ "modified": "2026-12-11 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inkasakti Theme",
+ "name": "Inkasakti",
+ "number_cards": [
+  {
+   "number_card_name": "IK - Active sales orders",
+   "label": "Active sales orders"
+  },
+  {
+   "number_card_name": "IK - Work orders in progress",
+   "label": "Work orders in progress"
+  },
+  {
+   "number_card_name": "IK - Present today",
+   "label": "Present today"
+  },
+  {
+   "number_card_name": "IK - Unpaid invoices",
+   "label": "Unpaid sales invoices"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 0.5,
+ "shortcuts": [
+  {
+   "type": "DocType",
+   "link_to": "Sales Order",
+   "doc_view": "New",
+   "label": "New sales order",
+   "color": "Grey"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Sales Invoice",
+   "doc_view": "New",
+   "label": "New sales invoice",
+   "color": "Grey"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Stock Entry",
+   "doc_view": "New",
+   "label": "Stock entry",
+   "color": "Grey"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Work Order",
+   "doc_view": "New",
+   "label": "New work order",
+   "color": "Grey"
+  },
+  {
+   "type": "Report",
+   "link_to": "Stock Balance",
+   "label": "Stock balance",
+   "color": "Grey"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Employee",
+   "doc_view": "New",
+   "label": "New employee",
+   "color": "Grey"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Leave Application",
+   "doc_view": "New",
+   "label": "Apply for leave",
+   "color": "Grey"
+  },
+  {
+   "type": "URL",
+   "url": "/posapp",
+   "label": "Open POS",
+   "color": "Grey"
+  }
+ ],
+ "standard": 1,
+ "title": "Inkasakti",
+ "type": "Workspace"
+}

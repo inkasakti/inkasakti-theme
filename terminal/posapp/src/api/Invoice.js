@@ -9,6 +9,20 @@ export const fetchPrecisionSettings = async () => {
 	}
 };
 
+// Kept on the device: an offline sale without a cashier would be refused when it syncs.
+const DUTY_CASHIERS_KEY = "ik-pos-duty-cashiers";
+export const fetchDutyCashiers = async () => {
+	try {
+		const response = await engineGet("/api/method/easy_pos.api.pos.get_duty_cashiers");
+		const names = response.data.message ?? [];
+		localStorage.setItem(DUTY_CASHIERS_KEY, JSON.stringify(names));
+		return names;
+	} catch (error) {
+		console.error(error);
+		return JSON.parse(localStorage.getItem(DUTY_CASHIERS_KEY) || "[]");
+	}
+};
+
 export const postDraftInvoice = async (invoice, opening_details, submit, coupon_code) => {
 	try {
 		const response = await enginePost("/api/method/easy_pos.api.pos.create_invoice", {
@@ -49,6 +63,20 @@ export const fetchDraftInvoices = async (pos_profile) => {
 		return response.data.message;
 	} catch (error) {
 		console.error(error);
+	}
+};
+
+// The receipt format of the POS Profile an invoice was sold under, so a reprint
+// matches the checkout receipt even when no shift is open on this terminal.
+export const fetchProfilePrintFormat = async (posProfile) => {
+	try {
+		const response = await engineGet("/api/method/frappe.client.get_value", {
+			params: { doctype: "POS Profile", filters: posProfile, fieldname: "print_format" },
+		});
+		return response.data.message?.print_format || "";
+	} catch (error) {
+		console.error(error);
+		return "";
 	}
 };
 

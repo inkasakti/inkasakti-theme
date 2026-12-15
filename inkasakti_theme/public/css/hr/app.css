@@ -162,6 +162,11 @@ button, select, input { font: inherit; color: inherit; }
   width: 100%; box-sizing: border-box; min-height: 48px; padding: var(--ik-space-2) var(--ik-space-3);
   border: 1px solid var(--ik-field-line); border-radius: var(--ik-radius-sm); background: var(--ik-surface); color: var(--ik-text); font-size: var(--ik-text-lg);
 }
+.ik-hr-form label { font-weight: 500; }
+.ik-hr-form :is(input:not([type="checkbox"]), select, textarea) { transition: border-color var(--ik-dur-fast) var(--ik-ease), box-shadow var(--ik-dur-fast) var(--ik-ease); }
+.ik-hr-form :is(input:not([type="checkbox"]), select, textarea):hover:not(:disabled):not(:focus) { border-color: var(--ik-text); }
+.ik-hr-form :is(input:not([type="checkbox"]), select, textarea):focus { outline: 0; border-color: var(--ik-text); box-shadow: 0 0 0 3px var(--ik-yellow-soft); }
+.ik-hr-form :is(input, select, textarea):disabled { background: var(--ik-surface-sunk); border-color: var(--ik-line); color: var(--ik-text-muted); }
 .ik-hr-form textarea { resize: vertical; }
 .ik-hr-form input[type="file"] { font-size: var(--ik-text-sm); padding: var(--ik-space-3); }
 .ik-hr-form .ik-hr-check { display: flex; align-items: center; gap: var(--ik-space-2); color: var(--ik-text); font-size: var(--ik-text-md); }

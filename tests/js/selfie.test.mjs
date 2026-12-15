@@ -7,15 +7,6 @@ import { load, PUBLIC, plain } from "./load.mjs";
 const { ik_selfie_core: C } = load("selfie_core.js");
 const camera = fs.readFileSync(path.join(PUBLIC, "js", "selfie_camera.js"), "utf8");
 
-const el = (inside) => ({ closest: (sel) => (inside && sel === "#open-checkin-modal" ? {} : null) });
-
-test("intercepts only the HR app check-in button", () => {
-	assert.equal(C.shouldIntercept(el(true)), true);
-	assert.equal(C.shouldIntercept(el(false)), false);
-	assert.equal(C.shouldIntercept(null), false);
-	assert.equal(C.shouldIntercept({}), false);
-});
-
 test("labels and success messages are Indonesian", () => {
 	assert.equal(C.nextLabel("IN"), "Check-in");
 	assert.equal(C.nextLabel("OUT"), "Check-out");
@@ -50,8 +41,8 @@ test("camera screen only uses the live front camera", () => {
 	assert.ok(!/HandLandmarker|hand_landmarker/.test(camera), "hand model not used");
 	assert.match(camera, /inkasakti_theme\.selfie\.api\.start/);
 	assert.match(camera, /inkasakti_theme\.selfie\.api\.submit/);
-	assert.match(camera, /addEventListener\("click",[\s\S]*?true\)/, "listens in capture phase");
-	assert.match(camera, /stopImmediatePropagation/);
+	assert.match(camera, /window\.ik_selfie = \{ open, close \}/, "the HR app opens the camera itself");
+	assert.ok(!/stopImmediatePropagation/.test(camera), "no longer takes over another app's button");
 });
 
 // ---------- office radius (1.2.0) ----------

@@ -1,7 +1,6 @@
-/* Home screen drawn by js/home.js: greeting, shortcuts, figures, app tiles, side menu. */
+/* Home screen drawn by js/home.js: greeting, a link to the Inkasakti workspace (figures, shortcuts, menu), app tiles. */
 html[data-theme] {
   .desktop-wrapper:has(.ik-home) { background: var(--ik-canvas); min-height: 100vh; }
-  :is(.ik-home, .ik-side) svg { width: 18px; height: 18px; flex: none; }
 
   .ik-home { max-width: 1280px; margin: var(--ik-space-6) auto 0; padding: 0 var(--ik-space-6); }
 
@@ -23,7 +22,8 @@ html[data-theme] {
     color: var(--ik-text); background: var(--ik-surface); border: 1px solid var(--ik-line);
   }
 
-  /* shortcuts: quiet pills; the one loud thing on this screen is the yellow figure */
+
+  /* link to the Inkasakti workspace: a quiet pill */
   .ik-actions { display: flex; flex-wrap: wrap; gap: var(--ik-space-2); margin-top: var(--ik-space-6); }
   .ik-actions a {
     display: inline-flex; align-items: center; gap: var(--ik-space-2); padding: var(--ik-space-2) var(--ik-space-4);
@@ -31,30 +31,7 @@ html[data-theme] {
     color: var(--ik-text); background: var(--ik-surface); border: 1px solid var(--ik-line); text-decoration: none;
     transition: border-color var(--ik-dur-fast) var(--ik-ease);
   }
-  .ik-actions a svg { color: var(--ik-yellow-ink); }
   .ik-actions a:hover { border-color: var(--ik-black); text-decoration: none; color: var(--ik-text); }
-
-  /* figures: yellow, night, plain */
-  .ik-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--ik-space-4); margin-top: var(--ik-space-6); }
-  .ik-figure {
-    display: grid; grid-template-rows: auto 1fr auto; gap: var(--ik-space-2); min-height: 148px;
-    padding: var(--ik-space-5); border-radius: var(--ik-radius-lg); text-decoration: none;
-    background: var(--ik-surface); color: var(--ik-text); border: 1px solid var(--ik-line);
-    transition: border-color var(--ik-dur-fast) var(--ik-ease);
-  }
-  .ik-figure:hover { text-decoration: none; border-color: var(--ik-black); color: var(--ik-text); }
-  .ik-figure b { align-self: end; font: 700 40px/1 var(--ik-font); font-stretch: var(--ik-wide); font-variant-numeric: tabular-nums; }
-  .ik-figure > span:last-child { font-size: var(--ik-text-sm); font-weight: 500; color: var(--ik-text-muted); }
-  .ik-figure-icon { color: var(--ik-yellow-ink); }
-
-  .ik-figure--yellow { background: var(--ik-yellow); border-color: var(--ik-yellow); color: var(--ik-black); }
-  .ik-figure--yellow:hover { color: var(--ik-black); }
-  .ik-figure--yellow .ik-figure-icon, .ik-figure--yellow > span:last-child { color: var(--ik-black); }
-
-  .ik-figure--night { background: var(--ik-night); border-color: var(--ik-night); color: var(--ik-text-on-dark); }
-  .ik-figure--night:hover { color: var(--ik-text-on-dark); border-color: var(--ik-yellow); }
-  .ik-figure--night b, .ik-figure--night .ik-figure-icon { color: var(--ik-yellow); }
-  .ik-figure--night > span:last-child { color: var(--ik-text-on-dark-muted); }
 
   .ik-apps-title { margin: var(--ik-space-7) 0 0; font-size: var(--ik-text-xl); scroll-margin-top: var(--ik-space-5); }
 
@@ -82,53 +59,16 @@ html[data-theme] {
   .desktop-wrapper:has(.ik-home) .desktop-search-wrapper { width: min(620px, 56vw); }
   .desktop-wrapper:has(.ik-home) .desktop-navbar-modal-search { width: 100%; white-space: nowrap; border-radius: var(--ik-radius-pill); }
 
-  /* side menu, wide screens only */
-  .ik-side { display: none; }
   @media (min-width: 1100px) {
-    .desktop-wrapper:has(.ik-side) { padding-left: 248px; }
-    .desktop-wrapper:has(.ik-side) .navbar-home { visibility: hidden; }
-    .ik-side {
-      display: flex; flex-direction: column; position: fixed; z-index: 1020; inset: 0 auto 0 0; width: 248px;
-      overflow-y: auto; padding: var(--ik-space-5) var(--ik-space-3) var(--ik-space-6);
-      background: var(--ik-night); color: var(--ik-text-on-dark-muted);
-    }
     .desktop-wrapper:has(.ik-home) .desktop-container .icons-container > .icons {
       grid-template-columns: repeat(6, minmax(0, 1fr)) !important; /* Frappe sets a fixed grid inline-strong */
     }
   }
-  .ik-brand {
-    display: flex; align-items: center; gap: var(--ik-space-2); padding: 0 var(--ik-space-3) var(--ik-space-5);
-    margin-bottom: var(--ik-space-3); border-bottom: 1px solid var(--ik-line-on-dark); text-decoration: none;
-  }
-  .ik-brand-logo { display: block; height: 40px; width: auto; max-width: 100%; }
-  .ik-brand-mark { height: 30px; width: auto; }
-  .ik-brand b { font: 700 var(--ik-text-lg)/1 var(--ik-font); font-stretch: var(--ik-wide); color: var(--ik-text-on-dark); }
-  .ik-side nav { display: grid; gap: 2px; }
-  .ik-side :is(.ik-item, summary) {
-    display: flex; align-items: center; gap: var(--ik-space-3); width: 100%; padding: 10px var(--ik-space-3) 10px var(--ik-space-4);
-    border: 0; border-radius: var(--ik-radius-sm); background: none; color: var(--ik-text-on-dark-muted);
-    font-size: var(--ik-text-sm); font-weight: 500; text-align: left; text-decoration: none; cursor: pointer; list-style: none;
-  }
-  .ik-side summary::-webkit-details-marker { display: none; }
-  .ik-side :is(summary, .ik-item) span { flex: 1; }
-  .ik-side :is(.ik-item, summary):hover, .ik-side details[open] summary { background: var(--ik-hover-on-dark); color: var(--ik-text-on-dark); text-decoration: none; }
-  .ik-side .ik-item.active { background: var(--ik-night-raised); color: var(--ik-text-on-dark); font-weight: 600; }
-  .ik-side summary svg:last-child { width: 14px; height: 14px; transition: transform var(--ik-dur) var(--ik-ease); }
-  .ik-side details[open] summary svg:last-child { transform: rotate(90deg); }
-  .ik-side details > div { display: grid; gap: 1px; margin: 2px 0 var(--ik-space-2) 24px; padding-left: var(--ik-space-3); border-left: 1px solid var(--ik-line-on-dark); }
-  .ik-side details a { padding: 6px var(--ik-space-3); border-radius: var(--ik-radius-sm); color: var(--ik-text-on-dark-muted); font-size: var(--ik-text-sm); text-decoration: none; }
-  .ik-side details a:hover { color: var(--ik-text-on-dark); background: var(--ik-hover-on-dark); }
-  .ik-side hr { margin: var(--ik-space-3) var(--ik-space-3); border-color: var(--ik-line-on-dark); }
-  .ik-side :focus-visible { box-shadow: 0 0 0 2px var(--ik-yellow); }
 
   @media (max-width: 575px) {
     .ik-home { padding: 0 var(--ik-space-3); }
     .ik-hero { gap: var(--ik-space-4); }
     .ik-face { width: 64px; height: 64px; border-radius: var(--ik-radius-md); }
-    .ik-actions { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--ik-space-1); }
-    .ik-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ik-space-2); }
-    .ik-figure { min-height: 120px; padding: var(--ik-space-4); border-radius: var(--ik-radius-md); }
-    .ik-figure b { font-size: var(--ik-text-3xl); }
     .desktop-wrapper:has(.ik-home) .desktop-container .icons-container { padding: var(--ik-space-3); }
     .desktop-wrapper:has(.ik-home) .desktop-container .icons-container > .icons {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important; /* Frappe sets a fixed grid inline-strong */

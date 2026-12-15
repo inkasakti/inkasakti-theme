@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 // KPI tile for report/dashboard pages — a colored icon badge next to a muted
 // label and large value, with a hover lift. accent: "primary" | "success" |
 // "warning" | "danger" | "neutral". Reuse in any grid of summary numbers
@@ -6,7 +7,7 @@ const StatTile = ({ label, value, icon, accent = "primary", className = "" }) =>
   <div className={`pos-stat-tile ${className}`.trim()}>
     {icon && (
       <div className={`pos-icon-badge ${accent}`}>
-        <i className={`bi ${icon}`} />
+        <Icon name={icon} />
       </div>
     )}
     <div className="pos-stat-body">

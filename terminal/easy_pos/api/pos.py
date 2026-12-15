@@ -30,6 +30,13 @@ def get_precision_settings() -> dict:
 	}
 
 
+@frappe.whitelist(methods=["GET"])
+def get_duty_cashiers() -> list[str]:
+	"""Names for the Kasir Bertugas picker, kept in the Select options of the Sales Invoice custom field."""
+	field = frappe.get_meta("Sales Invoice").get_field("custom_kasir_bertugas")
+	return [name for name in (field.options or "").split("\n") if name] if field else []
+
+
 @frappe.whitelist()
 def check_opening_entry(user: str) -> dict:
 	if user != frappe.session.user:
@@ -49,6 +56,21 @@ def check_opening_entry(user: str) -> dict:
 	return doc.as_dict()
 
 
+def _payments_by_mode(condition) -> list:
+	"""Money kept per payment mode. A cash row holds what the customer handed over, so ERPNext takes the change off."""
+	from erpnext.accounts.doctype.pos_closing_entry.pos_closing_entry import get_payments
+
+	SalesInvoice = frappe.qb.DocType("Sales Invoice")
+	invoices = (
+		frappe.qb.from_(SalesInvoice)
+		.select(SalesInvoice.name, SalesInvoice.change_amount, SalesInvoice.account_for_change_amount)
+		.where(condition)
+	).run(as_dict=True)
+	for invoice in invoices:
+		invoice.doctype = "Sales Invoice"
+	return get_payments(invoices)
+
+
 @frappe.whitelist()
 def get_closing_entry(opening_details: dict) -> dict:
 	open_voucher = frappe.get_doc("EP Opening Entry", opening_details.get("name"))
@@ -56,20 +78,9 @@ def get_closing_entry(opening_details: dict) -> dict:
 	pos_profile = frappe.get_doc("POS Profile", opening_details.get("pos_profile"))
 
 	SalesInvoice = frappe.qb.DocType("Sales Invoice")
-	SalesInvoicePayment = frappe.qb.DocType("Sales Invoice Payment")
-
-	query = (
-		frappe.qb.from_(SalesInvoice)
-		.join(SalesInvoicePayment)
-		.on(SalesInvoicePayment.parent == SalesInvoice.name)
-		.select(SalesInvoicePayment.mode_of_payment, Sum(SalesInvoicePayment.amount).as_("amount"))
-		.where(
-			(SalesInvoice.custom_ep_opening_entry == opening_details.get("name"))
-			& (SalesInvoice.docstatus == 1)
-		)
-		.groupby(SalesInvoicePayment.mode_of_payment)
+	payments = _payments_by_mode(
+		(SalesInvoice.custom_ep_opening_entry == opening_details.get("name")) & (SalesInvoice.docstatus == 1)
 	)
-	payments = query.run(as_dict=True)
 
 	closing_amount_dict = {payment.get("mode_of_payment"): payment.get("amount") for payment in payments}
 	opening_amount_dict = {
@@ -288,11 +299,13 @@ def _save_sales_invoice(invoice: dict, opening_details: dict, ep_offline_id: str
 		"loyalty_points": cint(invoice.get("loyalty_points")) if redeeming else 0,
 	}
 
+	# Pickup or delivery, plus the customer's Address to ship to. Name and phone come from the Customer itself
+	# (inkasakti_theme.pos_delivery checks them on submit). Also the cashier's order note, and, on a partial
+	# payment (POS Profile "Allow Partial Payment"), the date the rest is due.
 	fulfillment = {
-		field: invoice[field] for field in (
-			"custom_ik_pos_fulfillment", "custom_ik_pos_recipient",
-			"custom_ik_pos_phone", "custom_ik_pos_address",
-		) if field in invoice
+		field: invoice[field]
+		for field in ("custom_ik_pos_fulfillment", "shipping_address_name", "remarks", "due_date", "custom_kasir_bertugas")
+		if field in invoice
 	}
 	if invoice.get("sales_invoice"):
 		sales_invoice = frappe.get_doc("Sales Invoice", invoice.get("sales_invoice"))
@@ -573,7 +586,6 @@ def get_sales_report(
 	every currency the cashier sold in for that period so the page can switch."""
 	SalesInvoice = frappe.qb.DocType("Sales Invoice")
 	SalesInvoiceItem = frappe.qb.DocType("Sales Invoice Item")
-	SalesInvoicePayment = frappe.qb.DocType("Sales Invoice Payment")
 
 	condition = (SalesInvoice.docstatus == 1) & (SalesInvoice.is_pos == 1)
 
@@ -651,14 +663,7 @@ def get_sales_report(
 	else:
 		sales_trend = [{"label": key, "amount": amount} for key, amount in sorted(trend_bucket.items())]
 
-	payments = (
-		frappe.qb.from_(SalesInvoice)
-		.join(SalesInvoicePayment)
-		.on(SalesInvoicePayment.parent == SalesInvoice.name)
-		.select(SalesInvoicePayment.mode_of_payment, Sum(SalesInvoicePayment.amount).as_("amount"))
-		.where(condition)
-		.groupby(SalesInvoicePayment.mode_of_payment)
-	).run(as_dict=True)
+	payments = _payments_by_mode(condition)
 
 	top_items = (
 		frappe.qb.from_(SalesInvoice)

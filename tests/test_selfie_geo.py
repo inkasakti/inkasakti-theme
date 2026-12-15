@@ -7,8 +7,11 @@ from tests.helpers import load_app_module
 OFFICE = (-2.559865, 140.714109)
 
 
-def modules(**values):
-	frappe_stub.install(settings=values)
+def modules(office=None, **values):
+	"""office: the Shift Location row (latitude, longitude, checkin_radius) linked in the settings."""
+	frappe = frappe_stub.install(settings=dict(values, office_location="Kantor") if office else values)
+	if office:
+		frappe.db.get_value = lambda doctype, name, fields, as_dict=False: frappe_stub._dict(office) if doctype == "Shift Location" else None
 	load_app_module("brand")
 	return importlib.import_module("inkasakti_theme.selfie.geo"), importlib.import_module("inkasakti_theme.selfie.settings")
 
@@ -50,11 +53,11 @@ class ClassifyTest(unittest.TestCase):
 	def test_disabled_or_unset_office_is_inside(self):
 		geo, settings = modules(require_office_radius=0)
 		self.assertEqual(geo.classify(settings.get(), None, None)[0], geo.INSIDE)
-		geo, settings = modules(office_latitude=0, office_longitude=0)
+		geo, settings = modules(office={"latitude": 0, "longitude": 0, "checkin_radius": 350})
 		self.assertEqual(geo.classify(settings.get(), 5, 5)[0], geo.INSIDE)
 
 	def test_custom_radius(self):
-		geo, settings = modules(office_radius_m=1000)
+		geo, settings = modules(office={"latitude": OFFICE[0], "longitude": OFFICE[1], "checkin_radius": 1000})
 		self.assertEqual(geo.classify(settings.get(), OFFICE[0] + 0.004, OFFICE[1])[0], geo.INSIDE)
 
 	def test_status_labels(self):
@@ -72,7 +75,8 @@ class SettingsOfficeTest(unittest.TestCase):
 		self.assertEqual(s.notify_users, ("Administrator",))
 
 	def test_office_values(self):
-		_, settings = modules(office_latitude=1.5, office_longitude=2.5, office_radius_m=200, approval_notify_users="a@x.id\n b@x.id \n")
+		users = [frappe_stub._dict(user="a@x.id"), frappe_stub._dict(user="b@x.id")]
+		_, settings = modules(office={"latitude": 1.5, "longitude": 2.5, "checkin_radius": 200}, notify_users=users)
 		s = settings.get()
 		self.assertEqual((s.office_lat, s.office_lon, s.office_radius_m), (1.5, 2.5, 200))
 		self.assertEqual(s.notify_users, ("a@x.id", "b@x.id"))

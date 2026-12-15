@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 import Modal from "./Modal";
 import { useTranslation } from "../../translation";
 
@@ -42,8 +43,7 @@ const ConfirmModal = ({
       }
     >
       <div className="d-flex align-items-start gap-2">
-        <i
-          className="bi bi-exclamation-triangle-fill"
+        <Icon name="exclamation-triangle-fill"
           style={{ color: danger ? "var(--color-danger-text)" : "var(--color-warning-text-strong)", fontSize: 18 }}
         />
         <span style={{ fontSize: 13.5 }}>{message}</span>

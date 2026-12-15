@@ -2,9 +2,6 @@
 	const page = frappe.pages["point-of-sale"];
 	const loadPage = page.on_page_load;
 	const mode = "custom_ik_pos_fulfillment";
-	const recipient = "custom_ik_pos_recipient";
-	const phone = "custom_ik_pos_phone";
-	const address = "custom_ik_pos_address";
 
 	page.on_page_load = function (wrapper) {
 		frappe.require("point-of-sale.bundle.js", () => {
@@ -30,41 +27,41 @@
 		if (pos.deliveryDialog) return;
 
 		let paymentStarted = false;
-		const shippingField = (fieldname, label, fieldtype) => ({
-			fieldname,
-			label,
-			fieldtype,
-			default: invoice[fieldname] || "",
-			depends_on: "eval:doc.custom_ik_pos_fulfillment === 'Dikirim'",
-			mandatory_depends_on: "eval:doc.custom_ik_pos_fulfillment === 'Dikirim'",
-		});
+		// Name and phone come from the Customer; a delivery ships to one of its Address records.
+		// inkasakti_theme/pos_delivery.py checks the same on submit, including the walk-in customer.
 		const dialog = new frappe.ui.Dialog({
 			title: "Pengambilan Pesanan",
 			fields: [
 				{
 					fieldname: mode,
-					label: "Cara pengambilan",
+					label: "Dikirim ke alamat?",
 					fieldtype: "Select",
 					options: ["", "Ambil Sendiri", "Dikirim"],
 					default: invoice[mode] || "",
 					reqd: 1,
 				},
-				{ fieldname: recipient, label: "Nama pengambil / penerima", fieldtype: "Data", reqd: 1, default: invoice[recipient] },
-				{ fieldname: phone, label: "Nomor HP", fieldtype: "Data", reqd: 1, default: invoice[phone] },
-				shippingField(address, "Alamat pengiriman", "Small Text"),
+				{
+					fieldname: "shipping_address_name",
+					label: "Alamat pengiriman pelanggan",
+					fieldtype: "Link",
+					options: "Address",
+					default: invoice.shipping_address_name || invoice.customer_address || "",
+					depends_on: "eval:doc.custom_ik_pos_fulfillment === 'Dikirim'",
+					mandatory_depends_on: "eval:doc.custom_ik_pos_fulfillment === 'Dikirim'",
+					get_query: () => ({
+						query: "frappe.contacts.doctype.address.address.address_query",
+						filters: { link_doctype: "Customer", link_name: invoice.customer },
+					}),
+				},
 			],
 			primary_action_label: "Lanjut ke Pembayaran",
 			async primary_action(values) {
-				const shipping = Object.fromEntries(
-					[recipient, phone, address].map((field) => [
-						field, field !== address || values[mode] === "Dikirim" ? (values[field] || "").trim() : "",
-					]),
-				);
-				if (!shipping[recipient] || !shipping[phone] || (values[mode] === "Dikirim" && !shipping[address])) {
-					frappe.msgprint("Isi nama dan nomor HP. Untuk pesanan kirim, isi juga alamat pengiriman.");
+				const shipping = values[mode] === "Dikirim" ? values.shipping_address_name || "" : "";
+				if (values[mode] === "Dikirim" && !shipping) {
+					frappe.msgprint("Pilih alamat pengiriman pelanggan. Tambahkan dulu di data pelanggan jika belum ada.");
 					return;
 				}
-				await pos.frm.set_value({ [mode]: values[mode], ...shipping });
+				await pos.frm.set_value({ [mode]: values[mode], shipping_address_name: shipping });
 				paymentStarted = true;
 				dialog.hide();
 				await saveAndCheckout.call(pos);

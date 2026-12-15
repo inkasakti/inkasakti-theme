@@ -36,6 +36,14 @@ class HooksTest(unittest.TestCase):
 		self.assertIn('name = "inkasakti_theme"', text)
 		self.assertNotIn("fizmoh.cloud", text)
 
+	def test_pos_install_runs_every_patch(self):
+		"""Frappe marks an app's patches as done on install without running them."""
+		pos = {}
+		exec(read("terminal/easy_pos/hooks.py"), pos)
+		lines = read("terminal/easy_pos/patches.txt").splitlines()
+		patches = [f"{line.strip()}.execute" for line in lines if line.startswith("easy_pos.patches.")]
+		self.assertEqual(pos["after_install"], patches)
+
 
 if __name__ == "__main__":
 	unittest.main()

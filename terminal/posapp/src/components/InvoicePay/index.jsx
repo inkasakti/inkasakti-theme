@@ -5,7 +5,8 @@ import { updateQueuedInvoice } from "../../engine/outbox";
 import { fetchProfile } from "../../api/POSProfile";
 import usePOSSessionStore from "../../store/posSessionStore";
 import useCartStore from "../../store/cartStore";
-import { Modal, CurrencyField, NumberField, CheckboxField, ErrorAlert } from "../common";
+import { Modal, CurrencyField, NumberField, CheckboxField, DateField, ErrorAlert } from "../common";
+import Icon from "../common/Icon";
 import { roundCurrency } from "../../utils/number";
 import { getServerMessage } from "../../utils/serverError";
 import useCurrencyFormatter from "../../hooks/useCurrencyFormatter";
@@ -14,12 +15,21 @@ import { cachedPaymentRules, fetchPaymentRules } from "../../api/PaymentRules";
 import { buildPaymentPayload, computeFees, missingProofs, requiresProof, totalFees } from "../../utils/paymentRules";
 import ProofCamera from "./ProofCamera";
 
+// Today as YYYY-MM-DD in the terminal's own timezone (the earliest settle-by date).
+const localToday = () => {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+};
+
 const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
   const { __ } = useTranslation();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [paymentModes, setPaymentModes] = useState([]);
   const [loadingModes, setLoadingModes] = useState(true);
+  // POS Profile "Allow Partial Payment": a down payment now, the rest stays on the invoice as a receivable.
+  const [allowPartial, setAllowPartial] = useState(false);
+  const [dueDate, setDueDate] = useState(localToday);
   const openingDetail = usePOSSessionStore((s) => s.openingDetail);
   const money = useCurrencyFormatter();
   const currencyPrecision = usePOSSessionStore((s) => s.currencyPrecision);
@@ -37,6 +47,7 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
     fetchProfile(openingDetail.pos_profile).then((data) => {
       const modes = data?.payments ?? [];
       setPaymentModes(modes);
+      setAllowPartial(Boolean(data?.allow_partial_payment));
       setLoadingModes(false);
     });
   }, [openingDetail.pos_profile]);
@@ -92,6 +103,7 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
       : 0;
 
   const balanceDue = roundCurrency(grandTotal - paidAmount - loyaltyAmount, currencyPrecision);
+  const isPartial = allowPartial && balanceDue > 0;
 
   // Inkasakti: biaya per metode bayar dihitung dari porsi tiap baris (server menghitung ulang).
   const feeLines = computeFees(grandTotal, payments, paymentRules, currencyPrecision);
@@ -132,6 +144,7 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
       items: buildCleanItems(),
       payments: buildPaymentPayload(payments, feeLines),
       sales_invoice: salesInvoiceName,
+      ...(isPartial ? { due_date: dueDate } : {}),
       apply_discount_on: discountOn || undefined,
       additional_discount_percentage: roundCurrency(parseFloat(discountPercentage) || 0, floatPrecision),
       taxes,
@@ -235,6 +248,14 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
       setError(`Ambil foto bukti transfer: ${missingProofModes.join(", ")}`);
       return false;
     }
+    if (balanceDue > 0 && !allowPartial) {
+      setError(__("Payment must cover the full total. Turn on Allow Partial Payment in the POS Profile to take a down payment."));
+      return false;
+    }
+    if (isPartial && (!dueDate || dueDate < localToday())) {
+      setError(__("The settle-by date can't be before today."));
+      return false;
+    }
     return true;
   };
 
@@ -308,6 +329,8 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
                 <span className="spinner-border spinner-border-sm" role="status" />
                 {__("Submitting…")}
               </>
+            ) : isPartial ? (
+              __("Save Down Payment")
             ) : (
               __("Complete Payment")
             )}
@@ -428,6 +451,21 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
         />
       )}
 
+      {isPartial && paidAmount > 0 && (
+        <div className="invoice-pay-credit mb-3">
+          <div className="invoice-pay-credit-head">
+            <Icon name="hand-coins" />
+            {__("Partial payment (down payment)")}
+          </div>
+          <p className="invoice-pay-credit-text">
+            {__("The remaining {amount} is recorded as the customer's receivable. Collect it on delivery, then record it as a Payment Entry.", {
+              amount: formatAmount(balanceDue),
+            })}
+          </p>
+          <DateField className="mb-0" label={__("Settle by")} value={dueDate} min={localToday()} onChange={setDueDate} />
+        </div>
+      )}
+
       <div className="invoice-pay-summary">
         <div>
           <div className="invoice-pay-figure-label">{__("Paid Amount")}</div>
@@ -442,7 +480,9 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
           </div>
         )}
         <div>
-          <div className="invoice-pay-figure-label">{balanceDue > 0 ? __("Balance Due") : __("Change to Return")}</div>
+          <div className="invoice-pay-figure-label">
+            {balanceDue > 0 ? (allowPartial ? __("Remaining (receivable)") : __("Balance Due")) : __("Change to Return")}
+          </div>
           <div
             className="invoice-pay-figure-value"
             style={{

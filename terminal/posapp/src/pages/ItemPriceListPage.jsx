@@ -1,3 +1,4 @@
+import Icon from "../components/common/Icon";
 import { __, _t, useTranslation } from "../translation";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
@@ -136,7 +137,7 @@ const ItemPriceListPage = () => {
           className="pos-btn pos-btn-primary"
           style={{ height: 32, fontSize: "12.5px", padding: "0 14px" }}
         >
-          <i className="bi bi-plus-lg" style={{ fontSize: 14 }} />
+          <Icon name="plus-lg" style={{ fontSize: 14 }} />
           {__("New item price")}
         </Link>
       </div>

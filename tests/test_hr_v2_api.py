@@ -100,10 +100,26 @@ class MonthTest(unittest.TestCase):
 		self.assertTrue(self.m.is_late("2026-12-10 08:31:00", start))
 		self.assertFalse(self.m.is_late("2026-12-10 09:00:00", None))
 
-	def test_team_needs_manager(self):
+	def test_late_uses_hrms_shift_and_grace(self):
+		row = frappe_stub._dict(time="2026-12-10 08:40:00", shift="Normal", shift_start="2026-12-10 08:30:00")
+		self.frappe.db.get_value = lambda doctype, name, field, *a, **k: 15 if field == "late_entry_grace_period" else None
+		self.assertFalse(self.m.checkin_late(row, None, {}))  # 10 min late, 15 min grace
+		self.assertTrue(self.m.checkin_late(frappe_stub._dict(row, time="2026-12-10 08:46:00"), None, {}))
+		start = dt.timedelta(hours=8, minutes=30)  # no shift found by HRMS: the employee's shift start
+		self.assertTrue(self.m.checkin_late(frappe_stub._dict(time="2026-12-10 08:31:00"), start, {}))
+
+	def test_team_follows_reports_to(self):
+		boss = frappe_stub._dict(lft=1, rgt=10)
+		self.frappe.db.get_value = lambda doctype, filters, fields, *a, **k: boss if doctype == "Employee" else None
+		calls = []
+		self.frappe.get_all = lambda doctype, filters=None, pluck=None, **kw: calls.append(filters) or (["E-2", "E-3"] if pluck else [])
+		self.assertTrue(self.m.can_see_team())
+		self.assertEqual(calls[0]["lft"], [">", 1])
+		self.assertEqual(calls[0]["rgt"], ["<", 10])
+		self.frappe.db.get_value = lambda *a, **k: None  # no Employee, no reports, no HR role
 		with self.assertRaises(self.frappe.PermissionError):
 			self.m.team()
-		self.frappe.roles = ["Employee", "Manager"]
+		self.frappe.roles = ["Employee", "HR User"]
 		self.assertTrue(self.m.can_see_team())
 
 
