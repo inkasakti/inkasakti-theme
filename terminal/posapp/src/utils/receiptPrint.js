@@ -1,4 +1,4 @@
-import { imageToEscPos, textToEscPos } from "./escpos.js";
+import { fastLogoLayout, imageToEscPos, textToEscPos } from "./escpos.js";
 
 // Setelan printer disimpan per perangkat: tablet kasir dan HP admin bisa memakai printer berbeda.
 const STORAGE_KEY = "ik-pos-printer";
@@ -160,20 +160,25 @@ const printBluetooth = async (html, paper) => {
 	await writePrinterBytes(output, imageToEscPos(data, canvas.width, canvas.height));
 };
 
-const loadFastLogo = async (image) => {
+const loadFastLogo = async (image, companyName) => {
 	if (!image) return null;
 	try {
 		await image.decode();
 		if (!image.naturalWidth || !image.naturalHeight) return null;
-		// Hanya logo dirasterisasi. Batasi ukurannya agar transfer Bluetooth tetap singkat.
-		const scale = Math.min(64 / image.naturalWidth, 48 / image.naturalHeight, 1);
-		const width = Math.max(1, Math.round(image.naturalWidth * scale));
-		const height = Math.max(1, Math.round(image.naturalHeight * scale));
+		const source = document.createElement("canvas");
+		const sample = Math.min(1, 256 / Math.max(image.naturalWidth, image.naturalHeight));
+		source.width = Math.max(1, Math.round(image.naturalWidth * sample));
+		source.height = Math.max(1, Math.round(image.naturalHeight * sample));
+		const sourceContext = source.getContext("2d");
+		sourceContext.drawImage(image, 0, 0, source.width, source.height);
+		const layout = fastLogoLayout(sourceContext.getImageData(0, 0, source.width, source.height), companyName);
+		if (!layout) return null;
+		const { left, top, sourceWidth, sourceHeight, width, height } = layout;
 		const canvas = document.createElement("canvas");
 		canvas.width = Math.ceil(width / 8) * 8;
 		canvas.height = height;
 		const context = canvas.getContext("2d");
-		context.drawImage(image, (canvas.width - width) / 2, 0, width, height);
+		context.drawImage(source, left, top, sourceWidth, sourceHeight, Math.floor((canvas.width - width) / 2), 0, width, height);
 		return context.getImageData(0, 0, canvas.width, canvas.height);
 	} catch {
 		return null;
@@ -192,7 +197,8 @@ const printBluetoothText = async (frame, paper, fastLogo) => {
 			bold: block.classList.contains("catatan-tebal"),
 		}))
 		.filter(({ text }) => text);
-	const logo = fastLogo ? await loadFastLogo(receipt.querySelector("img")) : null;
+	const companyName = receipt.querySelector(".nama")?.textContent || "";
+	const logo = fastLogo ? await loadFastLogo(receipt.querySelector("img"), companyName) : null;
 	await writePrinterBytes(output, textToEscPos(sections, logo), { fast: true });
 };
 
