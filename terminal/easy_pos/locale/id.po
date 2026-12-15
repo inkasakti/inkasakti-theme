@@ -3648,3 +3648,6 @@ msgstr "Lunas paling lambat"
 
 msgid "Remaining (receivable)"
 msgstr "Sisa (piutang)"
+
+msgid "A pricing rule in this cart can't be calculated offline, so the total shown may be wrong. Payment is on hold until you reconnect — you can still save the cart as a draft."
+msgstr "Ada aturan harga di keranjang ini yang tidak bisa dihitung saat offline, jadi totalnya mungkin salah. Pembayaran ditahan sampai koneksi kembali. Keranjang tetap bisa disimpan sebagai draf."
