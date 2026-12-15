@@ -27,3 +27,19 @@ test("fast mode keeps a small logo and centers the invoice note without rasteriz
 	assert.ok(raw.includes("\x1ba\x00TOTAL Rp 387.000\n\x1ba\x01Catatan\nKirim sore\nTerima kasih\n"));
 	assert.ok(bytes.length < 1000);
 });
+
+test("uses bold only for the selected receipt section", () => {
+	const bytes = textToEscPos([
+		{ text: "Catatan\nKirim sore", center: true, bold: true },
+		{ text: "Terima kasih", center: true },
+	]);
+	assert.ok(new TextDecoder().decode(bytes).includes("\x1ba\x01\x1bE\x01Catatan\nKirim sore\n\x1bE\x00Terima kasih\n"));
+});
+
+test("prints yellow logo pixels while preserving white and transparency", () => {
+	const data = new Uint8ClampedArray([255, 204, 0, 255, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 255]);
+	const pixels = new Uint8ClampedArray(32);
+	pixels.set(data);
+	const bytes = textToEscPos([{ text: "Struk" }], { data: pixels, width: 8, height: 1 });
+	assert.equal(bytes[13], 0b10010000);
+});
