@@ -473,7 +473,7 @@ msgstr "Kembalian"
 
 #: posapp/src/components/InvoicePay/index.jsx:485
 msgid "Change to Return"
-msgstr "Ubah menjadi retur"
+msgstr "Kembalian"
 
 #: posapp/src/pages/LoginPage.jsx:69
 msgid "Checkout that keeps up during rush hour"
