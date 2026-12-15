@@ -6,6 +6,13 @@ const METHOD = "/api/method/inkasakti_theme.pos_receipt";
 export const fetchReceipt = (name) =>
 	axios.get(`${METHOD}.get_receipt`, { params: { name } }).then((response) => response.data.message);
 
+const SETTLE = "/api/method/inkasakti_theme.pos_payment.settle";
+
+export const fetchSettlement = (name) =>
+	axios.get(`${SETTLE}.get_settlement`, { params: { name } }).then((response) => response.data.message);
+
+export const postSettlement = (data) => axios.post(`${SETTLE}.settle`, data).then((response) => response.data.message);
+
 export const fetchReceiptSettings = () =>
 	axios.get(`${METHOD}.get_receipt_settings`).then((response) => response.data.message);
 

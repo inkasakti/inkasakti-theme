@@ -6,6 +6,8 @@ from html import escape
 import frappe
 from frappe.utils import cint, flt
 
+from inkasakti_theme.pos_payment.settle import outstanding_of
+
 DOCTYPE = "Inkasakti POS Settings"
 # (field, nilai awal)
 CHECKS = {
@@ -91,7 +93,7 @@ def status_of(doc) -> str:
 		return "DIBATALKAN"
 	if cint(doc.get("is_return")):
 		return "RETUR"
-	return "BELUM LUNAS" if flt(doc.get("outstanding_amount")) > 0 else "LUNAS"
+	return "BELUM LUNAS" if outstanding_of(doc) > 0 else "LUNAS"
 
 
 def render(doc, settings, company=None, kasir="", later_payments=()) -> str:
@@ -190,7 +192,9 @@ def render(doc, settings, company=None, kasir="", later_payments=()) -> str:
 
 	# Riwayat pembayaran: saat checkout, lalu pelunasan lewat Payment Entry
 	paid = [(waktu, p.get("mode_of_payment"), p.get("amount")) for p in doc.get("payments") or [] if flt(p.get("amount"))]
-	paid += [(str(p["date"]), p["mode"], p["amount"]) for p in later_payments]
+	for p in later_payments:
+		fee = f" (+ biaya {number(p['fee'])})" if flt(p.get("fee")) else ""
+		paid.append((str(p["date"]), f"{p['mode']}{fee}", p["amount"]))
 	if paid:
 		rows = "".join(
 			row(f"<b>{escape(when)}</b>", f"<b>{brand}</b>") + row(escape(mode or ""), money(amount)) for when, mode, amount in paid
@@ -219,8 +223,11 @@ def ik_struk(doc) -> str:
 		fields=["parent", "allocated_amount"],
 		order_by="creation asc",
 	):
-		entry = frappe.db.get_value("Payment Entry", ref.get("parent"), ["posting_date", "mode_of_payment"], as_dict=True)
-		later.append({"date": entry.get("posting_date"), "mode": entry.get("mode_of_payment") or ref.get("parent"), "amount": ref.get("allocated_amount")})
+		entry = frappe.db.get_value("Payment Entry", ref.get("parent"), ["posting_date", "mode_of_payment", "custom_ik_biaya"], as_dict=True)
+		later.append({
+			"date": entry.get("posting_date"), "mode": entry.get("mode_of_payment") or ref.get("parent"),
+			"amount": ref.get("allocated_amount"), "fee": entry.get("custom_ik_biaya"),
+		})
 	return render(doc, load_settings(), company, kasir, later)
 
 
@@ -233,7 +240,7 @@ def _require_pos_user():
 def get_receipt(name: str) -> dict:
 	doc = frappe.get_doc("Sales Invoice", name)
 	doc.check_permission("print")
-	return {"html": ik_struk(doc), "customer_name": doc.get("customer_name")}
+	return {"html": ik_struk(doc), "customer_name": doc.get("customer_name"), "outstanding": outstanding_of(doc)}
 
 
 @frappe.whitelist(methods=["GET"])

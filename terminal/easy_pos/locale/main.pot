@@ -3591,3 +3591,63 @@ msgstr ""
 
 msgid "Add to cart"
 msgstr ""
+
+msgid "A pricing rule in this cart can't be calculated offline, so the total shown may be wrong. Payment is on hold until you reconnect — you can still save the cart as a draft."
+msgstr ""
+
+msgid "Add coupon"
+msgstr ""
+
+msgid "Add note"
+msgstr ""
+
+msgid "Coupon"
+msgstr ""
+
+msgid "Edit note"
+msgstr ""
+
+msgid "Enter the coupon code from the customer."
+msgstr ""
+
+msgid "No price yet"
+msgstr ""
+
+msgid "Open a shift to see prices"
+msgstr ""
+
+msgid "Order note"
+msgstr ""
+
+msgid "Partial payment (down payment)"
+msgstr ""
+
+msgid "Payment must cover the full total. Turn on Allow Partial Payment in the POS Profile to take a down payment."
+msgstr ""
+
+msgid "Pembaruan POS Inkasakti tersedia."
+msgstr ""
+
+msgid "Remaining (receivable)"
+msgstr ""
+
+msgid "Save Down Payment"
+msgstr ""
+
+msgid "Save note"
+msgstr ""
+
+msgid "Saved on the invoice."
+msgstr ""
+
+msgid "Settle by"
+msgstr ""
+
+msgid "The remaining {amount} is recorded as the customer's receivable. Collect it later with Lunasi Piutang on the receipt page."
+msgstr ""
+
+msgid "The settle-by date can't be before today."
+msgstr ""
+
+msgid "e.g. deliver in the afternoon, call before arriving"
+msgstr ""

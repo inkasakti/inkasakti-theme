@@ -105,7 +105,12 @@ const ClosingModal = ({ onConfirm, onClose }) => {
             const diff = editable ? counted - (row.closing_amount ?? 0) : 0;
             return (
               <div className="closing-row" key={idx}>
-                <div className="closing-row-title">{tData(row.mode_of_payment)}</div>
+                <div className="closing-row-title">
+                  {tData(row.mode_of_payment)}
+                  {row.receivables_collected > 0 && (
+                    <small className="d-block fw-normal">Termasuk pelunasan piutang {formatAmount(row.receivables_collected)}</small>
+                  )}
+                </div>
                 <div className="closing-row-figures">
                   <div className="closing-figure">
                     <div className="closing-figure-label">{__("Opening")}</div>

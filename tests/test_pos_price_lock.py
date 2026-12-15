@@ -67,6 +67,22 @@ class PaymentTotalsTest(unittest.TestCase):
 		closing.get_payments.assert_called_once_with([{**row, "doctype": "Sales Invoice"}])
 
 
+class ClosingWithSettlementsTest(unittest.TestCase):
+	def test_collected_receivables_join_the_expected_amount(self):
+		pos = load([])
+		D = frappe_stub._dict
+		shift = types.SimpleNamespace(check_permission=lambda p: None, get=lambda key: [D(mode_of_payment="Cash", opening_amount=100)])
+		profile = D(payments=[D(mode_of_payment="Cash"), D(mode_of_payment="QRIS")])
+		pos.frappe.get_doc = lambda doctype, name: shift if doctype == "EP Opening Entry" else profile
+		pos.frappe.qb = mock.MagicMock()
+		pos._payments_by_mode = lambda condition: [D(mode_of_payment="Cash", amount=500)]
+		pos.frappe.get_meta = lambda doctype: types.SimpleNamespace(get_field=lambda name: True)
+		pos.frappe.get_all = lambda doctype, filters, fields: [
+			D(mode_of_payment="Cash", received_amount=40), D(mode_of_payment="Cash", received_amount=2), D(mode_of_payment="QRIS", received_amount=7)]
+		rows = pos.get_closing_entry({"name": "EP-1", "pos_profile": "Toko"})["details"]
+		self.assertEqual([(r["closing_amount"], r["receivables_collected"]) for r in rows], [(542, 42), (7, 7)])
+
+
 class PriceLockTest(unittest.TestCase):
 	def test_lowered_price_is_refused(self):
 		pos = load([10000])

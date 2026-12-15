@@ -6,18 +6,18 @@ import { updateQueuedInvoice } from "../../engine/outbox";
 import { fetchProfile } from "../../api/POSProfile";
 import usePOSSessionStore from "../../store/posSessionStore";
 import useCartStore from "../../store/cartStore";
-import { Modal, CurrencyField, NumberField, CheckboxField, DateField, ErrorAlert } from "../common";
+import { Modal, NumberField, CheckboxField, DateField, ErrorAlert } from "../common";
 import Icon from "../common/Icon";
 import { roundCurrency } from "../../utils/number";
 import { getServerMessage } from "../../utils/serverError";
 import useCurrencyFormatter from "../../hooks/useCurrencyFormatter";
 import { getLanguage, tData, useTranslation } from "../../translation";
 import { cachedPaymentRules, fetchPaymentRules } from "../../api/PaymentRules";
-import { buildPaymentPayload, computeFees, missingProofs, requiresProof, totalFees } from "../../utils/paymentRules";
+import { buildPaymentPayload, computeFees, missingProofs, totalFees } from "../../utils/paymentRules";
 import { getPrinter } from "../../utils/receiptPrint";
 import useEngineSettingsStore from "../../engine/settingsStore";
 import useConnectivityStore from "../../engine/connectivity";
-import ProofCamera from "./ProofCamera";
+import PaymentRows from "./PaymentRows";
 
 // Today as YYYY-MM-DD in the terminal's own timezone (the earliest settle-by date).
 const localToday = () => {
@@ -72,7 +72,6 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
   // Aturan dari cache perangkat langsung dipakai; server memperbaruinya di latar.
   const [paymentRules, setPaymentRules] = useState(() => cachedPaymentRules().rules);
   const [rulesReady, setRulesReady] = useState(() => cachedPaymentRules().cached);
-  const [cameraFor, setCameraFor] = useState("");
 
   useEffect(() => {
     fetchPaymentRules().then((data) => {
@@ -115,12 +114,8 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
   const totalTagihan = roundCurrency(grandTotal + feeTotal, currencyPrecision);
   const feeFor = (mode) => feeLines.find((line) => line.mode_of_payment === mode)?.biaya || 0;
   const missingProofModes = missingProofs(payments, paymentRules);
-  const paymentRowFor = (mode) => payments.find((row) => row.mode_of_payment === mode);
 
   const formatAmount = (value) => money(value);
-
-  const getPaymentAmount = (mode_of_payment) =>
-    payments.find((row) => row.mode_of_payment === mode_of_payment)?.amount ?? "";
 
   const buildCleanItems = () => [
     ...items.map(
@@ -405,52 +400,13 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
           {__("No payment modes configured for this POS Profile.")}
         </div>
       ) : (
-        <div className="invoice-pay-rows mb-3">
-          {paymentModes.map((row) => (
-            <div className="invoice-pay-row-wrap" key={row.mode_of_payment}>
-              <div className="invoice-pay-row">
-                <div className="invoice-pay-row-label">
-                  {tData(row.mode_of_payment)}
-                </div>
-                <div className="invoice-pay-row-field">
-                  <CurrencyField
-                    className="mb-0"
-                    placeholder="0"
-                    min={0}
-                    value={getPaymentAmount(row.mode_of_payment)}
-                    onChange={(value) => updatePayment(row.mode_of_payment, value === "" ? 0 : value)}
-                  />
-                </div>
-              </div>
-              {feeFor(row.mode_of_payment) > 0 && (
-                <div className="ik-pay-fee">+ biaya {formatAmount(feeFor(row.mode_of_payment))} = {formatAmount((parseFloat(getPaymentAmount(row.mode_of_payment)) || 0) + feeFor(row.mode_of_payment))}</div>
-              )}
-              {requiresProof(row.mode_of_payment, paymentRules) && parseFloat(getPaymentAmount(row.mode_of_payment)) > 0 && (
-                <div className="ik-proof">
-                  {paymentRowFor(row.mode_of_payment)?.custom_ik_bukti_transfer ? (
-                    <>
-                      <img className="ik-proof-thumb" src={paymentRowFor(row.mode_of_payment).custom_ik_bukti_transfer} alt="Bukti transfer" />
-                      <button type="button" className="pos-btn pos-btn-secondary" onClick={() => setCameraFor(row.mode_of_payment)}>Ganti foto</button>
-                    </>
-                  ) : (
-                    <button type="button" className="pos-btn pos-btn-primary" onClick={() => setCameraFor(row.mode_of_payment)}>📷 Foto Bukti</button>
-                  )}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {missingProofModes.length > 0 && (
-        <div className="ik-proof-missing">Ambil foto bukti transfer: {missingProofModes.join(", ")}</div>
-      )}
-
-      {cameraFor && (
-        <ProofCamera
-          modeOfPayment={cameraFor}
-          onUse={(photo) => setPaymentProof(cameraFor, photo)}
-          onClose={() => setCameraFor("")}
+        <PaymentRows
+          modes={paymentModes.map((row) => row.mode_of_payment)}
+          payments={payments}
+          rules={paymentRules}
+          feeLines={feeLines}
+          onAmount={updatePayment}
+          onProof={setPaymentProof}
         />
       )}
 
@@ -461,7 +417,7 @@ const InvoicePay = ({ onClose, grandTotal, taxes, onComplete }) => {
             {__("Partial payment (down payment)")}
           </div>
           <p className="invoice-pay-credit-text">
-            {__("The remaining {amount} is recorded as the customer's receivable. Collect it on delivery, then record it as a Payment Entry.", {
+            {__("The remaining {amount} is recorded as the customer's receivable. Collect it later with Lunasi Piutang on the receipt page.", {
               amount: formatAmount(balanceDue),
             })}
           </p>

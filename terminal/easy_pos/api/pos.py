@@ -71,6 +71,20 @@ def _payments_by_mode(condition) -> list:
 	return get_payments(invoices)
 
 
+def _settlements_by_mode(opening_entry: str) -> dict:
+	"""Receivables collected during the shift (inkasakti_theme/pos_payment/settle.py), per payment mode."""
+	if not frappe.get_meta("Payment Entry").get_field("custom_ep_opening_entry"):
+		return {}
+	totals = {}
+	for entry in frappe.get_all(
+		"Payment Entry",
+		filters={"custom_ep_opening_entry": opening_entry, "docstatus": 1, "payment_type": "Receive"},
+		fields=["mode_of_payment", "received_amount"],
+	):
+		totals[entry.mode_of_payment] = totals.get(entry.mode_of_payment, 0) + flt(entry.received_amount)
+	return totals
+
+
 @frappe.whitelist()
 def get_closing_entry(opening_details: dict) -> dict:
 	open_voucher = frappe.get_doc("EP Opening Entry", opening_details.get("name"))
@@ -83,6 +97,7 @@ def get_closing_entry(opening_details: dict) -> dict:
 	)
 
 	closing_amount_dict = {payment.get("mode_of_payment"): payment.get("amount") for payment in payments}
+	settlements = _settlements_by_mode(opening_details.get("name"))
 	opening_amount_dict = {
 		balance.get("mode_of_payment"): balance.get("opening_amount")
 		for balance in open_voucher.get("balance_details")
@@ -95,12 +110,14 @@ def get_closing_entry(opening_details: dict) -> dict:
 	for payment_row in pos_profile.get("payments"):
 		mode_of_payment = payment_row.get("mode_of_payment")
 		opening_amount = opening_amount_dict.get(mode_of_payment, 0)
-		closing_amount = closing_amount_dict.get(mode_of_payment, 0)
+		settled = settlements.get(mode_of_payment, 0)
+		closing_amount = flt(closing_amount_dict.get(mode_of_payment)) + settled
 		closing_balance.append(
 			{
 				"mode_of_payment": mode_of_payment,
 				"opening_amount": opening_amount,
 				"closing_amount": closing_amount,
+				"receivables_collected": settled,
 				"automatically_calculated": cint(payment_row.get("ep_automatically_calculated", 1)),
 			}
 		)
