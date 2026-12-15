@@ -39,6 +39,21 @@ def install_fields():
 			dict(common, fieldname="custom_ik_biaya_metode", label="Biaya Metode Bayar", fieldtype="Link", options="Mode of Payment", insert_after="description"),
 		],
 	}, update=True)
+	# Pelunasan piutang dari terminal (settle.py). Struk membaca custom_ik_biaya, jadi kolomnya selalu dibuat.
+	create_custom_fields({
+		"Payment Entry": [
+			dict(common, fieldname="custom_kasir_bertugas", label="Kasir Bertugas", fieldtype="Data", insert_after="mode_of_payment"),
+			dict(common, fieldname="custom_ik_biaya", label="Biaya Metode", fieldtype="Currency", options="paid_to_account_currency", insert_after="custom_kasir_bertugas"),
+			dict(common, fieldname="custom_ik_bukti_transfer", label="Bukti Transfer", fieldtype="Attach Image", insert_after="custom_ik_biaya"),
+		],
+	}, update=True)
+	# Shift milik easy_pos: Link-nya menunggu sampai app itu terpasang.
+	if frappe.db.exists("DocType", "EP Opening Entry"):
+		create_custom_fields({
+			"Payment Entry": [
+				dict(common, fieldname="custom_ep_opening_entry", label="EP Opening Entry", fieldtype="Link", options="EP Opening Entry", insert_after="custom_ik_bukti_transfer", search_index=1),
+			],
+		}, update=True)
 
 
 def seed_rules():

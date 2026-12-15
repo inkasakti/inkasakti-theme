@@ -3,9 +3,13 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import Icon from "../components/common/Icon";
 import { ErrorAlert } from "../components/common";
 import ReceiptPaper from "../components/Receipt/ReceiptPaper";
+import SettleModal from "../components/Receipt/SettleModal";
 import { fetchReceipt, receiptPdfUrl } from "../api/Receipt";
 import { bluetoothConnected, getPrinter, printReceipt, receiptImageFile } from "../utils/receiptPrint";
 import { getServerMessage } from "../utils/serverError";
+import useCurrencyFormatter from "../hooks/useCurrencyFormatter";
+import useAuthStore from "../store/authStore";
+import usePOSSessionStore from "../store/posSessionStore";
 
 // Halaman STRUK: dibuka setelah pembayaran (state.autoPrint bila cetak otomatis menyala) atau dari daftar invoice.
 const ReceiptPage = () => {
@@ -13,19 +17,35 @@ const ReceiptPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const frameRef = useRef(null);
+  const money = useCurrencyFormatter();
   const [html, setHtml] = useState("");
+  const [outstanding, setOutstanding] = useState(0);
+  const [settling, setSettling] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [version, setVersion] = useState(0);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // Halaman ini di luar AppLayout: bila dibuka langsung, shift dan format mata uang belum dimuat.
+  const email = useAuthStore((s) => s.user?.email);
+  useEffect(() => {
+    const { hasOpeningEntry, checkOpeningEntry } = usePOSSessionStore.getState();
+    if (!hasOpeningEntry) checkOpeningEntry(email);
+  }, [email]);
 
   useEffect(() => {
     let cancelled = false;
     fetchReceipt(name)
-      .then((data) => !cancelled && setHtml(data.html))
+      .then((data) => {
+        if (cancelled) return;
+        setHtml(data.html);
+        setOutstanding(data.outstanding);
+      })
       .catch((err) => !cancelled && setError(getServerMessage(err) || "Struk tidak bisa dimuat. Periksa koneksi lalu coba lagi."));
     return () => {
       cancelled = true;
     };
-  }, [name]);
+  }, [name, version]);
 
   const run = async (action) => {
     setError("");
@@ -57,6 +77,13 @@ const ReceiptPage = () => {
       return;
     }
     print();
+  };
+
+  const settled = ({ change }) => {
+    setSettling(false);
+    setNotice(change > 0 ? `Pelunasan tersimpan. Kembalian ${money(change)}.` : "Pelunasan tersimpan.");
+    if (getPrinter().autoPrint) navigate(location.pathname, { replace: true, state: { autoPrint: true } });
+    setVersion((value) => value + 1);
   };
 
   const back = () => (location.key === "default" ? navigate("/posapp/invoices") : navigate(-1));
@@ -92,6 +119,7 @@ const ReceiptPage = () => {
 
       <main className="ik-receipt-scroll">
         <ErrorAlert message={error} />
+        {notice && <div className="ik-receipt-notice" role="status">{notice}</div>}
         {html ? (
           <ReceiptPaper html={html} frameRef={frameRef} onReady={handleReady} />
         ) : (
@@ -104,10 +132,20 @@ const ReceiptPage = () => {
       </main>
 
       <footer className="ik-receipt-foot">
-        <button type="button" className="pos-btn pos-btn-primary" onClick={() => navigate("/posapp/terminal")}>
+        <button
+          type="button"
+          className={`pos-btn ${outstanding > 0 ? "pos-btn-secondary" : "pos-btn-primary"}`}
+          onClick={() => navigate("/posapp/terminal")}
+        >
           TRANSAKSI BARU
         </button>
+        {outstanding > 0 && (
+          <button type="button" className="pos-btn pos-btn-primary" onClick={() => setSettling(true)}>
+            LUNASI PIUTANG
+          </button>
+        )}
       </footer>
+      {settling && <SettleModal name={name} onClose={() => setSettling(false)} onDone={settled} />}
     </div>
   );
 };

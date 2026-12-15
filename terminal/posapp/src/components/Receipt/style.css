@@ -88,13 +88,25 @@
   padding: 20px 12px;
 }
 
+.ik-receipt-notice {
+  max-width: 520px;
+  margin: 0 auto 12px;
+  padding: 12px 14px;
+  border-radius: var(--ik-radius-sm);
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+  font-weight: 600;
+}
+
 .ik-receipt-foot {
+  display: flex;
+  gap: 10px;
   flex-shrink: 0;
   padding: 10px 16px calc(10px + var(--safe-bottom, 0px));
 }
 
 .ik-receipt-foot .pos-btn {
-  width: 100%;
+  flex: 1;
   height: 52px;
   font-size: 16px;
   font-weight: 700;
