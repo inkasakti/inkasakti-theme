@@ -24,3 +24,18 @@ export const cartLineFromQuote = (quote, qty) => ({
   qty,
   meta: { custom: { ...quote.spesifikasi, qty }, item_name: quote.item_name || quote.item_code },
 });
+
+// Baris keranjang ber-`custom` dipisah saat bayar: jadi Sales Order; sisanya invoice POS biasa.
+export const splitCart = (items) => ({
+  custom: items.filter((i) => i.custom),
+  ready: items.filter((i) => !i.custom),
+});
+
+// DP minimal = ceil(total x persen / 100) dalam rupiah; hitung dengan bilangan bulat (persen dalam 1/100 %) agar bebas galat float.
+export const dpMinimum = (total, persen) => Math.floor((Math.round(total) * Math.round(persen * 100) + 9999) / 10000);
+
+// Draft asal hanya dikirim bila semua baris custom berasal dari draft yang sama.
+export const quotationOf = (customLines) => {
+  const first = customLines[0]?.quotation || "";
+  return first && customLines.every((l) => l.quotation === first) ? first : "";
+};

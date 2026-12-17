@@ -1,0 +1,151 @@
+import { useEffect, useState } from "react";
+import { Modal, CurrencyField, SelectField, CheckboxField } from "../common";
+import { useTranslation } from "../../translation";
+import { createOrder, getCheckoutSettings } from "../../api/CustomOrder";
+import { fetchProfile } from "../../api/POSProfile";
+import usePOSSessionStore from "../../store/posSessionStore";
+import useCartStore from "../../store/cartStore";
+import useCurrencyFormatter from "../../hooks/useCurrencyFormatter";
+import { splitCart, dpMinimum, quotationOf } from "../../utils/customOrder";
+import { getServerMessage } from "../../utils/serverError";
+import { toastSuccess } from "../../store/toastStore";
+
+// Baris custom dibayar sebagai Sales Order + DP (bukan invoice POS). Server yang menghitung ulang harga dan menegakkan aturan DP;
+// angka di sini hanya default dan pencegah salah ketik.
+const CustomCheckoutModal = ({ onClose, onDone }) => {
+  const { __ } = useTranslation();
+  const money = useCurrencyFormatter();
+  const openingDetail = usePOSSessionStore((s) => s.openingDetail);
+  const items = useCartStore((s) => s.items);
+  const customer = useCartStore((s) => s.customer);
+  const couponCode = useCartStore((s) => s.couponCode);
+  const kasir = useCartStore((s) => s.fulfillment.custom_kasir_bertugas);
+  const { custom, ready } = splitCart(items);
+  const total = Math.round(custom.reduce((sum, line) => sum + line.amount, 0));
+
+  const [cfg, setCfg] = useState(null);
+  const [modes, setModes] = useState([]);
+  const [mode, setMode] = useState("");
+  const [dp, setDp] = useState(0);
+  const [perjanjian, setPerjanjian] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    Promise.all([getCheckoutSettings(), fetchProfile(openingDetail.pos_profile)])
+      .then(([settings, profile]) => {
+        const names = (profile?.payments ?? []).map((row) => row.mode_of_payment);
+        setCfg(settings);
+        setModes(names);
+        setMode(names[0] ?? "");
+        setDp(dpMinimum(total, settings.dp_persen));
+      })
+      .catch((e) => setError(getServerMessage(e) || __("Failed to load checkout settings")));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openingDetail.pos_profile]);
+
+  const minimum = cfg ? dpMinimum(total, cfg.dp_persen) : 0;
+  const needPerjanjian = !!cfg && total > cfg.batas_perjanjian;
+  const dpAmount = Math.round(Number(dp) || 0);
+  const dpProblem = !cfg
+    ? ""
+    : dpAmount <= 0
+      ? __("Down payment must be more than 0.")
+      : dpAmount > total
+        ? __("Down payment cannot exceed the total.")
+        : dpAmount < minimum && !cfg.boleh_dp_kurang
+          ? __("Minimum down payment is {amount}.", { amount: money(minimum) })
+          : "";
+  const canSubmit = !!cfg && !!mode && !dpProblem && (!needPerjanjian || perjanjian) && !pending;
+
+  const submit = async () => {
+    if (!canSubmit) return;
+    setPending(true);
+    setError("");
+    try {
+      const { sales_order } = await createOrder({
+        customer,
+        lines: custom.map((line) => ({ spec: line.custom, qty: line.qty })),
+        dp: { mode_of_payment: mode, amount: dpAmount },
+        perjanjian: perjanjian ? 1 : 0,
+        coupon_code: couponCode || null,
+        kasir_bertugas: kasir || null,
+        opening_entry: openingDetail.name,
+        quotation: quotationOf(custom) || null,
+      });
+      useCartStore.setState((s) => ({ items: s.items.filter((i) => !i.custom) }));
+      toastSuccess(__("Sales Order {name} created", { name: sales_order }));
+      onDone(ready.length > 0);
+    } catch (e) {
+      setError(getServerMessage(e) || __("Failed to create custom order"));
+      setPending(false);
+    }
+  };
+
+  return (
+    <Modal
+      title={__("Custom order")}
+      subtitle={__("Custom items are paid as a Sales Order with a down payment.")}
+      onClose={pending ? undefined : onClose}
+      footer={
+        <>
+          <button type="button" className="pos-btn pos-btn-secondary" disabled={pending} onClick={onClose}>
+            {__("Cancel")}
+          </button>
+          <button type="button" className="pos-btn pos-btn-primary" disabled={!canSubmit} onClick={submit}>
+            {pending ? __("Saving…") : __("Create order and pay down payment")}
+          </button>
+        </>
+      }
+    >
+      <ul className="list-unstyled mb-2">
+        {custom.map((line) => (
+          <li key={line.custom_line_id} className="d-flex justify-content-between" style={{ fontSize: 13 }}>
+            <span>
+              {line.item_name || line.item_code} × {line.qty}
+              {line.custom?.konfigurasi ? ` (${line.custom.konfigurasi})` : ""}
+            </span>
+            <span>{money(line.amount)}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="d-flex justify-content-between fw-semibold mb-3">
+        <span>{__("Total")}</span>
+        <span>{money(total)}</span>
+      </div>
+      {ready.length > 0 && (
+        <p className="text-muted" style={{ fontSize: 12 }}>
+          {__("Ready stock items stay in the cart and are paid next.")}
+        </p>
+      )}
+      {cfg && (
+        <>
+          <SelectField
+            label={__("Payment method")}
+            value={mode}
+            onChange={setMode}
+            options={modes}
+            disabled={pending}
+          />
+          <CurrencyField
+            label={__("Down payment")}
+            value={dp}
+            onChange={setDp}
+            disabled={pending}
+            error={dpProblem}
+            help={cfg.boleh_dp_kurang ? undefined : __("Minimum down payment is {amount}.", { amount: money(minimum) })}
+          />
+          <CheckboxField
+            label={needPerjanjian ? __("Written agreement made (required)") : __("Written agreement made")}
+            checked={perjanjian}
+            onChange={setPerjanjian}
+            disabled={pending}
+          />
+        </>
+      )}
+      {error && <div className="text-danger mt-2" role="alert" style={{ fontSize: 13 }}>{error}</div>}
+    </Modal>
+  );
+};
+
+export default CustomCheckoutModal;

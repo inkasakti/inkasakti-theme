@@ -199,3 +199,20 @@ class ModalTests(unittest.TestCase):
 
 	def test_modal_none_without_price(self):
 		self.assertIsNone(setup().compute(dipan())["modal"])
+
+
+class CheckoutSettingsTests(unittest.TestCase):
+	def _api(self, roles, peran):
+		api = setup(roles=roles)
+		frappe_stub.FRAPPE.get_cached_doc("Inkasakti Custom Settings").update(
+			dp_persen=50, batas_perjanjian=5000000, peran_dp_kurang=[D(role=r) for r in peran]
+		)
+		return api
+
+	def test_checkout_settings(self):
+		out = self._api(("Kasir POS",), ("Sales Manager",)).get_checkout_settings()
+		self.assertEqual(out, {"dp_persen": 50, "batas_perjanjian": 5000000, "boleh_dp_kurang": False})
+
+	def test_checkout_settings_dp_kurang_role(self):
+		out = self._api(("Sales Manager",), ("Sales Manager",)).get_checkout_settings()
+		self.assertTrue(out["boleh_dp_kurang"])

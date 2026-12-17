@@ -273,6 +273,17 @@ def quote(spec):
 # Draft, Sales Order + DP, dan pembatalan: logika di orders.py.
 
 
+@frappe.whitelist()
+def get_checkout_settings() -> dict:
+	"""Pengaturan untuk modal bayar di keranjang; server tetap yang memberlakukan aturan DP."""
+	cfg = settings.load()
+	return {
+		"dp_persen": cfg.dp_persen,
+		"batas_perjanjian": cfg.batas_perjanjian,
+		"boleh_dp_kurang": settings.user_has_any_role(cfg.peran_dp_kurang),
+	}
+
+
 @frappe.whitelist(methods=["POST"])
 def save_draft(lines: list, customer: str, quotation: str | None = None) -> str:
 	return orders.save_draft(lines, customer, quotation)

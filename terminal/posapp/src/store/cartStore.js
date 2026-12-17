@@ -60,12 +60,12 @@ const useCartStore = create((set, get) => ({
 		const existingItem =
 			!isSerialOrBatchTracked &&
 			items.find(
-				(item) => item.item_code === item_code && !item.has_serial_no && !item.has_batch_no
+				(item) => item.item_code === item_code && !item.custom && !item.has_serial_no && !item.has_batch_no
 			);
 		const addedQty = isSerialOrBatchTracked ? 1 : qty;
 		const updatedItems = existingItem
 			? items.map((item) =>
-					item.item_code === item_code && !item.has_serial_no && !item.has_batch_no
+					item.item_code === item_code && !item.custom && !item.has_serial_no && !item.has_batch_no
 						? {
 								...item,
 								item_name: meta.item_name || item.item_name,
@@ -137,6 +137,7 @@ const useCartStore = create((set, get) => ({
 					rate,
 					amount: flt(qty * rate, precision),
 					custom: meta.custom,
+					custom_line_id: crypto.randomUUID(),
 					quotation: meta.quotation ?? "",
 					has_serial_no: false,
 					has_batch_no: false,
@@ -191,7 +192,7 @@ const useCartStore = create((set, get) => ({
 		const nextQty = Math.max(qty, 1);
 		set({
 			items: get().items.map((item) =>
-				item.item_code === item_code && !item.has_serial_no && !item.has_batch_no
+				item.item_code === item_code && !item.custom && !item.has_serial_no && !item.has_batch_no
 					? { ...item, qty: nextQty, amount: flt(nextQty * item.rate, precision) }
 					: item
 			),
@@ -205,7 +206,7 @@ const useCartStore = create((set, get) => ({
 	removeLastItemByCode: (item_code) => {
 		const items = get().items;
 		const lastIndex = items.reduce(
-			(acc, item, i) => (item.item_code === item_code ? i : acc),
+			(acc, item, i) => (item.item_code === item_code && !item.custom ? i : acc),
 			-1
 		);
 		if (lastIndex === -1) return;
@@ -228,7 +229,8 @@ const useCartStore = create((set, get) => ({
 		set((state) => ({
 			items: state.items.map((item) => {
 				const p = priced.get(item.item_code);
-				if (!p || p.error) return item;
+				// Harga baris custom dari server custom_order; aturan harga tidak boleh menimpanya.
+				if (item.custom || !p || p.error) return item;
 				const rate = p.rate ?? item.rate;
 				return {
 					...item,

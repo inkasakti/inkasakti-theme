@@ -19,6 +19,9 @@ import db from "../../engine/db";
 import InvoicePay from "../InvoicePay";
 import NewCustomerModal from "../Customer/NewCustomerModal";
 import DraftPickerModal from "./DraftPickerModal";
+import CustomCheckoutModal from "./CustomCheckoutModal";
+import { splitCart } from "../../utils/customOrder";
+import { toastError } from "../../store/toastStore";
 import { LinkField, TextField, SelectField, NumberField, CurrencyField, AlertModal, Modal } from "../common";
 import { flt, roundCurrency } from "../../utils/number";
 import useCustomerDisplayBroadcaster from "../../hooks/useCustomerDisplayBroadcaster";
@@ -104,6 +107,7 @@ const Cart = ({ onSaleComplete }) => {
   // Mobile number of the selected customer, kept with whose it is so a customer switch never shows the old one.
   const [mobileOf, setMobileOf] = useState({ customer: "", mobile: "" });
   const [payInvoice, setPayInvoice] = useState(false);
+  const [customCheckout, setCustomCheckout] = useState(false);
   const [expandedIndex, setExpandedIndex] = useState(null);
   const [showDraftPicker, setShowDraftPicker] = useState(false);
   const [showNewCustomer, setShowNewCustomer] = useState(false);
@@ -273,6 +277,10 @@ const Cart = ({ onSaleComplete }) => {
     }
     if (cartItems.length < 1) {
       setValidationError(__("Please add at least one item to the cart"));
+      return;
+    }
+    if (splitCart(cartItems).custom.length) {
+      toastError(__("Save custom drafts from the Custom page."));
       return;
     }
     setSaveDraft(true);
@@ -581,8 +589,14 @@ const Cart = ({ onSaleComplete }) => {
 
                           <div className="cart-line-info">
                             <div className="cart-line-name" dir="auto" title={itemName}>
+                              {item.custom && <span className="pos-badge pos-badge-warning me-1">{__("Custom")}</span>}
                               {itemName}
                             </div>
+                            {item.custom && (item.custom.konfigurasi || item.custom.warna) && (
+                              <div className="cart-line-meta" dir="auto">
+                                {[item.custom.konfigurasi, item.custom.warna].filter(Boolean).join(" · ")}
+                              </div>
+                            )}
                             <div className="cart-line-meta">
                               {__("{rate} each", { rate: formatAmount(item.rate) })}
                               <Icon name={`chevron-${expanded ? "up" : "down"}`} />
@@ -630,7 +644,7 @@ const Cart = ({ onSaleComplete }) => {
                           <div className="cart-line-detail">
                             <div style={{ minWidth: 110 }}>
                               <div className="cart-detail-label">{__("Rate")}</div>
-                              {allowRateChange ? (
+                              {allowRateChange && !item.custom ? (
                                 <CurrencyField
                                   size="sm"
                                   className="cart-detail-input"
@@ -946,6 +960,7 @@ const Cart = ({ onSaleComplete }) => {
                 address: fulfillment.shipping_address_name,
               });
               if (problem) return setValidationError(problem);
+              if (splitCart(cartItems).custom.length) return setCustomCheckout(true);
               sendPaymentStatus({ status: "processing", grandTotal });
               setPayInvoice(true);
             }}>
@@ -971,6 +986,21 @@ const Cart = ({ onSaleComplete }) => {
           onComplete={(details) => {
             sendInvoiceComplete(details);
             onSaleComplete?.();
+          }}
+        />
+      )}
+
+      {customCheckout && (
+        <CustomCheckoutModal
+          onClose={() => setCustomCheckout(false)}
+          onDone={(hasReady) => {
+            setCustomCheckout(false);
+            if (hasReady) {
+              setPayInvoice(true); // grandTotal sudah tanpa baris custom pada render berikutnya
+            } else {
+              clearCart();
+              onSaleComplete?.();
+            }
           }}
         />
       )}

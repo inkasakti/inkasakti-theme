@@ -280,6 +280,22 @@ class CreateOrderTests(unittest.TestCase):
 		submits = [e for e in frappe.log if e[0] == "submit"]
 		self.assertEqual([e[1] for e in submits], ["Quotation", "Sales Order", "Payment Entry"])
 
+	def test_quotation_changed_items_rejected(self):
+		api, orders, frappe = setup()
+		name = api.save_draft([{"spec": sofa(), "qty": 1}], "Budi")
+		for lines in ([{"spec": dipan(), "qty": 1}], [{"spec": sofa(), "qty": 1}, {"spec": sofa(), "qty": 1}]):
+			with self.subTest(n=len(lines)), self.assertRaises(frappe_stub.ValidationError) as cm:
+				api.create_order(payload(lines=lines, quotation=name))
+			self.assertIn("Draft sudah berubah", str(cm.exception))
+		self.assertEqual(frappe.store[("Quotation", name)]["docstatus"], 0)
+
+	def test_quotation_qty_change_allowed(self):
+		api, orders, frappe = setup()
+		name = api.save_draft([{"spec": sofa(), "qty": 1}], "Budi")
+		out = api.create_order(payload(amount=9723000, lines=[{"spec": sofa(), "qty": 2}], quotation=name))
+		self.assertEqual(frappe.store[("Quotation", name)]["items"][0]["qty"], 2)
+		self.assertTrue(out["sales_order"])
+
 	def test_quotation_other_customer_rejected(self):
 		api, orders, frappe = setup()
 		name = api.save_draft([{"spec": sofa(), "qty": 1}], "Budi")

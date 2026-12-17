@@ -1,7 +1,7 @@
 // Util halaman Custom di terminal (terminal/posapp/src/utils/customOrder.js). Harga tidak dihitung di klien.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseSets, bahanTabs, cartLineFromQuote } from "../../terminal/posapp/src/utils/customOrder.js";
+import { parseSets, bahanTabs, cartLineFromQuote, splitCart, dpMinimum, quotationOf } from "../../terminal/posapp/src/utils/customOrder.js";
 
 test("parseSets splits sets into seat counts", () => {
 	assert.deepEqual(parseSets("221 211"), [[2, 2, 1], [2, 1, 1]]);
@@ -50,4 +50,27 @@ test("cartLineFromQuote uses server unit_total and carries the spec", () => {
 
 test("cartLineFromQuote falls back to item_code for the name", () => {
 	assert.equal(cartLineFromQuote({ item_code: "A", unit_total: 1, spesifikasi: {} }, 1).meta.item_name, "A");
+});
+
+test("splitCart separates custom rows from ready stock", () => {
+	const items = [{ item_code: "A", custom: { x: 1 } }, { item_code: "B" }, { item_code: "C", custom: { x: 2 } }];
+	const { custom, ready } = splitCart(items);
+	assert.deepEqual(custom.map((i) => i.item_code), ["A", "C"]);
+	assert.deepEqual(ready.map((i) => i.item_code), ["B"]);
+	assert.deepEqual(splitCart([]), { custom: [], ready: [] });
+});
+
+test("dpMinimum rounds up to whole rupiah", () => {
+	assert.equal(dpMinimum(9723000, 50), 4861500);
+	assert.equal(dpMinimum(9723001, 50), 4861501);
+	assert.equal(dpMinimum(9723000, 33.33), 3240676);
+	assert.equal(dpMinimum(1000000, 30), 300000); // 1000000*0.3 float-safe
+	assert.equal(dpMinimum(0, 50), 0);
+});
+
+test("quotationOf returns the shared quotation or empty", () => {
+	assert.equal(quotationOf([{ quotation: "Q1" }, { quotation: "Q1" }]), "Q1");
+	assert.equal(quotationOf([{ quotation: "Q1" }, { quotation: "Q2" }]), "");
+	assert.equal(quotationOf([{ quotation: "Q1" }, { quotation: "" }]), "");
+	assert.equal(quotationOf([]), "");
 });

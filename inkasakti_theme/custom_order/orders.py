@@ -322,6 +322,8 @@ def create_order(payload):
 				frappe.throw(_("Draft {0} milik pelanggan lain.").format(q.name))
 			if q.get("valid_till") and getdate(q.get("valid_till")) < getdate(today):
 				frappe.throw(_("Draft {0} sudah kedaluwarsa. Simpan ulang draft lalu buat pesanan lagi.").format(q.name))
+			if [r.get("item_code") for r in q.get("items") or []] != [l["item_code"] for l in lines]:
+				frappe.throw(_("Draft sudah berubah. Simpan ulang draft dari halaman Custom."))
 			q.set("items", [dict(line) for line in lines])
 			_sudo(q).save()
 			q.submit()

@@ -3779,3 +3779,63 @@ msgstr ""
 #: posapp/src/pages/CustomOrderPage.jsx
 msgid "Width (cm)"
 msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Failed to load checkout settings"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Down payment must be more than 0."
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Down payment cannot exceed the total."
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Minimum down payment is {amount}."
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Sales Order {name} created"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Failed to create custom order"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Custom order"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Custom items are paid as a Sales Order with a down payment."
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Create order and pay down payment"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Ready stock items stay in the cart and are paid next."
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Payment method"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Down payment"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Written agreement made (required)"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Written agreement made"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Save custom drafts from the Custom page."
+msgstr ""

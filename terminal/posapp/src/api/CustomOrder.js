@@ -13,3 +13,4 @@ export const loadDraft = (name) => get("load_draft", { quotation: name });
 export const createOrder = (payload) => post("create_order", { payload });
 export const cancelOrder = (salesOrder, penyebab, modeOfPayment = null) =>
   post("cancel_custom_order", { sales_order: salesOrder, penyebab, mode_of_payment: modeOfPayment });
+export const getCheckoutSettings = () => get("get_checkout_settings");
