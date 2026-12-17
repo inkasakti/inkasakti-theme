@@ -1,0 +1,209 @@
+item_code,item_name,item_group,stock_uom,is_stock_item,has_variants,variant_of,attributes.attribute,attributes.attribute_value
+KAIN-KIMMY,Kain Kimmy,Kain,Meter,1,1,,Colour,
+KULIT-CLIO,Kulit Clio,Kulit,Meter,1,1,,Colour,
+KULIT-CLIO-01,Kulit Clio Snow White,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Snow White
+KULIT-CLIO-02,Kulit Clio Broken White,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Broken White
+KULIT-CLIO-03,Kulit Clio Cream,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Cream
+KULIT-CLIO-04,Kulit Clio Beige,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Beige
+KULIT-CLIO-05,Kulit Clio Khaki,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Khaki
+KULIT-CLIO-06,Kulit Clio Cappuccino,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Cappuccino
+KULIT-CLIO-07,Kulit Clio Sepia,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Sepia
+KULIT-CLIO-08,Kulit Clio Grey,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Grey
+KULIT-CLIO-09,Kulit Clio Taupe,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Taupe
+KULIT-CLIO-10,Kulit Clio Mocha,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Mocha
+KULIT-CLIO-11,Kulit Clio Caramel,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Caramel
+KULIT-CLIO-12,Kulit Clio Chocolate,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Chocolate
+KULIT-CLIO-13,Kulit Clio Black,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Black
+KULIT-CLIO-14,Kulit Clio Charcoal,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Charcoal
+KULIT-CLIO-15,Kulit Clio Canyon,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Canyon
+KULIT-CLIO-16,Kulit Clio Burgundy,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Burgundy
+KULIT-CLIO-17,Kulit Clio Megic Purple,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Megic Purple
+KULIT-CLIO-18,Kulit Clio Disco Blue,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Disco Blue
+KULIT-CLIO-19,Kulit Clio Vector Blue,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Vector Blue
+KULIT-CLIO-20,Kulit Clio Cyan Blue,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Cyan Blue
+KULIT-CLIO-21,Kulit Clio Lolly Green,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Lolly Green
+KULIT-CLIO-22,Kulit Clio Mind,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Mind
+KULIT-CLIO-23,Kulit Clio Green Cannon,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Green Cannon
+KULIT-CLIO-24,Kulit Clio Jasmine Green,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Jasmine Green
+KULIT-CLIO-25,Kulit Clio Lemon,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Lemon
+KULIT-CLIO-26,Kulit Clio Gianoly,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Gianoly
+KULIT-CLIO-27,Kulit Clio Orange,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Orange
+KULIT-CLIO-28,Kulit Clio Hip Hop Red,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Hip Hop Red
+KULIT-CLIO-29,Kulit Clio Hot Pink,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Hot Pink
+KULIT-CLIO-30,Kulit Clio Flaminggo,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Flaminggo
+KULIT-CLIO-31,Kulit Clio Pink Salem,Kulit,Meter,1,0,KULIT-CLIO,Colour,Clio Pink Salem
+KULIT-HUMMER,Kulit Hummer,Kulit,Meter,1,1,,Colour,
+KULIT-HUMMER-01,Kulit Hummer Blue,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Blue
+KULIT-HUMMER-02,Kulit Hummer Black,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Black
+KULIT-HUMMER-03,Kulit Hummer Grey,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Grey
+KULIT-HUMMER-04,Kulit Hummer Light Grey,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Light Grey
+KULIT-HUMMER-05,Kulit Hummer Soft Grey,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Soft Grey
+KULIT-HUMMER-06,Kulit Hummer Savanah,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Savanah
+KULIT-HUMMER-07,Kulit Hummer Green,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Green
+KULIT-HUMMER-08,Kulit Hummer Iguana,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Iguana
+KULIT-HUMMER-09,Kulit Hummer Ivory,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Ivory
+KULIT-HUMMER-10,Kulit Hummer Medium Brown,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Medium Brown
+KULIT-HUMMER-11,Kulit Hummer Light Brown,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Light Brown
+KULIT-HUMMER-12,Kulit Hummer Innova,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Innova
+KULIT-HUMMER-13,Kulit Hummer Mocha,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Mocha
+KULIT-HUMMER-14,Kulit Hummer Medium Grey,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Medium Grey
+KULIT-HUMMER-15,Kulit Hummer White,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer White
+KULIT-HUMMER-16,Kulit Hummer Cream,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Cream
+KULIT-HUMMER-17,Kulit Hummer Tan,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Tan
+KULIT-HUMMER-18,Kulit Hummer Cappucino,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Cappucino
+KULIT-HUMMER-19,Kulit Hummer Brick,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Brick
+KULIT-HUMMER-20,Kulit Hummer Saddle,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Saddle
+KULIT-HUMMER-21,Kulit Hummer Dark Brown,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Dark Brown
+KULIT-HUMMER-22,Kulit Hummer Maroon,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Maroon
+KULIT-HUMMER-23,Kulit Hummer Red,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Red
+KULIT-HUMMER-24,Kulit Hummer Orange,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Orange
+KULIT-HUMMER-25,Kulit Hummer Light Orange,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Light Orange
+KULIT-HUMMER-26,Kulit Hummer Yellow,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Yellow
+KULIT-HUMMER-27,Kulit Hummer Light Yellow,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Light Yellow
+KULIT-HUMMER-28,Kulit Hummer Soft Green,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Soft Green
+KULIT-HUMMER-29,Kulit Hummer Green Tea,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Green Tea
+KULIT-HUMMER-30,Kulit Hummer Light Blue,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Light Blue
+KULIT-HUMMER-31,Kulit Hummer Ocean Blue,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Ocean Blue
+KULIT-HUMMER-32,Kulit Hummer Soft Blue,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Soft Blue
+KULIT-HUMMER-33,Kulit Hummer Light Purple,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Light Purple
+KULIT-HUMMER-34,Kulit Hummer Purple,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Purple
+KULIT-HUMMER-35,Kulit Hummer Dep Purple,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Dep Purple
+KULIT-HUMMER-36,Kulit Hummer Pink,Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Pink
+KULIT-HUMMER-37,Kulit Hummer Pearl (M),Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Pearl (M)
+KULIT-HUMMER-38,Kulit Hummer Gold (M),Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Gold (M)
+KULIT-HUMMER-39,Kulit Hummer Copper (M),Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Copper (M)
+KULIT-HUMMER-40,Kulit Hummer Silver (M),Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Silver (M)
+KULIT-HUMMER-41,Kulit Hummer Dark Silver (M),Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Dark Silver (M)
+KULIT-HUMMER-42,Kulit Hummer Metalik Red (M),Kulit,Meter,1,0,KULIT-HUMMER,Colour,Hummer Metalik Red (M)
+KAIN-BRENTWOOD,Kain Brentwood,Kain,Meter,1,1,,Colour,
+KAIN-BRENTWOOD-222,Kain Brentwood 222 Salt,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 222 Salt
+KAIN-BRENTWOOD-224,Kain Brentwood 224 Canvas,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 224 Canvas
+KAIN-BRENTWOOD-230,Kain Brentwood 230 New Blue,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 230 New Blue
+KAIN-BRENTWOOD-236,Kain Brentwood 236 Sky,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 236 Sky
+KAIN-BRENTWOOD-237,Kain Brentwood 237 Atlantic,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 237 Atlantic
+KAIN-BRENTWOOD-238,Kain Brentwood 238 Navy,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 238 Navy
+KAIN-BRENTWOOD-239,Kain Brentwood 239 Strom,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 239 Strom
+KAIN-BRENTWOOD-241,Kain Brentwood 241 Raven,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 241 Raven
+KAIN-BRENTWOOD-242,Kain Brentwood 242 Titanium,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 242 Titanium
+KAIN-BRENTWOOD-243,Kain Brentwood 243 Marble,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 243 Marble
+KAIN-BRENTWOOD-246,Kain Brentwood 246 Taupe,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 246 Taupe
+KAIN-BRENTWOOD-250,Kain Brentwood 250 Red,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 250 Red
+KAIN-BRENTWOOD-253,Kain Brentwood 253 Sakura,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 253 Sakura
+KAIN-BRENTWOOD-256,Kain Brentwood 256 Lava,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 256 Lava
+KAIN-BRENTWOOD-259,Kain Brentwood 259 Peony,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 259 Peony
+KAIN-BRENTWOOD-260,Kain Brentwood 260 Harvest,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 260 Harvest
+KAIN-BRENTWOOD-267,Kain Brentwood 267 Nectar,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 267 Nectar
+KAIN-BRENTWOOD-273,Kain Brentwood 273 Truffle,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 273 Truffle
+KAIN-BRENTWOOD-274,Kain Brentwood 274 Wood,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 274 Wood
+KAIN-BRENTWOOD-276,Kain Brentwood 276 Almond,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 276 Almond
+KAIN-BRENTWOOD-277,Kain Brentwood 277 Sienna,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 277 Sienna
+KAIN-BRENTWOOD-278,Kain Brentwood 278 Sand,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 278 Sand
+KAIN-BRENTWOOD-284,Kain Brentwood 284 Pesto,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 284 Pesto
+KAIN-BRENTWOOD-285,Kain Brentwood 285 Nori,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 285 Nori
+KAIN-BRENTWOOD-290,Kain Brentwood 290 Granite,Kain,Meter,1,0,KAIN-BRENTWOOD,Colour,Brentwood 290 Granite
+KAIN-HYLOS,Kain Hylos,Kain,Meter,1,1,,Colour,
+KAIN-HYLOS-30,Kain Hylos 30,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 30
+KAIN-HYLOS-40,Kain Hylos 40,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 40
+KAIN-HYLOS-45,Kain Hylos 45,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 45
+KAIN-HYLOS-60,Kain Hylos 60,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 60
+KAIN-HYLOS-080,Kain Hylos 080 Brown,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 080 Brown
+KAIN-HYLOS-83,Kain Hylos 83,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 83
+KAIN-HYLOS-92,Kain Hylos 92,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 92
+KAIN-HYLOS-100,Kain Hylos 100,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 100
+KAIN-HYLOS-101,Kain Hylos 101,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 101
+KAIN-HYLOS-120,Kain Hylos 120 Ocean Blue,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 120 Ocean Blue
+KAIN-HYLOS-125,Kain Hylos 125,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 125
+KAIN-HYLOS-126,Kain Hylos 126,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 126
+KAIN-HYLOS-145,Kain Hylos 145 Canvas,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 145 Canvas
+KAIN-HYLOS-160,Kain Hylos 160 Mid Grey,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 160 Mid Grey
+KAIN-HYLOS-161,Kain Hylos 161,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 161
+KAIN-HYLOS-162,Kain Hylos 162,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 162
+KAIN-HYLOS-180,Kain Hylos 180,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 180
+KAIN-HYLOS-190,Kain Hylos 190,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 190
+KAIN-HYLOS-191,Kain Hylos 191,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 191
+KAIN-HYLOS-220,Kain Hylos 220,Kain,Meter,1,0,KAIN-HYLOS,Colour,Hylos 220
+KAIN-LEGACY,Kain Legacy,Kain,Meter,1,1,,Colour,
+KAIN-RIVOLI,Kain Rivoli,Kain,Meter,1,1,,Colour,
+KAIN-RIVOLI-301,Kain Rivoli 301 Linen,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 301 Linen
+KAIN-RIVOLI-302,Kain Rivoli 302 Tatani,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 302 Tatani
+KAIN-RIVOLI-303,Kain Rivoli 303 Matchadania,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 303 Matchadania
+KAIN-RIVOLI-304,Kain Rivoli 304 Truffle,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 304 Truffle
+KAIN-RIVOLI-305,Kain Rivoli 305 Citron,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 305 Citron
+KAIN-RIVOLI-306,Kain Rivoli 306 Rose,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 306 Rose
+KAIN-RIVOLI-307,Kain Rivoli 307 Oasis,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 307 Oasis
+KAIN-RIVOLI-308,Kain Rivoli 308 Denim,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 308 Denim
+KAIN-RIVOLI-309,Kain Rivoli 309 Amethyst,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 309 Amethyst
+KAIN-RIVOLI-310,Kain Rivoli 310 Cloud,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 310 Cloud
+KAIN-RIVOLI-311,Kain Rivoli 311 Dolphin,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 311 Dolphin
+KAIN-RIVOLI-312,Kain Rivoli 312 Black,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 312 Black
+KAIN-RIVOLI-313,Kain Rivoli 313 Halloween,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 313 Halloween
+KAIN-RIVOLI-314,Kain Rivoli 314 Valentine,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 314 Valentine
+KAIN-RIVOLI-315,Kain Rivoli 315 Wine,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 315 Wine
+KAIN-RIVOLI-316,Kain Rivoli 316 Ginger,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 316 Ginger
+KAIN-RIVOLI-317,Kain Rivoli 317 Nutella,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 317 Nutella
+KAIN-RIVOLI-318,Kain Rivoli 318 Nimbus,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 318 Nimbus
+KAIN-RIVOLI-319,Kain Rivoli 319 Cotton,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 319 Cotton
+KAIN-RIVOLI-320,Kain Rivoli 320 Blush,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 320 Blush
+KAIN-RIVOLI-321,Kain Rivoli 321 Jungle,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 321 Jungle
+KAIN-RIVOLI-322,Kain Rivoli 322 Corn,Kain,Meter,1,0,KAIN-RIVOLI,Colour,Rivoli 322 Corn
+KULIT-AUSTIN,Kulit Austin,Kulit,Meter,1,1,,Colour,
+KULIT-AUSTIN-01,Kulit Austin AP-01 Black,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-01 Black
+KULIT-AUSTIN-02,Kulit Austin AP-02 Grey,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-02 Grey
+KULIT-AUSTIN-03,Kulit Austin AP-03 Light Grey,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-03 Light Grey
+KULIT-AUSTIN-04,Kulit Austin AP-04 Soft Grey,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-04 Soft Grey
+KULIT-AUSTIN-05,Kulit Austin AP-05 White,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-05 White
+KULIT-AUSTIN-06,Kulit Austin AP-06 Cream,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-06 Cream
+KULIT-AUSTIN-07,Kulit Austin AP-07 Beige,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-07 Beige
+KULIT-AUSTIN-08,Kulit Austin AP-08 Khaki,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-08 Khaki
+KULIT-AUSTIN-09,Kulit Austin AP-09 Saddle,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-09 Saddle
+KULIT-AUSTIN-10,Kulit Austin AP-10 Dark Brown,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-10 Dark Brown
+KULIT-AUSTIN-11,Kulit Austin AP-11 Marron,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-11 Marron
+KULIT-AUSTIN-12,Kulit Austin AP-12 Brick,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-12 Brick
+KULIT-AUSTIN-13,Kulit Austin AP-13 Iguana,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-13 Iguana
+KULIT-AUSTIN-14,Kulit Austin AP-14 Savana,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-14 Savana
+KULIT-AUSTIN-15,Kulit Austin AP-15 Navy,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-15 Navy
+KULIT-AUSTIN-16,Kulit Austin AP-16 Red,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-16 Red
+KULIT-AUSTIN-17,Kulit Austin AP-17 Orange,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-17 Orange
+KULIT-AUSTIN-18,Kulit Austin AP-18 Light Orange,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-18 Light Orange
+KULIT-AUSTIN-19,Kulit Austin AP-19 Yellow,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-19 Yellow
+KULIT-AUSTIN-20,Kulit Austin AP-20 Light Yellow,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-20 Light Yellow
+KULIT-AUSTIN-21,Kulit Austin AP-21 Soft Green,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-21 Soft Green
+KULIT-AUSTIN-22,Kulit Austin AP-22 Light Green,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-22 Light Green
+KULIT-AUSTIN-23,Kulit Austin AP-23 Green,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-23 Green
+KULIT-AUSTIN-24,Kulit Austin AP-24 Tosca,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-24 Tosca
+KULIT-AUSTIN-25,Kulit Austin AP-25 Ocean Blue,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-25 Ocean Blue
+KULIT-AUSTIN-26,Kulit Austin AP-26 Light Blue,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-26 Light Blue
+KULIT-AUSTIN-27,Kulit Austin AP-27 Violet,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-27 Violet
+KULIT-AUSTIN-28,Kulit Austin AP-28 Purple,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-28 Purple
+KULIT-AUSTIN-29,Kulit Austin AP-29 Dep Purple,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-29 Dep Purple
+KULIT-AUSTIN-30,Kulit Austin AP-30 Pink,Kulit,Meter,1,0,KULIT-AUSTIN,Colour,Austin AP-30 Pink
+KULIT-NAVARO,Kulit Navaro,Kulit,Meter,1,1,,Colour,
+KULIT-NAVARO-01,Kulit Navaro Red,Kulit,Meter,1,0,KULIT-NAVARO,Colour,Navaro Red
+KULIT-NAVARO-02,Kulit Navaro Inova,Kulit,Meter,1,0,KULIT-NAVARO,Colour,Navaro Inova
+KULIT-NAVARO-03,Kulit Navaro Smoke Grey,Kulit,Meter,1,0,KULIT-NAVARO,Colour,Navaro Smoke Grey
+KULIT-NAVARO-04,Kulit Navaro Black,Kulit,Meter,1,0,KULIT-NAVARO,Colour,Navaro Black
+KULIT-NAVARO-05,Kulit Navaro Grey,Kulit,Meter,1,0,KULIT-NAVARO,Colour,Navaro Grey
+KULIT-NAVARO-06,Kulit Navaro Coffe,Kulit,Meter,1,0,KULIT-NAVARO,Colour,Navaro Coffe
+KULIT-NAVARO-07,Kulit Navaro Clay,Kulit,Meter,1,0,KULIT-NAVARO,Colour,Navaro Clay
+KULIT-NAVARO-08,Kulit Navaro White,Kulit,Meter,1,0,KULIT-NAVARO,Colour,Navaro White
+KULIT-NAVARO-09,Kulit Navaro Tan,Kulit,Meter,1,0,KULIT-NAVARO,Colour,Navaro Tan
+KULIT-RETRO,Kulit Retro,Kulit,Meter,1,1,,Colour,
+KULIT-RETRO-01,Kulit Retro Black,Kulit,Meter,1,0,KULIT-RETRO,Colour,Retro Black
+KULIT-RETRO-02,Kulit Retro White,Kulit,Meter,1,0,KULIT-RETRO,Colour,Retro White
+KULIT-RETRO-03,Kulit Retro Ivory,Kulit,Meter,1,0,KULIT-RETRO,Colour,Retro Ivory
+KULIT-RETRO-04,Kulit Retro Taupe,Kulit,Meter,1,0,KULIT-RETRO,Colour,Retro Taupe
+KULIT-RETRO-05,Kulit Retro Red,Kulit,Meter,1,0,KULIT-RETRO,Colour,Retro Red
+KULIT-RETRO-06,Kulit Retro Goldi,Kulit,Meter,1,0,KULIT-RETRO,Colour,Retro Goldi
+KULIT-RETRO-07,Kulit Retro Saddle,Kulit,Meter,1,0,KULIT-RETRO,Colour,Retro Saddle
+KULIT-RETRO-08,Kulit Retro Pistacchio,Kulit,Meter,1,0,KULIT-RETRO,Colour,Retro Pistacchio
+KULIT-RETRO-09,Kulit Retro Laguna,Kulit,Meter,1,0,KULIT-RETRO,Colour,Retro Laguna
+KULIT-RETRO-10,Kulit Retro Maroon,Kulit,Meter,1,0,KULIT-RETRO,Colour,Retro Maroon
+KULIT-CAPELLA,Kulit Capella,Kulit,Meter,1,1,,Colour,
+KULIT-CAPELLA-01,Kulit Capella Nugget,Kulit,Meter,1,0,KULIT-CAPELLA,Colour,Capella Nugget
+KULIT-CAPELLA-02,Kulit Capella Tan,Kulit,Meter,1,0,KULIT-CAPELLA,Colour,Capella Tan
+KULIT-CAPELLA-03,Kulit Capella Brown,Kulit,Meter,1,0,KULIT-CAPELLA,Colour,Capella Brown
+KULIT-CAPELLA-04,Kulit Capella Dark Brown,Kulit,Meter,1,0,KULIT-CAPELLA,Colour,Capella Dark Brown
+KULIT-CAPELLA-05,Kulit Capella Peach,Kulit,Meter,1,0,KULIT-CAPELLA,Colour,Capella Peach
+KULIT-CAPELLA-06,Kulit Capella Marron,Kulit,Meter,1,0,KULIT-CAPELLA,Colour,Capella Marron
+KULIT-CAPELLA-07,Kulit Capella Burgundy,Kulit,Meter,1,0,KULIT-CAPELLA,Colour,Capella Burgundy
+KULIT-CAPELLA-08,Kulit Capella Black,Kulit,Meter,1,0,KULIT-CAPELLA,Colour,Capella Black

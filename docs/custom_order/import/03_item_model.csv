@@ -1,0 +1,113 @@
+item_code,item_name,item_group,stock_uom,is_stock_item,has_variants,variant_of,attributes.attribute,attributes.attribute_value
+CS-SOFA-PREMIUM,Sofa Premium,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-PRINCESS,Sofa Princess,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-BOSS-PROFIL,Sofa Boss Profil,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-BOSS-BANTAL,Sofa Boss Bantal,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-BOSS-TINGGI,Sofa Boss Tinggi,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-BOSS-TANGAN-LEBAR,Sofa Boss Tangan Lebar,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-BOSS-TINGGI-BARU,Sofa Boss Tinggi baru,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-BOSS-MERAUKE,Sofa Boss Merauke,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-JAGUAR,Sofa Jaguar,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-RETRO,Sofa Retro,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-RETRO-SACCO,Sofa Retro Sacco,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-RETRO-INFORMIST,Sofa Retro Informist,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-RETRO-DAUN,Sofa Retro Daun,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-LUXORIA,Sofa Luxoria,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-SLAVINA-NEW-SLAVINA,Sofa Slavina & New Slavina,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-KANCING-STANDAR,Sofa Kancing Standar,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-KERANG,Sofa Kerang,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-KANCING-1000-MAHKOTA,Sofa Kancing 1000/Mahkota,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-MAHKOTA-MINI,Sofa Mahkota Mini,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-BRI,Sofa BRI,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-TANGAN-LOVE,Sofa Tangan Love,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-TANGAN-BANTAL,Sofa Tangan Bantal,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-RECLINING-LAMA-BARU,Sofa Reclining Lama & Baru,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-RECLINING-2-PATAHAN,Sofa Reclining 2 Patahan,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-RECLINING-EXTRA-DAKRON,Sofa Reclining Extra Dakron,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-RECLINING-DAKRON-2-PATAHAN,Sofa Reclining Dakron 2 Patahan,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-SAUDI-KANCING,Sofa Saudi Kancing,Custom | Sofa,Pcs,0,0,,,
+CS-SOFA-SAUDI-POLOS,Sofa Saudi Polos,Custom | Sofa,Pcs,0,0,,,
+CS-AKS-STOOL-BAMBOO,Sofa Stool Bamboo,Custom | Sofa Aksesori,Pcs,0,0,,,
+CS-AKS-STOOL-PUFF-FULL-KANCING,Sofa Stool/puff Full Kancing,Custom | Sofa Aksesori,Pcs,0,0,,,
+CS-AKS-STOOL-STRIP-TANPA-KAKI,Sofa Stool Strip Tanpa Kaki,Custom | Sofa Aksesori,Pcs,0,0,,,
+CS-AKS-STOOL-KANCING-TANPA-KANCING,Sofa Stool Kancing/Tanpa Kancing,Custom | Sofa Aksesori,Pcs,0,0,,,
+CS-AKS-MEJA-TANAM-100X50,Meja Tanam uk 100x50,Custom | Sofa Aksesori,Pcs,0,0,,,
+CS-AKS-MEJA-1-LACI-100X50,Meja + 1 Laci Uk 100x50,Custom | Sofa Aksesori,Pcs,0,0,,,
+CS-AKS-MEJA-TANAM-80X80,Meja Tanam uk 80x80,Custom | Sofa Aksesori,Pcs,0,0,,,
+CS-AKS-MEJA-BULAT-DIAMETER-50-CM,Meja bulat diameter 50 cm,Custom | Sofa Aksesori,Pcs,0,0,,,
+CS-AKS-BANTAL-40X40-SPON,Bantal Uk 40x40 Spon,Custom | Sofa Aksesori,Pcs,0,0,,,
+CS-AKS-BANTAL-50X60-SPON,Bantal Uk 50x60 Spon,Custom | Sofa Aksesori,Pcs,0,0,,,
+CS-AKS-BANTAL-40X40-DAKRON,Bantal Uk 40x40 Dakron,Custom | Sofa Aksesori,Pcs,0,0,,,
+CS-AKS-BANTAL-50X60-DAKRON,Bantal Uk 50x60 Dakron,Custom | Sofa Aksesori,Pcs,0,0,,,
+CS-AKS-BANTAL-BULAT-DAKRON,Bantal Bulat Dakron,Custom | Sofa Aksesori,Pcs,0,0,,,
+CS-DIPAN-QUEEN-CROWN,Dipan Queen Crown,Custom | Dipan,Pcs,0,1,,Size,
+CS-DIPAN-QUEEN-CROWN-90,Dipan Queen Crown (90),Custom | Dipan,Pcs,0,0,CS-DIPAN-QUEEN-CROWN,Size,90
+CS-DIPAN-QUEEN-CROWN-100,Dipan Queen Crown (100),Custom | Dipan,Pcs,0,0,CS-DIPAN-QUEEN-CROWN,Size,100
+CS-DIPAN-QUEEN-CROWN-120,Dipan Queen Crown (120),Custom | Dipan,Pcs,0,0,CS-DIPAN-QUEEN-CROWN,Size,120
+CS-DIPAN-QUEEN-CROWN-160,Dipan Queen Crown (160),Custom | Dipan,Pcs,0,0,CS-DIPAN-QUEEN-CROWN,Size,160
+CS-DIPAN-QUEEN-CROWN-180,Dipan Queen Crown (180),Custom | Dipan,Pcs,0,0,CS-DIPAN-QUEEN-CROWN,Size,180
+CS-DIPAN-QUEEN-CROWN-200,Dipan Queen Crown (200),Custom | Dipan,Pcs,0,0,CS-DIPAN-QUEEN-CROWN,Size,200
+CS-DIPAN-YOUNG-CROWN,Dipan Young Crown,Custom | Dipan,Pcs,0,1,,Size,
+CS-DIPAN-YOUNG-CROWN-90,Dipan Young Crown (90),Custom | Dipan,Pcs,0,0,CS-DIPAN-YOUNG-CROWN,Size,90
+CS-DIPAN-YOUNG-CROWN-100,Dipan Young Crown (100),Custom | Dipan,Pcs,0,0,CS-DIPAN-YOUNG-CROWN,Size,100
+CS-DIPAN-YOUNG-CROWN-120,Dipan Young Crown (120),Custom | Dipan,Pcs,0,0,CS-DIPAN-YOUNG-CROWN,Size,120
+CS-DIPAN-YOUNG-CROWN-160,Dipan Young Crown (160),Custom | Dipan,Pcs,0,0,CS-DIPAN-YOUNG-CROWN,Size,160
+CS-DIPAN-YOUNG-CROWN-180,Dipan Young Crown (180),Custom | Dipan,Pcs,0,0,CS-DIPAN-YOUNG-CROWN,Size,180
+CS-DIPAN-YOUNG-CROWN-200,Dipan Young Crown (200),Custom | Dipan,Pcs,0,0,CS-DIPAN-YOUNG-CROWN,Size,200
+CS-DIPAN-KING-CROWN,Dipan King Crown,Custom | Dipan,Pcs,0,1,,Size,
+CS-DIPAN-KING-CROWN-90,Dipan King Crown (90),Custom | Dipan,Pcs,0,0,CS-DIPAN-KING-CROWN,Size,90
+CS-DIPAN-KING-CROWN-100,Dipan King Crown (100),Custom | Dipan,Pcs,0,0,CS-DIPAN-KING-CROWN,Size,100
+CS-DIPAN-KING-CROWN-120,Dipan King Crown (120),Custom | Dipan,Pcs,0,0,CS-DIPAN-KING-CROWN,Size,120
+CS-DIPAN-KING-CROWN-160,Dipan King Crown (160),Custom | Dipan,Pcs,0,0,CS-DIPAN-KING-CROWN,Size,160
+CS-DIPAN-KING-CROWN-180,Dipan King Crown (180),Custom | Dipan,Pcs,0,0,CS-DIPAN-KING-CROWN,Size,180
+CS-DIPAN-KING-CROWN-200,Dipan King Crown (200),Custom | Dipan,Pcs,0,0,CS-DIPAN-KING-CROWN,Size,200
+CS-DIPAN-BOX,Dipan Box,Custom | Dipan,Pcs,0,1,,Size,
+CS-DIPAN-BOX-90,Dipan Box (90),Custom | Dipan,Pcs,0,0,CS-DIPAN-BOX,Size,90
+CS-DIPAN-BOX-100,Dipan Box (100),Custom | Dipan,Pcs,0,0,CS-DIPAN-BOX,Size,100
+CS-DIPAN-BOX-120,Dipan Box (120),Custom | Dipan,Pcs,0,0,CS-DIPAN-BOX,Size,120
+CS-DIPAN-BOX-160,Dipan Box (160),Custom | Dipan,Pcs,0,0,CS-DIPAN-BOX,Size,160
+CS-DIPAN-BOX-180,Dipan Box (180),Custom | Dipan,Pcs,0,0,CS-DIPAN-BOX,Size,180
+CS-DIPAN-BOX-200,Dipan Box (200),Custom | Dipan,Pcs,0,0,CS-DIPAN-BOX,Size,200
+CS-DIPAN-MOLISS,Dipan Moliss,Custom | Dipan,Pcs,0,1,,Size,
+CS-DIPAN-MOLISS-90,Dipan Moliss (90),Custom | Dipan,Pcs,0,0,CS-DIPAN-MOLISS,Size,90
+CS-DIPAN-MOLISS-100,Dipan Moliss (100),Custom | Dipan,Pcs,0,0,CS-DIPAN-MOLISS,Size,100
+CS-DIPAN-MOLISS-120,Dipan Moliss (120),Custom | Dipan,Pcs,0,0,CS-DIPAN-MOLISS,Size,120
+CS-DIPAN-MOLISS-160,Dipan Moliss (160),Custom | Dipan,Pcs,0,0,CS-DIPAN-MOLISS,Size,160
+CS-DIPAN-MOLISS-180,Dipan Moliss (180),Custom | Dipan,Pcs,0,0,CS-DIPAN-MOLISS,Size,180
+CS-DIPAN-MOLISS-200,Dipan Moliss (200),Custom | Dipan,Pcs,0,0,CS-DIPAN-MOLISS,Size,200
+CS-DIPAN-FENCE,Dipan Fence,Custom | Dipan,Pcs,0,1,,Size,
+CS-DIPAN-FENCE-90,Dipan Fence (90),Custom | Dipan,Pcs,0,0,CS-DIPAN-FENCE,Size,90
+CS-DIPAN-FENCE-100,Dipan Fence (100),Custom | Dipan,Pcs,0,0,CS-DIPAN-FENCE,Size,100
+CS-DIPAN-FENCE-120,Dipan Fence (120),Custom | Dipan,Pcs,0,0,CS-DIPAN-FENCE,Size,120
+CS-DIPAN-FENCE-160,Dipan Fence (160),Custom | Dipan,Pcs,0,0,CS-DIPAN-FENCE,Size,160
+CS-DIPAN-FENCE-180,Dipan Fence (180),Custom | Dipan,Pcs,0,0,CS-DIPAN-FENCE,Size,180
+CS-DIPAN-FENCE-200,Dipan Fence (200),Custom | Dipan,Pcs,0,0,CS-DIPAN-FENCE,Size,200
+CS-DIPAN-CROWN-SLIM,Dipan Crown Slim,Custom | Dipan,Pcs,0,1,,Size,
+CS-DIPAN-CROWN-SLIM-90,Dipan Crown Slim (90),Custom | Dipan,Pcs,0,0,CS-DIPAN-CROWN-SLIM,Size,90
+CS-DIPAN-CROWN-SLIM-100,Dipan Crown Slim (100),Custom | Dipan,Pcs,0,0,CS-DIPAN-CROWN-SLIM,Size,100
+CS-DIPAN-CROWN-SLIM-120,Dipan Crown Slim (120),Custom | Dipan,Pcs,0,0,CS-DIPAN-CROWN-SLIM,Size,120
+CS-DIPAN-CROWN-SLIM-160,Dipan Crown Slim (160),Custom | Dipan,Pcs,0,0,CS-DIPAN-CROWN-SLIM,Size,160
+CS-DIPAN-CROWN-SLIM-180,Dipan Crown Slim (180),Custom | Dipan,Pcs,0,0,CS-DIPAN-CROWN-SLIM,Size,180
+CS-DIPAN-CROWN-SLIM-200,Dipan Crown Slim (200),Custom | Dipan,Pcs,0,0,CS-DIPAN-CROWN-SLIM,Size,200
+CS-DIPAN-THRONE,Dipan Throne,Custom | Dipan,Pcs,0,1,,Size,
+CS-DIPAN-THRONE-90,Dipan Throne (90),Custom | Dipan,Pcs,0,0,CS-DIPAN-THRONE,Size,90
+CS-DIPAN-THRONE-100,Dipan Throne (100),Custom | Dipan,Pcs,0,0,CS-DIPAN-THRONE,Size,100
+CS-DIPAN-THRONE-120,Dipan Throne (120),Custom | Dipan,Pcs,0,0,CS-DIPAN-THRONE,Size,120
+CS-DIPAN-THRONE-160,Dipan Throne (160),Custom | Dipan,Pcs,0,0,CS-DIPAN-THRONE,Size,160
+CS-DIPAN-THRONE-180,Dipan Throne (180),Custom | Dipan,Pcs,0,0,CS-DIPAN-THRONE,Size,180
+CS-DIPAN-THRONE-200,Dipan Throne (200),Custom | Dipan,Pcs,0,0,CS-DIPAN-THRONE,Size,200
+CS-DIPAN-FLAT,Dipan Flat,Custom | Dipan,Pcs,0,1,,Size,
+CS-DIPAN-FLAT-90,Dipan Flat (90),Custom | Dipan,Pcs,0,0,CS-DIPAN-FLAT,Size,90
+CS-DIPAN-FLAT-100,Dipan Flat (100),Custom | Dipan,Pcs,0,0,CS-DIPAN-FLAT,Size,100
+CS-DIPAN-FLAT-120,Dipan Flat (120),Custom | Dipan,Pcs,0,0,CS-DIPAN-FLAT,Size,120
+CS-DIPAN-FLAT-160,Dipan Flat (160),Custom | Dipan,Pcs,0,0,CS-DIPAN-FLAT,Size,160
+CS-DIPAN-FLAT-180,Dipan Flat (180),Custom | Dipan,Pcs,0,0,CS-DIPAN-FLAT,Size,180
+CS-DIPAN-FLAT-200,Dipan Flat (200),Custom | Dipan,Pcs,0,0,CS-DIPAN-FLAT,Size,200
+CS-TAMBAH-DUDUKAN-TUNGGAL,Tambahan Dudukan Tunggal,Custom | Tambahan,Pcs,0,0,,,
+CS-TAMBAH-LACI,Tambahan Laci Dipan (per laci),Custom | Tambahan,Pcs,0,0,,,
+CS-TAMBAH-KOLAM,Tambahan Kolam Dipan,Custom | Tambahan,Pcs,0,0,,,
+CS-BONGKAR-PASANG-90,Bongkar Pasang Ukuran 90,Custom | Tambahan,Pcs,0,0,,,
+CS-BONGKAR-PASANG-120,Bongkar Pasang Ukuran 120,Custom | Tambahan,Pcs,0,0,,,
+CS-BONGKAR-PASANG-160,Bongkar Pasang Ukuran 160,Custom | Tambahan,Pcs,0,0,,,
+CS-BONGKAR-PASANG-180,Bongkar Pasang Ukuran 180,Custom | Tambahan,Pcs,0,0,,,
+CS-BONGKAR-PASANG-200,Bongkar Pasang Ukuran 200,Custom | Tambahan,Pcs,0,0,,,
