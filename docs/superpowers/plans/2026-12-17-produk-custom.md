@@ -19,7 +19,7 @@
 - Nominal rupiah dibulatkan ke 0 desimal dengan `round_half_even` dari `inkasakti_theme/pos_payment/fees.py`.
 - Nilai dari spec: tambahan dudukan tunggal Rp112.000; laci Rp952.000 per laci; kolam Rp636.000; DP 50%; refund kesalahan pelanggan 80%, kesalahan perusahaan 100%; batas perjanjian tertulis Rp5.000.000; ukuran baku dipan 90/100/120/160/180/200; estimasi selesai 14 hari. Semua nominal ini disimpan sebagai Item Price atau field settings, bukan konstanta kode.
 - Kaki sofa tidak termasuk versi ini. Springbed/kasur: kategori tampil tetapi nonaktif.
-- Akun: DP `2121.001 - Dp Penjualan - IKS`, cancellation fee `4480.000 - Pendapatan Lain lain - IKS`. Company `PT. Inkasakti`.
+- Akun: DP `2121.002 - Uang Muka Pelanggan - IKS`, cancellation fee `4480.000 - Pendapatan Lain lain - IKS`. Company `PT. Inkasakti`.
 - Teks UI berbahasa Indonesia; setiap `__()`/`_t()` baru wajib terdaftar di `terminal/easy_pos/locale/main.pot` (dicek `tests/test_pos_translations.py`).
 - Nama Price List tetap: `Custom Sofa | Kimmy-Clio`, `Custom Sofa | Hummer-Brentwood-Hylos`, `Custom Sofa | Legacy`, `Custom Sofa | Rivoli`, `Custom Sofa | Austin`, `Custom Sofa | Navaro-Retro`, `Custom Sofa | Capella`, `Custom Dipan | Kimmy`, `Custom Dipan | Upgrade`.
 - Kode item: bahan `KAIN-<NAMA>` / `KULIT-<NAMA>` (template, varian atribut `Colour`); model sofa `CS-SOFA-<NAMA>`; aksesori sofa `CS-AKS-<NAMA>`; dipan `CS-DIPAN-<NAMA>` (template, varian atribut `Size`, kode varian `CS-DIPAN-<NAMA>-<ukuran>`); tambahan `CS-TAMBAH-DUDUKAN-TUNGGAL`, `CS-TAMBAH-LACI`, `CS-TAMBAH-KOLAM`, `CS-BONGKAR-PASANG-<ukuran>`.
@@ -130,7 +130,7 @@ Field settings (nama field = atribut `Settings`):
 | `refund_pelanggan_persen` / `refund_perusahaan_persen` | Percent | 80 / 100 |
 | `batas_perjanjian` | Currency | 5000000 |
 | `masa_berlaku_draft_hari` / `estimasi_selesai_hari` | Int | 30 / 14 |
-| `akun_dp` / `akun_cancellation_fee` | Link Account | `2121.001 - Dp Penjualan - IKS` / `4480.000 - Pendapatan Lain lain - IKS` |
+| `akun_dp` / `akun_cancellation_fee` | Link Account | `2121.002 - Uang Muka Pelanggan - IKS` / `4480.000 - Pendapatan Lain lain - IKS` |
 
 `Settings.tingkat` = `dict[str, tuple[str, str]]` (kode template bahan → (price list sofa, price list dipan)); `Settings.bongkar_pasang` = `dict[int, str]`; `Settings.dipan_tanpa_kolam` = `frozenset[str]`; peran = `tuple[str, ...]`.
 
@@ -237,7 +237,7 @@ Aturan:
 
 - [ ] **Step 1: Failing tests**
   - `test_build_sales_order_fields`: dua baris → `items[0]["custom_ik_konfigurasi"]`, `rate == unit_total`, `custom_ik_jenis_pesanan == "Custom"`, `delivery_date` = tanggal + 14 hari.
-  - `test_dp_payment_entry_uses_dp_account`: `paid_from == "2121.001 - Dp Penjualan - IKS"`, `references[0]["reference_doctype"] == "Sales Order"`.
+  - `test_dp_payment_entry_uses_dp_account`: `paid_from == "2121.002 - Uang Muka Pelanggan - IKS"`, `references[0]["reference_doctype"] == "Sales Order"`.
   - `test_create_order_ignores_client_rate`: payload `rate: 1` → SO yang dibuat stub memiliki `rate == 9723000`.
   - `test_dp_below_minimum_rejected` (DP 40% tanpa peran → ValidationError) dan `test_dp_below_minimum_allowed_for_role`.
   - `test_dp_above_total_rejected`.
@@ -349,7 +349,7 @@ Tidak ada kode. Setiap langkah tulis ke ERP **menunggu "ya" pengguna**, dan lang
 
 - [ ] **Step 1: PR** dari `feat/produk-custom` ke `main`; minta pengguna meninjau CSV Task 8 (terutama angka bertanda).
 - [ ] **Step 2: Deploy** (oleh pengguna/admin server, perintah README terminal: `git -C apps/inkasakti_theme pull --ff-only origin main`, `python3 apps/inkasakti_theme/integrations/easypos/install.py <site>`, `bench --site <site> migrate`, `bench restart`, build posapp).
-- [ ] **Step 3: Akun DP**: lewat MCP baca Company `PT. Inkasakti`. Set `book_advance_payments_in_separate_party_account = 1` dan `default_advance_received_account = 2121.001 - Dp Penjualan - IKS`. Bila ERPNext menolak karena `account_type` "Bank", minta izin pengguna mengubahnya ke `Receivable`.
+- [ ] **Step 3: Akun DP** (disetujui pengguna 17-12-2026): ERPNext v16 mewajibkan `default_advance_received_account` ber-`root_type` Liability dan `account_type` Receivable (`erpnext/setup/doctype/company/company.py:339`); akun lama `2121.001 - Dp Penjualan - IKS` berjenis Bank sehingga tidak dipakai. Buat Account `2121.002 - Uang Muka Pelanggan - IKS` (account_number `2121.002`, account_name `Uang Muka Pelanggan`, parent `2121.000 - Pendapatan di Terima di Muka - IKS`, Liability, Receivable), lalu set Company `PT. Inkasakti`: `book_advance_payments_in_separate_party_account = 1`, `default_advance_received_account = 2121.002 - Uang Muka Pelanggan - IKS`.
 - [ ] **Step 4: Impor** CSV 01→05 lewat Data Import (urut), lalu isi `Inkasakti Custom Settings` sesuai `06_settings.md`.
 - [ ] **Step 5: Uji penerimaan spec §6** di `/posapp/custom` dengan pelanggan uji. Catat nomor dokumen:
   - Sofa Premium Kimmy set 221 + 2 tunggal = Rp9.723.000.
