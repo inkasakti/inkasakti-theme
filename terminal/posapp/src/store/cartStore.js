@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import { flt } from "../utils/number";
+import { appendCustomLine, canMerge } from "../utils/customOrder";
+import { genOfflineId } from "../engine/outbox";
 
 const initialState = {
 	fulfillment: {},
@@ -60,12 +62,12 @@ const useCartStore = create((set, get) => ({
 		const existingItem =
 			!isSerialOrBatchTracked &&
 			items.find(
-				(item) => item.item_code === item_code && !item.has_serial_no && !item.has_batch_no
+				(item) => canMerge(item, item_code)
 			);
 		const addedQty = isSerialOrBatchTracked ? 1 : qty;
 		const updatedItems = existingItem
 			? items.map((item) =>
-					item.item_code === item_code && !item.has_serial_no && !item.has_batch_no
+					canMerge(item, item_code)
 						? {
 								...item,
 								item_name: meta.item_name || item.item_name,
@@ -123,6 +125,11 @@ const useCartStore = create((set, get) => ({
 		set({ items: updatedItems });
 	},
 
+	// Baris produk custom (halaman Custom): selalu baris baru (tiap spesifikasi berbeda, tidak pernah digabung),
+	// rate = unit_total dari server. `custom` (spesifikasi) dan `quotation` (draft asal) dipakai saat bayar.
+	addCustomLine: (line, precision = 2) =>
+		set({ items: appendCustomLine(get().items, line, flt((line.qty ?? 1) * line.rate, precision), genOfflineId()) }),
+
 	removeItem: (index) => {
 		set({ items: get().items.filter((_, i) => i !== index) });
 	},
@@ -156,7 +163,7 @@ const useCartStore = create((set, get) => ({
 		const nextQty = Math.max(qty, 1);
 		set({
 			items: get().items.map((item) =>
-				item.item_code === item_code && !item.has_serial_no && !item.has_batch_no
+				canMerge(item, item_code)
 					? { ...item, qty: nextQty, amount: flt(nextQty * item.rate, precision) }
 					: item
 			),
@@ -170,7 +177,7 @@ const useCartStore = create((set, get) => ({
 	removeLastItemByCode: (item_code) => {
 		const items = get().items;
 		const lastIndex = items.reduce(
-			(acc, item, i) => (item.item_code === item_code ? i : acc),
+			(acc, item, i) => (item.item_code === item_code && !item.custom ? i : acc),
 			-1
 		);
 		if (lastIndex === -1) return;
@@ -193,7 +200,8 @@ const useCartStore = create((set, get) => ({
 		set((state) => ({
 			items: state.items.map((item) => {
 				const p = priced.get(item.item_code);
-				if (!p || p.error) return item;
+				// Harga baris custom dari server custom_order; aturan harga tidak boleh menimpanya.
+				if (item.custom || !p || p.error) return item;
 				const rate = p.rate ?? item.rate;
 				return {
 					...item,

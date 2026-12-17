@@ -3651,3 +3651,199 @@ msgstr "Sisa (piutang)"
 
 msgid "A pricing rule in this cart can't be calculated offline, so the total shown may be wrong. Payment is on hold until you reconnect — you can still save the cart as a draft."
 msgstr "Ada aturan harga di keranjang ini yang tidak bisa dihitung saat offline, jadi totalnya mungkin salah. Pembayaran ditahan sampai koneksi kembali. Keranjang tetap bisa disimpan sebagai draf."
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Add to order details"
+msgstr "Tambah ke rincian pesanan"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Calculating..."
+msgstr "Menghitung..."
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Category"
+msgstr "Kategori"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Colour"
+msgstr "Warna"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Complete the form to see the price."
+msgstr "Lengkapi formulir untuk melihat harga."
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Cost"
+msgstr "Modal"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Custom"
+msgstr "Custom"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Custom orders need an internet connection."
+msgstr "Pesanan custom membutuhkan koneksi internet."
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Disassembly and assembly"
+msgstr "Bongkar pasang"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Draft saved: {name}"
+msgstr "Draft tersimpan: {name}"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Drawers"
+msgstr "Laci"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Fabric"
+msgstr "Kain"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Failed to calculate price"
+msgstr "Gagal menghitung harga"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Failed to load catalog"
+msgstr "Gagal memuat katalog"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Failed to load draft"
+msgstr "Gagal memuat draft"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Failed to load drafts"
+msgstr "Gagal memuat daftar draft"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Leather"
+msgstr "Kulit"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Load draft"
+msgstr "Muat draft"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Material"
+msgstr "Bahan"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Model"
+msgstr "Model"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "No custom products yet."
+msgstr "Belum ada produk custom."
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "No drafts."
+msgstr "Tidak ada draft."
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Order details"
+msgstr "Rincian pesanan"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Pool"
+msgstr "Kolam"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Price breakdown"
+msgstr "Rincian harga"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Quantity"
+msgstr "Jumlah"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Save draft"
+msgstr "Simpan draft"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Sets (seats per section, e.g. 221 211)"
+msgstr "Set (dudukan per bagian, mis. 221 211)"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Single seats"
+msgstr "Dudukan tunggal"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Soon"
+msgstr "Segera"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Unit total"
+msgstr "Total per unit"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Width (cm)"
+msgstr "Lebar (cm)"
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Failed to load checkout settings"
+msgstr "Gagal memuat pengaturan pembayaran"
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Down payment must be more than 0."
+msgstr "DP harus lebih dari 0."
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Down payment cannot exceed the total."
+msgstr "DP tidak boleh melebihi total."
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Minimum down payment is {amount}."
+msgstr "DP minimal {amount}."
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Sales Order {name} created"
+msgstr "Sales Order {name} dibuat"
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Failed to create custom order"
+msgstr "Gagal membuat pesanan custom"
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Custom order"
+msgstr "Pesanan custom"
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Custom items are paid as a Sales Order with a down payment."
+msgstr "Barang custom dibayar sebagai Sales Order dengan DP."
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Create order and pay down payment"
+msgstr "Buat pesanan dan bayar DP"
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Ready stock items stay in the cart and are paid next."
+msgstr "Barang ready stock tetap di keranjang dan dibayar setelahnya."
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Payment method"
+msgstr "Metode pembayaran"
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Down payment"
+msgstr "DP"
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Written agreement made (required)"
+msgstr "Perjanjian tertulis dibuat (wajib)"
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Written agreement made"
+msgstr "Perjanjian tertulis dibuat"
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Save custom drafts from the Custom page."
+msgstr "Simpan draft custom dari halaman Custom."
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "The cart already has another customer. Clear the cart customer first."
+msgstr "Keranjang sudah memiliki pelanggan lain. Hapus pelanggan keranjang dulu."
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Select a named customer in the cart first."
+msgstr "Pilih pelanggan bernama di keranjang dulu."

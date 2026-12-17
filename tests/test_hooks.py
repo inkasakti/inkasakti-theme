@@ -36,6 +36,14 @@ class HooksTest(unittest.TestCase):
 		self.assertIn('name = "inkasakti_theme"', text)
 		self.assertNotIn("fizmoh.cloud", text)
 
+	def test_custom_order_hooks(self):
+		h = self.hooks
+		self.assertIn("inkasakti_theme.custom_order.install.run", h.after_install)
+		self.assertIn("inkasakti_theme.custom_order.install.run", h.after_migrate)
+		self.assertEqual(h.doc_events["Sales Order"]["before_submit"], "inkasakti_theme.custom_order.orders.validate_perjanjian")
+		self.assertEqual(h.doctype_js["Sales Order"], "public/js/sales_order_custom.js")
+		self.assertTrue((PUBLIC / "js/sales_order_custom.js").is_file())
+
 	def test_pos_install_runs_every_patch(self):
 		"""Frappe marks an app's patches as done on install without running them."""
 		pos = {}

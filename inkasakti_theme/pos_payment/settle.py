@@ -25,14 +25,19 @@ def total_belanja_of(invoice) -> float:
 	return flt(invoice.get("grand_total")) - sum(flt(t.get("tax_amount")) for t in invoice.get("taxes") or [] if t.get(MARK))
 
 
-def _open_shift():
-	shift = frappe.db.get_value(
+def find_open_shift():
+	"""Shift EP yang sedang dibuka pengguna ini, atau None."""
+	return frappe.db.get_value(
 		"EP Opening Entry",
 		{"user": frappe.session.user, "docstatus": 1, "ep_closing_entry": ["in", ["", None]]},
 		["name", "company", "pos_profile"],
 		as_dict=True,
 		order_by="period_start_date desc",
 	)
+
+
+def _open_shift():
+	shift = find_open_shift()
 	if not shift:
 		frappe.throw("Buka shift dulu sebelum menerima pelunasan.")
 	return shift

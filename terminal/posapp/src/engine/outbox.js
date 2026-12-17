@@ -8,7 +8,7 @@ import { __ } from "../translation";
 // the Sync page's manual "Push now") drain the queue once back online.
 const PUSH_URL = "/api/method/easy_pos.api.sync.push_offline_invoice";
 
-const genOfflineId = () =>
+export const genOfflineId = () =>
 	typeof crypto !== "undefined" && crypto.randomUUID
 		? crypto.randomUUID()
 		: `off-${Date.now()}-${Math.random().toString(16).slice(2)}`;

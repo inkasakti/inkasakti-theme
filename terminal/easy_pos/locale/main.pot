@@ -3651,3 +3651,199 @@ msgstr ""
 
 msgid "e.g. deliver in the afternoon, call before arriving"
 msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Add to order details"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Calculating..."
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Category"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Colour"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Complete the form to see the price."
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Cost"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Custom"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Custom orders need an internet connection."
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Disassembly and assembly"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Draft saved: {name}"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Drawers"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Fabric"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Failed to calculate price"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Failed to load catalog"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Failed to load draft"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Failed to load drafts"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Leather"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Load draft"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Material"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Model"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "No custom products yet."
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "No drafts."
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Order details"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Pool"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Price breakdown"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Quantity"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Save draft"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Sets (seats per section, e.g. 221 211)"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Single seats"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Soon"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Unit total"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Width (cm)"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Failed to load checkout settings"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Down payment must be more than 0."
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Down payment cannot exceed the total."
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Minimum down payment is {amount}."
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Sales Order {name} created"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Failed to create custom order"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Custom order"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Custom items are paid as a Sales Order with a down payment."
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Create order and pay down payment"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Ready stock items stay in the cart and are paid next."
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Payment method"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Down payment"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Written agreement made (required)"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Written agreement made"
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Save custom drafts from the Custom page."
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "The cart already has another customer. Clear the cart customer first."
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Select a named customer in the cart first."
+msgstr ""
