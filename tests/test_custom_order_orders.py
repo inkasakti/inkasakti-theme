@@ -203,6 +203,21 @@ class CreateOrderTests(unittest.TestCase):
 		self.assertIn("simpan ulang", str(cm.exception).lower())
 		self.assertEqual(frappe.store[("Quotation", name)]["docstatus"], 0)
 
+	def test_dp_rounded_to_whole_rupiah(self):
+		api, orders, frappe = setup()
+		out = api.create_order(payload(amount=4861500.5))
+		self.assertEqual(frappe.store[("Payment Entry", out["payment_entry"])]["paid_amount"], 4861500)
+		api, orders, frappe = setup(roles=("Sales Manager",), peran_dp_kurang=("Sales Manager",))
+		with self.assertRaises(frappe_stub.ValidationError):
+			api.create_order(payload(amount=0.4))  # dibulatkan menjadi 0
+
+	def test_akun_dp_required(self):
+		api, orders, frappe = setup()
+		frappe.get_cached_doc("Inkasakti Custom Settings")["akun_dp"] = None
+		with self.assertRaises(frappe_stub.ValidationError):
+			api.create_order(payload())
+		self.assertEqual(frappe.store, {})
+
 	def test_dp_below_minimum_rejected(self):
 		api, orders, frappe = setup()
 		with self.assertRaises(frappe_stub.ValidationError):
@@ -213,7 +228,7 @@ class CreateOrderTests(unittest.TestCase):
 	def test_dp_minimum_is_rounded_up(self):
 		api, orders, frappe = setup(dp_persen=33.33)  # 9.723.000 x 33,33% = 3.240.675,9 -> minimal 3.240.676
 		with self.assertRaises(frappe_stub.ValidationError):
-			api.create_order(payload(amount=3240675.9))
+			api.create_order(payload(amount=3240675))
 		api, orders, frappe = setup(dp_persen=33.33)
 		self.assertTrue(api.create_order(payload(amount=3240676))["payment_entry"])
 
@@ -382,6 +397,30 @@ class CancelTests(unittest.TestCase):
 		self.assertEqual((out["refund"], out["fee"], out["journal_entry"]), (5000000, 0, None))
 		self.assertEqual(frappe.store[("Payment Entry", out["refund_payment_entry"])]["paid_amount"], 5000000)
 		self.assertEqual(docs(frappe, "Journal Entry"), [])
+
+	def test_cancel_dp_sum_whole_rupiah(self):
+		refs = [D(reference_doctype="Sales Order", reference_name="SO-1", docstatus=1, allocated_amount=a) for a in (2500000.3, 2500000.3)]
+		api, orders, frappe = setup(refs=refs)
+		submitted_so(frappe)
+		out = api.cancel_custom_order("SO-1", "Pelanggan", "Tunai")  # DP 5.000.000,6 -> 5.000.001
+		self.assertEqual((out["refund"], out["fee"]), (4000001, 1000000))
+		self.assertEqual(out["refund"] + out["fee"], 5000001)
+
+	def test_cancel_needs_accounts(self):
+		api, orders, frappe = setup(refs=REFS)
+		submitted_so(frappe)
+		cfg = frappe.get_cached_doc("Inkasakti Custom Settings")
+		cfg["akun_cancellation_fee"] = None
+		with self.assertRaises(frappe_stub.ValidationError):
+			api.cancel_custom_order("SO-1", "Pelanggan", "Tunai")
+		self.assertEqual(docs(frappe, "Payment Entry"), [])
+		self.assertIsNone(api.cancel_custom_order("SO-1", "Perusahaan", "Tunai")["journal_entry"])  # tanpa fee, akun fee tidak perlu
+		api, orders, frappe = setup(refs=REFS)
+		submitted_so(frappe)
+		frappe.get_cached_doc("Inkasakti Custom Settings")["akun_dp"] = ""
+		with self.assertRaises(frappe_stub.ValidationError):
+			api.cancel_custom_order("SO-1", "Perusahaan", "Tunai")
+		self.assertEqual(docs(frappe, "Payment Entry"), [])
 
 	def test_cancel_twice_rejected(self):
 		api, orders, frappe = setup(refs=REFS)

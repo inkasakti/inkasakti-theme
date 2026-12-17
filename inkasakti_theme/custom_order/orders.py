@@ -153,6 +153,12 @@ def _cfg():
 	return cfg
 
 
+def _akun_dp(cfg):
+	if not cfg.akun_dp:  # tanpa akun ini DP jatuh ke akun piutang default (aset), bukan kewajiban
+		frappe.throw(_("Akun DP belum diisi di Inkasakti Custom Settings."))
+	return cfg.akun_dp
+
+
 def _customer(customer):
 	if not isinstance(customer, str) or not customer or not frappe.db.exists("Customer", customer):
 		frappe.throw(_("Pelanggan tidak ditemukan."))
@@ -289,6 +295,7 @@ def create_order(payload):
 
 	shift = settle._open_shift()  # company dan opening entry dari shift, bukan dari klien
 	cfg = _cfg()
+	_akun_dp(cfg)
 	customer = _customer(payload.get("customer"))
 	dp = payload.get("dp")
 	if not isinstance(dp, dict) or not isinstance(dp.get("mode_of_payment"), str) or not dp["mode_of_payment"]:
@@ -299,9 +306,11 @@ def create_order(payload):
 	if cashiers and payload.get("kasir_bertugas") not in cashiers:
 		frappe.throw(_("Pilih kasir bertugas."))
 	amount = dp.get("amount")
-	if isinstance(amount, bool) or not isinstance(amount, (int, float)) or not math.isfinite(amount) or amount <= 0:
+	if isinstance(amount, bool) or not isinstance(amount, (int, float)) or not math.isfinite(amount):
 		frappe.throw(_("Nominal DP harus angka lebih dari 0."))
-	amount = round_half_even(amount, 2)
+	amount = round_half_even(amount, 0)  # rupiah bulat: refund + fee pembatalan harus tepat sama dengan DP
+	if amount <= 0:
+		frappe.throw(_("Nominal DP harus angka lebih dari 0."))
 	lines = _lines(payload.get("lines"))
 	company = shift.company
 	today = nowdate()
@@ -345,17 +354,20 @@ def cancel_custom_order(sales_order, penyebab, mode_of_payment):
 	if so.get("custom_ik_batal_diproses"):
 		frappe.throw(_("Pembatalan Sales Order {0} sudah diproses.").format(so.name))
 	cfg = settings.load()
+	_akun_dp(cfg)
 	refs = frappe.get_all(
 		"Payment Entry Reference",
 		filters={"reference_doctype": "Sales Order", "reference_name": so.name, "docstatus": 1},
 		fields=["allocated_amount"],
 		parent_doctype="Payment Entry",
 	)
-	dp = round_half_even(sum(float(r.get("allocated_amount") or 0) for r in refs), 2)
+	dp = round_half_even(sum(float(r.get("allocated_amount") or 0) for r in refs), 0)
 	try:
 		refund, fee = rules.cancellation_split(dp, penyebab, cfg.refund_pelanggan_persen, cfg.refund_perusahaan_persen)
 	except rules.RuleError as e:
 		frappe.throw(str(e))
+	if fee > 0 and not cfg.akun_cancellation_fee:
+		frappe.throw(_("Akun cancellation fee belum diisi di Inkasakti Custom Settings."))
 	if refund > 0 and (not isinstance(mode_of_payment, str) or not mode_of_payment):
 		frappe.throw(_("Pilih metode pembayaran refund."))
 	out = {"refund_payment_entry": None, "journal_entry": None, "refund": refund, "fee": fee}
