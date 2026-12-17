@@ -1,0 +1,13 @@
+[
+	{"name":"premium kimmy set 221 + 2 tunggal","fn":"sofa_quote","args":{"per_seat":1357000,"sets":[[2,2,1]],"tunggal":2,"tunggal_fee":112000},"expected":9723000},
+	{"name":"premium kimmy 221+211 tanpa tunggal","fn":"sofa_quote","args":{"per_seat":1357000,"sets":[[2,2,1],[2,1,1]],"tunggal":0,"tunggal_fee":112000},"expected":12213000},
+	{"name":"hanya 1 tunggal","fn":"sofa_quote","args":{"per_seat":1357000,"sets":[],"tunggal":1,"tunggal_fee":112000},"expected":1469000},
+	{"name":"queen crown 160","fn":"dipan_quote","args":{"prices_by_size":{"90":3980000,"100":4470000,"120":5365000,"160":7150000,"180":8020000,"200":8935000},"width":160},"expected":7150000},
+	{"name":"queen crown 195 -> 200","fn":"dipan_quote","args":{"prices_by_size":{"90":3980000,"100":4470000,"120":5365000,"160":7150000,"180":8020000,"200":8935000},"width":195},"expected":8935000},
+	{"name":"queen crown 210 prorata","fn":"dipan_quote","args":{"prices_by_size":{"90":3980000,"100":4470000,"120":5365000,"160":7150000,"180":8020000,"200":8935000},"width":210},"expected":9381750},
+	{"name":"queen crown 160 + 2 laci + kolam","fn":"dipan_quote","args":{"prices_by_size":{"160":7150000,"200":8935000},"width":160,"laci":2,"laci_price":952000,"kolam_price":636000},"expected":9690000},
+	{"name":"aksesori","fn":"aksesori_quote","args":{"price":450000},"expected":450000},
+	{"name":"lebar 85 -> 90","fn":"size_base","args":{"width":85,"sizes":[90,100,120,160,180,200]},"expected":[90,1.0]},
+	{"name":"batal salah pelanggan","fn":"cancellation_split","args":{"dp":5000000,"penyebab":"Pelanggan","refund_pelanggan_persen":80,"refund_perusahaan_persen":100},"expected":[4000000,1000000]},
+	{"name":"batal salah perusahaan","fn":"cancellation_split","args":{"dp":5000000,"penyebab":"Perusahaan","refund_pelanggan_persen":80,"refund_perusahaan_persen":100},"expected":[5000000,0]}
+]
