@@ -355,7 +355,7 @@ Tidak ada kode. Setiap langkah tulis ke ERP **menunggu "ya" pengguna**, dan lang
   - Sofa Premium Kimmy set 221 + 2 tunggal = Rp9.723.000.
   - Princess: Hummer nonaktif.
   - Dipan Queen Crown 160 / 195 / 210 = 7.150.000 / 8.935.000 / 9.381.750; 2 laci +1.904.000; laci + kain kulit Clio ditolak.
-  - Sales Order + DP 50%: laporan Profit and Loss periode berjalan tidak bertambah dari DP; saldo `2121.001` bertambah sebesar DP.
+  - Sales Order + DP 50%: laporan Profit and Loss periode berjalan tidak bertambah dari DP; saldo `2121.002` bertambah sebesar DP.
   - Pembatalan salah pelanggan: refund 80%, 20% masuk `4480.000`.
   - Pengguna Kasir POS tidak melihat modal. Keranjang campuran menghasilkan 1 Sales Order + 1 invoice POS.
 - [ ] **Step 6:** Perbarui PRD (status fitur, commit terpasang, hasil uji) setelah pengguna menyatakan lulus.
