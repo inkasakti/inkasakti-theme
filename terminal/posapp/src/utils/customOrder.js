@@ -39,3 +39,40 @@ export const quotationOf = (customLines) => {
   const first = customLines[0]?.quotation || "";
   return first && customLines.every((l) => l.quotation === first) ? first : "";
 };
+
+// Baris yang boleh digabung addItem: bukan custom, bukan serial/batch, kode sama.
+export const canMerge = (row, itemCode) =>
+  row.item_code === itemCode && !row.custom && !row.has_serial_no && !row.has_batch_no;
+
+// Tambah baris custom: selalu baris baru (spesifikasi berbeda tidak pernah digabung) dengan id unik. `amount` = qty x rate, dibulatkan pemanggil.
+export const appendCustomLine = (items, { item_code, rate, qty = 1, meta = {} }, amount, id) => {
+  if (!(Number(rate) > 0)) return items;
+  return [
+    ...items,
+    {
+      item_code,
+      item_name: meta.item_name,
+      qty,
+      rate,
+      amount,
+      custom: meta.custom,
+      custom_line_id: id,
+      quotation: meta.quotation ?? "",
+      has_serial_no: false,
+      has_batch_no: false,
+      serial_no: "",
+      batch_no: "",
+      is_product_bundle: false,
+      item_group: "",
+      brand: "",
+      variant_of: "",
+      discount_amount: 0,
+      discount_percentage: 0,
+      price_list_rate: rate,
+      base_price_list_rate: rate,
+      pricing_rules: [],
+      item_tax_template: "",
+      item_tax_rate: {},
+    },
+  ];
+};

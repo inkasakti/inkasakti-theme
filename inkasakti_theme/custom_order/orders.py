@@ -68,7 +68,8 @@ def build_quotation(customer, lines, company, transaction_date, valid_till):
 	}
 
 
-def build_sales_order(customer, lines, company, transaction_date, delivery_date, perjanjian, coupon_code):
+def build_sales_order(customer, lines, company, transaction_date, delivery_date, perjanjian, taxes_and_charges=None, discount_percentage=0, apply_discount_on="Grand Total"):
+	"""Harga baris dari server, jadi aturan harga ERPNext dimatikan; kupon tetap milik invoice ready stock."""
 	return {
 		"doctype": "Sales Order",
 		"customer": customer,
@@ -78,7 +79,10 @@ def build_sales_order(customer, lines, company, transaction_date, delivery_date,
 		"order_type": "Sales",
 		"custom_ik_jenis_pesanan": "Custom",
 		"custom_ik_perjanjian_tertulis": int(perjanjian in (1, "1")),
-		"coupon_code": coupon_code or None,
+		"ignore_pricing_rule": 1,
+		"taxes_and_charges": taxes_and_charges or None,
+		"additional_discount_percentage": discount_percentage or 0,
+		"apply_discount_on": apply_discount_on,
 		"items": [{**line, "delivery_date": delivery_date} for line in lines],
 	}
 
@@ -234,6 +238,19 @@ def _draft(quotation):
 	return q
 
 
+def _discount(payload, profile):
+	"""Diskon order dari keranjang; batasnya sama dengan jalur invoice POS (allow_discount_change di POS Profile)."""
+	pct = payload.get("discount_percentage", 0)
+	if isinstance(pct, bool) or not isinstance(pct, (int, float)) or not math.isfinite(pct) or not 0 <= pct <= 100:
+		frappe.throw(_("Diskon harus angka antara 0 dan 100."))
+	if pct and not profile.get("allow_discount_change"):
+		frappe.throw(_("POS Profile ini tidak mengizinkan diskon."), frappe.PermissionError)
+	on = payload.get("apply_discount_on") or "Grand Total"
+	if on not in ("Grand Total", "Net Total"):
+		frappe.throw(_("Data pesanan custom tidak valid."))
+	return pct, on
+
+
 def _check_dp(amount, total, cfg):
 	if amount > total:
 		frappe.throw(_("DP tidak boleh melebihi total pesanan Rp{0}.").format(_rupiah(total)))
@@ -311,6 +328,8 @@ def create_order(payload):
 	amount = round_half_even(amount, 0)  # rupiah bulat: refund + fee pembatalan harus tepat sama dengan DP
 	if amount <= 0:
 		frappe.throw(_("Nominal DP harus angka lebih dari 0."))
+	profile = frappe.get_cached_doc("POS Profile", shift.pos_profile)
+	discount, apply_on = _discount(payload, profile)
 	lines = _lines(payload.get("lines"))
 	company = shift.company
 	today = nowdate()
@@ -330,7 +349,8 @@ def create_order(payload):
 			for line, row in zip(lines, q.get("items"), strict=True):
 				line.update(prevdoc_docname=q.name, quotation_item=row.name)
 		so = _sudo(frappe.get_doc(build_sales_order(
-			customer, lines, company, today, add_days(today, cfg.estimasi_selesai_hari), payload.get("perjanjian"), payload.get("coupon_code")
+			customer, lines, company, today, add_days(today, cfg.estimasi_selesai_hari), payload.get("perjanjian"),
+			profile.get("taxes_and_charges"), discount, apply_on,
 		)))
 		so.insert()
 		_check_dp(amount, so.grand_total, cfg)

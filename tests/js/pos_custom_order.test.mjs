@@ -1,7 +1,7 @@
 // Util halaman Custom di terminal (terminal/posapp/src/utils/customOrder.js). Harga tidak dihitung di klien.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseSets, bahanTabs, cartLineFromQuote, splitCart, dpMinimum, quotationOf } from "../../terminal/posapp/src/utils/customOrder.js";
+import { parseSets, bahanTabs, cartLineFromQuote, splitCart, dpMinimum, quotationOf, appendCustomLine, canMerge } from "../../terminal/posapp/src/utils/customOrder.js";
 
 test("parseSets splits sets into seat counts", () => {
 	assert.deepEqual(parseSets("221 211"), [[2, 2, 1], [2, 1, 1]]);
@@ -73,4 +73,26 @@ test("quotationOf returns the shared quotation or empty", () => {
 	assert.equal(quotationOf([{ quotation: "Q1" }, { quotation: "Q2" }]), "");
 	assert.equal(quotationOf([{ quotation: "Q1" }, { quotation: "" }]), "");
 	assert.equal(quotationOf([]), "");
+});
+
+test("appendCustomLine always appends a new row with a unique custom_line_id", () => {
+	const line = { item_code: "CS-SOFA-X", rate: 1000, qty: 1, meta: { item_name: "X", custom: { konfigurasi: "2-2-1" }, quotation: "Q1" } };
+	let items = appendCustomLine([], line, 1000, "id-1");
+	items = appendCustomLine(items, line, 1000, "id-2"); // spesifikasi sama pun tidak digabung
+	assert.equal(items.length, 2);
+	assert.deepEqual(items.map((i) => i.custom_line_id), ["id-1", "id-2"]);
+	assert.equal(items[0].custom.konfigurasi, "2-2-1");
+	assert.equal(items[0].quotation, "Q1");
+	assert.equal(items[0].amount, 1000);
+});
+
+test("appendCustomLine ignores a zero rate", () => {
+	assert.deepEqual(appendCustomLine([], { item_code: "A", rate: 0, meta: {} }, 0, "x"), []);
+});
+
+test("canMerge never matches a custom row", () => {
+	assert.equal(canMerge({ item_code: "A" }, "A"), true);
+	assert.equal(canMerge({ item_code: "A", custom: { x: 1 } }, "A"), false);
+	assert.equal(canMerge({ item_code: "A", has_serial_no: true }, "A"), false);
+	assert.equal(canMerge({ item_code: "B" }, "A"), false);
 });

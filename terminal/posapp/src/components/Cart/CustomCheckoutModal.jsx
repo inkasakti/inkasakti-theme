@@ -7,6 +7,8 @@ import usePOSSessionStore from "../../store/posSessionStore";
 import useCartStore from "../../store/cartStore";
 import useCurrencyFormatter from "../../hooks/useCurrencyFormatter";
 import { splitCart, dpMinimum, quotationOf } from "../../utils/customOrder";
+import { computeCartTotals } from "../../utils/tax";
+import { roundCurrency } from "../../utils/number";
 import { getServerMessage } from "../../utils/serverError";
 import { toastSuccess } from "../../store/toastStore";
 
@@ -18,10 +20,21 @@ const CustomCheckoutModal = ({ onClose, onDone }) => {
   const openingDetail = usePOSSessionStore((s) => s.openingDetail);
   const items = useCartStore((s) => s.items);
   const customer = useCartStore((s) => s.customer);
-  const couponCode = useCartStore((s) => s.couponCode);
+  const discountOn = useCartStore((s) => s.discountOn);
+  const discountPercentage = useCartStore((s) => s.discountPercentage);
+  const taxTemplateRows = usePOSSessionStore((s) => s.taxTemplateRows);
+  const currencyPrecision = usePOSSessionStore((s) => s.currencyPrecision);
   const kasir = useCartStore((s) => s.fulfillment.custom_kasir_bertugas);
   const { custom, ready } = splitCart(items);
-  const total = Math.round(custom.reduce((sum, line) => sum + line.amount, 0));
+  // Sama dengan perhitungan keranjang (diskon order + pajak POS Profile) hanya untuk baris custom; server menghitung ulang.
+  const { totalBefore, totals } = (() => {
+    const net = roundCurrency(custom.reduce((sum, line) => sum + line.amount, 0), currencyPrecision);
+    return {
+      totalBefore: net,
+      totals: computeCartTotals({ items: custom, taxTemplateRows, netTotal: net, discountOn, discountPercentage, precision: currencyPrecision }),
+    };
+  })();
+  const total = Math.round(totals.grandTotal);
 
   const [cfg, setCfg] = useState(null);
   const [modes, setModes] = useState([]);
@@ -68,7 +81,8 @@ const CustomCheckoutModal = ({ onClose, onDone }) => {
         lines: custom.map((line) => ({ spec: line.custom, qty: line.qty })),
         dp: { mode_of_payment: mode, amount: dpAmount },
         perjanjian: perjanjian ? 1 : 0,
-        coupon_code: couponCode || null,
+        discount_percentage: parseFloat(discountPercentage) || 0,
+        apply_discount_on: discountOn || "Grand Total",
         kasir_bertugas: kasir || null,
         opening_entry: openingDetail.name,
         quotation: quotationOf(custom) || null,
@@ -109,6 +123,24 @@ const CustomCheckoutModal = ({ onClose, onDone }) => {
           </li>
         ))}
       </ul>
+      {totals.discountAmount > 0 && (
+        <div className="d-flex justify-content-between" style={{ fontSize: 13 }}>
+          <span>{__("Discount")}</span>
+          <span>– {money(totals.discountAmount)}</span>
+        </div>
+      )}
+      {totals.totalTax > 0 && (
+        <div className="d-flex justify-content-between" style={{ fontSize: 13 }}>
+          <span>{__("Taxes")}</span>
+          <span>{money(totals.totalTax)}</span>
+        </div>
+      )}
+      {(totals.discountAmount > 0 || totals.totalTax > 0) && (
+        <div className="d-flex justify-content-between text-muted" style={{ fontSize: 12 }}>
+          <span>{__("Subtotal")}</span>
+          <span>{money(totalBefore)}</span>
+        </div>
+      )}
       <div className="d-flex justify-content-between fw-semibold mb-3">
         <span>{__("Total")}</span>
         <span>{money(total)}</span>

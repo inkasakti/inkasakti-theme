@@ -83,6 +83,7 @@ const Cart = ({ onSaleComplete }) => {
   const setCustomer = useCartStore((s) => s.setCustomer);
   const removeItem = useCartStore((s) => s.removeItem);
   const clearItems = useCartStore((s) => s.clearItems);
+  const resetCart = useCartStore((s) => s.resetCart);
   const setSalesInvoiceName = useCartStore((s) => s.setSalesInvoiceName);
   const setPendingOfflineId = useCartStore((s) => s.setPendingOfflineId);
   const loadDraft = useCartStore((s) => s.loadDraft);
@@ -148,7 +149,7 @@ const Cart = ({ onSaleComplete }) => {
   // (computeCartPricingLocally returns null in that case).
   const cartKey = cartItems.map((item) => `${item.item_code}:${item.qty}:${item.item_group}`).join("|");
   useEffect(() => {
-    if (cartItems.length === 0) {
+    if (splitCart(cartItems).ready.length === 0) {
       // Removing the last line one-by-one (rather than "Clear all") doesn't go
       // through clearItems() — free items from a now-gone rule must still drop.
       if (freeItems.length > 0) applyPricing({ items: [], free_items: [] });
@@ -158,7 +159,8 @@ const Cart = ({ onSaleComplete }) => {
     if (!posProfile) return;
     setCouponError("");
 
-    const lineItems = cartItems.map(
+    // Baris custom dihargai server; tidak ikut aturan harga (qty-nya tidak boleh memicu aturan atau item gratis untuk ready stock).
+    const lineItems = cartItems.filter((item) => !item.custom).map(
       ({ item_code, qty, item_group, brand, variant_of, price_list_rate, base_price_list_rate }) => ({
         item_code,
         qty,
@@ -213,7 +215,7 @@ const Cart = ({ onSaleComplete }) => {
     const handle = setTimeout(() => {
       setPricingLoading(true);
       fetchCartPricing(
-        cartItems.map(({ item_code, qty }) => ({ item_code, qty })),
+        lineItems.map(({ item_code, qty }) => ({ item_code, qty })),
         customer,
         posProfile,
         couponCode,
@@ -998,7 +1000,8 @@ const Cart = ({ onSaleComplete }) => {
             if (hasReady) {
               setPayInvoice(true); // grandTotal sudah tanpa baris custom pada render berikutnya
             } else {
-              clearCart();
+              resetCart();
+              setExpandedIndex(null);
               onSaleComplete?.();
             }
           }}

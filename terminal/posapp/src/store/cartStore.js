@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import { flt } from "../utils/number";
+import { appendCustomLine, canMerge } from "../utils/customOrder";
+import { genOfflineId } from "../engine/outbox";
 
 const initialState = {
 	fulfillment: {},
@@ -60,12 +62,12 @@ const useCartStore = create((set, get) => ({
 		const existingItem =
 			!isSerialOrBatchTracked &&
 			items.find(
-				(item) => item.item_code === item_code && !item.custom && !item.has_serial_no && !item.has_batch_no
+				(item) => canMerge(item, item_code)
 			);
 		const addedQty = isSerialOrBatchTracked ? 1 : qty;
 		const updatedItems = existingItem
 			? items.map((item) =>
-					item.item_code === item_code && !item.custom && !item.has_serial_no && !item.has_batch_no
+					canMerge(item, item_code)
 						? {
 								...item,
 								item_name: meta.item_name || item.item_name,
@@ -125,39 +127,8 @@ const useCartStore = create((set, get) => ({
 
 	// Baris produk custom (halaman Custom): selalu baris baru (tiap spesifikasi berbeda, tidak pernah digabung),
 	// rate = unit_total dari server. `custom` (spesifikasi) dan `quotation` (draft asal) dipakai saat bayar.
-	addCustomLine: ({ item_code, rate, qty = 1, meta = {} }, precision = 2) => {
-		if (!(Number(rate) > 0)) return;
-		set({
-			items: [
-				...get().items,
-				{
-					item_code,
-					item_name: meta.item_name,
-					qty,
-					rate,
-					amount: flt(qty * rate, precision),
-					custom: meta.custom,
-					custom_line_id: crypto.randomUUID(),
-					quotation: meta.quotation ?? "",
-					has_serial_no: false,
-					has_batch_no: false,
-					serial_no: "",
-					batch_no: "",
-					is_product_bundle: false,
-					item_group: "",
-					brand: "",
-					variant_of: "",
-					discount_amount: 0,
-					discount_percentage: 0,
-					price_list_rate: rate,
-					base_price_list_rate: rate,
-					pricing_rules: [],
-					item_tax_template: "",
-					item_tax_rate: {},
-				},
-			],
-		});
-	},
+	addCustomLine: (line, precision = 2) =>
+		set({ items: appendCustomLine(get().items, line, flt((line.qty ?? 1) * line.rate, precision), genOfflineId()) }),
 
 	removeItem: (index) => {
 		set({ items: get().items.filter((_, i) => i !== index) });
@@ -192,7 +163,7 @@ const useCartStore = create((set, get) => ({
 		const nextQty = Math.max(qty, 1);
 		set({
 			items: get().items.map((item) =>
-				item.item_code === item_code && !item.custom && !item.has_serial_no && !item.has_batch_no
+				canMerge(item, item_code)
 					? { ...item, qty: nextQty, amount: flt(nextQty * item.rate, precision) }
 					: item
 			),

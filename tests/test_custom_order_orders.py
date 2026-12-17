@@ -23,7 +23,8 @@ class Doc(D):
 			self["items"][i] = row = D(row)
 			row.setdefault("name", f"{self['name']}-ROW-{i + 1}")
 		if self.get("items"):
-			self["grand_total"] = sum(r["rate"] * r["qty"] for r in self["items"])
+			base = sum(r["rate"] * r["qty"] for r in self["items"])
+			self["grand_total"] = round(base * (1 - (self.get("additional_discount_percentage") or 0) / 100), 2)
 
 	def insert(self):
 		frappe = frappe_stub.FRAPPE
@@ -72,7 +73,8 @@ def setup(roles=("Kasir POS",), peran_dp_kurang=(), dp_persen=50, refs=(), shift
 	frappe.shift = shift
 	frappe.db.get_value = lambda dt, name=None, field=None, **kw: frappe.shift if dt == "EP Opening Entry" else None
 	cfg = frappe.get_cached_doc("Inkasakti Custom Settings")
-	frappe.get_cached_doc = lambda dt, name=None: D(payments=[D(mode_of_payment="Tunai")]) if dt == "POS Profile" else cfg
+	profile = D(payments=[D(mode_of_payment="Tunai")])
+	frappe.get_cached_doc = lambda dt, name=None: profile if dt == "POS Profile" else cfg
 	frappe.get_meta = lambda dt: types.SimpleNamespace(get_field=lambda name: types.SimpleNamespace(options="\nAni\nBudi"))
 
 	def rollback():
@@ -128,7 +130,7 @@ class BuilderTests(unittest.TestCase):
 		api, orders, frappe = setup()
 		computed = [api.compute(sofa()), api.compute(dipan(lebar=210))]
 		lines = orders.build_lines(computed, [1, 2])
-		so = orders.build_sales_order("Budi", lines, COMPANY, "2026-12-09", "2026-12-23", True, None)
+		so = orders.build_sales_order("Budi", lines, COMPANY, "2026-12-09", "2026-12-23", True, "PROFIL-PAJAK", 10, "Net Total")
 		self.assertEqual(so["items"][0]["custom_ik_konfigurasi"], "2-2-1 + 2 tunggal")
 		self.assertEqual(so["items"][0]["rate"], 9723000)
 		self.assertEqual(so["items"][1]["rate"], computed[1]["unit_total"])
@@ -236,6 +238,36 @@ class CreateOrderTests(unittest.TestCase):
 		api, orders, frappe = setup(roles=("Sales Manager",), peran_dp_kurang=("Sales Manager",))
 		out = api.create_order(payload(amount=1000000))
 		self.assertEqual(frappe.store[("Payment Entry", out["payment_entry"])]["paid_amount"], 1000000)
+
+	def test_sales_order_ignores_pricing_rules_coupon_and_applies_discount(self):
+		api, orders, frappe = setup()
+		frappe.get_cached_doc("POS Profile").update(allow_discount_change=1, taxes_and_charges="PPN 11%")
+		out = api.create_order(payload(amount=4375350, coupon_code="PROMO", discount_percentage=10, apply_discount_on="Net Total"))
+		so = frappe.store[("Sales Order", out["sales_order"])]
+		self.assertEqual(so["ignore_pricing_rule"], 1)
+		self.assertIsNone(so.get("coupon_code"))
+		self.assertEqual((so["additional_discount_percentage"], so["apply_discount_on"], so["taxes_and_charges"]), (10, "Net Total", "PPN 11%"))
+
+	def test_discount_not_allowed_by_profile_rejected(self):
+		api, orders, frappe = setup()
+		with self.assertRaises(frappe_stub.PermissionError):
+			api.create_order(payload(discount_percentage=5))
+		self.assertEqual(docs(frappe, "Sales Order"), [])
+
+	def test_discount_out_of_range_rejected(self):
+		api, orders, frappe = setup()
+		frappe.get_cached_doc("POS Profile").update(allow_discount_change=1)
+		for bad in (-1, 100.5, "5", True, float("nan")):
+			with self.subTest(bad=bad), self.assertRaises(frappe_stub.ValidationError):
+				api.create_order(payload(discount_percentage=bad))
+
+	def test_dp_minimum_uses_discounted_total(self):
+		api, orders, frappe = setup()
+		frappe.get_cached_doc("POS Profile").update(allow_discount_change=1)
+		# 9.723.000 diskon 10% = 8.750.700; minimal 50% = 4.375.350
+		with self.assertRaises(frappe_stub.ValidationError):
+			api.create_order(payload(amount=4375349, discount_percentage=10))
+		self.assertTrue(api.create_order(payload(amount=4375350, discount_percentage=10))["payment_entry"])
 
 	def test_dp_above_total_rejected(self):
 		api, orders, frappe = setup()
