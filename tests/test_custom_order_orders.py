@@ -12,6 +12,7 @@ D = frappe_stub._dict
 AKUN_DP = "2121.002 - Uang Muka Pelanggan - IKS"
 AKUN_FEE = "4480.000 - Pendapatan Lain lain - IKS"
 COMPANY = "PT. Inkasakti"
+SHIFT = D(name="EPOE-1", company=COMPANY, pos_profile="POS-1")
 
 
 class Doc(D):
@@ -48,15 +49,16 @@ class Doc(D):
 	def set(self, key, value):
 		self[key] = [D(v) for v in value]
 
-	def check_permission(self, ptype=None):
-		pass
+	@property
+	def flags(self):
+		return self.setdefault("_flags", D())
 
 	def update_status(self, status):
 		self["status"] = status
 		frappe_stub.FRAPPE.log.append(("status", self["doctype"], self["name"], status))
 
 
-def setup(roles=("Kasir POS",), peran_dp_kurang=(), dp_persen=50, refs=()):
+def setup(roles=("Kasir POS",), peran_dp_kurang=(), dp_persen=50, refs=(), shift=SHIFT):
 	api = api_setup(roles=roles)
 	frappe = frappe_stub.FRAPPE
 	frappe.get_cached_doc("Inkasakti Custom Settings").update(
@@ -67,14 +69,18 @@ def setup(roles=("Kasir POS",), peran_dp_kurang=(), dp_persen=50, refs=()):
 	frappe.store, frappe.log, frappe.counter, frappe.fail_on, frappe.rollbacks = {}, [], 0, None, 0
 	frappe.get_doc = lambda data, name=None, for_update=False: Doc(data) if isinstance(data, dict) else frappe.store[(data, name)]
 	frappe.db.exists = lambda dt, name=None: dt == "Customer" and name == "Budi"
-	frappe.db.get_value = lambda dt, name=None, field=None, **kw: COMPANY if dt == "EP Opening Entry" and name == "EPOE-1" else None
+	frappe.shift = shift
+	frappe.db.get_value = lambda dt, name=None, field=None, **kw: frappe.shift if dt == "EP Opening Entry" else None
+	cfg = frappe.get_cached_doc("Inkasakti Custom Settings")
+	frappe.get_cached_doc = lambda dt, name=None: D(payments=[D(mode_of_payment="Tunai")]) if dt == "POS Profile" else cfg
+	frappe.get_meta = lambda dt: types.SimpleNamespace(get_field=lambda name: types.SimpleNamespace(options="\nAni\nBudi"))
 
 	def rollback():
 		frappe.rollbacks += 1
 
 	frappe.db.rollback = rollback
-	frappe.has_permission = lambda doctype, ptype="read", doc=None, **kw: frappe.can_cancel
-	frappe.can_cancel = True
+	frappe.perms = {("Sales Order", "cancel"): True, ("Customer", "read"): True}
+	frappe.has_permission = lambda doctype, ptype="read", doc=None, **kw: frappe.perms.get((doctype, ptype), False)
 	frappe.get_cached_value = lambda dt, name, field: "Main - IKS"
 	frappe.refs = list(refs)
 	base_get_all = frappe.get_all
@@ -82,24 +88,23 @@ def setup(roles=("Kasir POS",), peran_dp_kurang=(), dp_persen=50, refs=()):
 	def get_all(doctype, filters=None, fields=None, **kw):
 		if doctype == "Payment Entry Reference":
 			return [r for r in frappe.refs if all(r.get(k) == v for k, v in filters.items())]
+		if doctype == "Quotation":
+			frappe.list_filters.append(filters)
+			return [D(name="QTN-1", party_name="Budi", grand_total=1, transaction_date="2026-12-09", valid_till="2026-12-16")]
 		return base_get_all(doctype, filters=filters, fields=fields, **kw)
 
 	frappe.get_all = get_all
 	frappe.list_filters = []
-
-	def get_list(doctype, filters=None, fields=None, **kw):
-		frappe.list_filters.append(filters)
-		return [D(name="QTN-1", party_name="Budi", grand_total=1, transaction_date="2026-12-09", valid_till="2026-12-16")]
-
-	frappe.get_list = get_list
 	erp = types.ModuleType("erpnext")
-	erp.get_default_company = lambda: COMPANY
+	erp.get_default_company = lambda: "PT. Default"
 	si = types.ModuleType("erpnext.accounts.doctype.sales_invoice.sales_invoice")
 	si.get_bank_cash_account = lambda mode, company: {"account": f"Kas {mode} - IKS"}
 	for name in ("erpnext.accounts", "erpnext.accounts.doctype", "erpnext.accounts.doctype.sales_invoice"):
 		sys.modules[name] = types.ModuleType(name)
 	sys.modules["erpnext"] = erp
 	sys.modules[si.__name__] = si
+	for m in [m for m in sys.modules if m.startswith("inkasakti_theme.pos_payment")]:
+		del sys.modules[m]  # settle memegang frappe palsu dari tes sebelumnya
 	import importlib
 
 	return api, importlib.import_module("inkasakti_theme.custom_order.orders"), frappe
@@ -137,7 +142,6 @@ class BuilderTests(unittest.TestCase):
 		api, orders, frappe = setup()
 		so = frappe.store[("Sales Order", orders.create_order(payload())["sales_order"])]
 		self.assertEqual(str(so["delivery_date"]), "2026-12-23")
-		self.assertEqual(so["company"], COMPANY)
 
 	def test_dp_payment_entry_uses_dp_account(self):
 		api, orders, frappe = setup()
@@ -159,6 +163,45 @@ class CreateOrderTests(unittest.TestCase):
 		pe = frappe.store[("Payment Entry", out["payment_entry"])]
 		self.assertEqual((pe["docstatus"], pe["paid_amount"], pe["paid_to"]), (1, 4861500, "Kas Tunai - IKS"))
 		self.assertEqual(pe["references"][0]["reference_name"], so["name"])
+
+	def test_company_and_opening_entry_from_shift(self):
+		api, orders, frappe = setup()
+		out = api.create_order(payload(opening_entry="EPOE-LAIN"))
+		so = frappe.store[("Sales Order", out["sales_order"])]
+		pe = frappe.store[("Payment Entry", out["payment_entry"])]
+		self.assertEqual((so["company"], pe["company"], pe["custom_ep_opening_entry"]), (COMPANY, COMPANY, "EPOE-1"))
+		self.assertTrue(so["_flags"].ignore_permissions and pe["_flags"].ignore_permissions)
+
+	def test_create_order_without_shift_rejected(self):
+		api, orders, frappe = setup(shift=None)
+		with self.assertRaises(frappe_stub.ValidationError):
+			api.create_order(payload())
+		self.assertEqual(frappe.store, {})
+
+	def test_mode_not_in_pos_profile_rejected(self):
+		api, orders, frappe = setup()
+		with self.assertRaises(frappe_stub.ValidationError):
+			api.create_order(payload(dp={"mode_of_payment": "Transfer BCA", "amount": 4861500}))
+
+	def test_kasir_bertugas_checked(self):
+		api, orders, frappe = setup()
+		with self.assertRaises(frappe_stub.ValidationError):
+			api.create_order(payload(kasir_bertugas="Orang Lain"))
+
+	def test_customer_without_read_permission_rejected(self):
+		api, orders, frappe = setup()
+		frappe.perms[("Customer", "read")] = False
+		with self.assertRaises(frappe_stub.PermissionError):
+			api.create_order(payload())
+
+	def test_expired_quotation_rejected(self):
+		api, orders, frappe = setup()
+		name = api.save_draft([{"spec": sofa(), "qty": 1}], "Budi")
+		frappe.store[("Quotation", name)]["valid_till"] = "2026-12-08"
+		with self.assertRaises(frappe_stub.ValidationError) as cm:
+			api.create_order(payload(quotation=name))
+		self.assertIn("simpan ulang", str(cm.exception).lower())
+		self.assertEqual(frappe.store[("Quotation", name)]["docstatus"], 0)
 
 	def test_dp_below_minimum_rejected(self):
 		api, orders, frappe = setup()
@@ -238,6 +281,31 @@ class DraftTests(unittest.TestCase):
 		self.assertEqual((q["items"][0]["rate"], q["items"][0]["qty"]), (9723000, 2))
 		self.assertEqual((q["party_name"], q["custom_ik_jenis_pesanan"], str(q["valid_till"])), ("Budi", "Custom", "2026-12-16"))
 
+	def test_draft_endpoints_need_shift_or_quotation_permission(self):
+		api, orders, frappe = setup(shift=None)
+		name = frappe.get_doc({"doctype": "Quotation", "custom_ik_jenis_pesanan": "Custom", "party_name": "Budi"}).insert()["name"]
+		calls = [
+			lambda: api.save_draft([{"spec": sofa(), "qty": 1}], "Budi"), api.list_drafts, lambda: api.load_draft(name),
+		]
+		for call in calls:
+			with self.assertRaises(frappe_stub.PermissionError):
+				call()
+		frappe.perms[("Quotation", "create")] = True
+		q = frappe.store[("Quotation", api.save_draft([{"spec": sofa(), "qty": 1}], "Budi"))]
+		self.assertEqual(q["company"], "PT. Default")
+		self.assertTrue(q["_flags"].ignore_permissions)
+
+	def test_save_draft_company_from_shift(self):
+		api, orders, frappe = setup()
+		self.assertEqual(frappe.store[("Quotation", api.save_draft([{"spec": sofa(), "qty": 1}], "Budi"))]["company"], COMPANY)
+
+	def test_save_draft_of_other_user_rejected(self):
+		api, orders, frappe = setup()
+		name = api.save_draft([{"spec": sofa(), "qty": 1}], "Budi")
+		frappe.store[("Quotation", name)]["owner"] = "lain@inkasakti.co.id"
+		with self.assertRaises(frappe_stub.PermissionError):
+			api.save_draft([{"spec": sofa(), "qty": 1}], "Budi", name)
+
 	def test_save_draft_updates_existing(self):
 		api, orders, frappe = setup()
 		name = api.save_draft([{"spec": sofa(), "qty": 1}], "Budi")
@@ -303,6 +371,7 @@ class CancelTests(unittest.TestCase):
 		self.assertEqual((debit["account"], debit["debit_in_account_currency"], debit["party"]), (AKUN_DP, 1000000, "Budi"))
 		self.assertEqual((credit["account"], credit["credit_in_account_currency"]), (AKUN_FEE, 1000000))
 		self.assertEqual(je["docstatus"], 1)
+		self.assertTrue(pe["_flags"].ignore_permissions and je["_flags"].ignore_permissions)
 		self.assertIn(("Sales Order", "SO-1", {"custom_ik_alasan_batal": "Pelanggan", "custom_ik_batal_diproses": 1}), [c[:3] for c in frappe.db.set_calls])
 		self.assertEqual(so["status"], "Closed")
 
@@ -340,7 +409,7 @@ class CancelTests(unittest.TestCase):
 	def test_cancel_needs_permission(self):
 		api, orders, frappe = setup(refs=REFS)
 		submitted_so(frappe)
-		frappe.can_cancel = False
+		frappe.perms[("Sales Order", "cancel")] = False
 		with self.assertRaises(frappe_stub.PermissionError):
 			api.cancel_custom_order("SO-1", "Pelanggan", "Tunai")
 

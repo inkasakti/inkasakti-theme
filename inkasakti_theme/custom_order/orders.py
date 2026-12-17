@@ -1,6 +1,8 @@
 """Perakitan dokumen ERP untuk pesanan custom: draft Quotation, Sales Order + DP, dan pembatalan.
 
 DP adalah kewajiban (akun Uang Muka Pelanggan), bukan pendapatan. Harga selalu dihitung ulang di server.
+Kasir tidak punya izin Quotation/Sales Order/Payment Entry: seperti pos_payment/settle.py, izin diperiksa
+di sini (shift, metode bayar, pelanggan, pemilik draft), lalu dokumen disimpan dengan ignore_permissions.
 """
 
 import json
@@ -8,7 +10,7 @@ import math
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, nowdate
+from frappe.utils import add_days, getdate, nowdate
 
 from inkasakti_theme.custom_order import rules, settings
 from inkasakti_theme.pos_payment.fees import round_half_even
@@ -154,7 +156,14 @@ def _cfg():
 def _customer(customer):
 	if not isinstance(customer, str) or not customer or not frappe.db.exists("Customer", customer):
 		frappe.throw(_("Pelanggan tidak ditemukan."))
+	if not frappe.has_permission("Customer", "read", customer):
+		frappe.throw(_("Anda tidak berhak memakai pelanggan {0}.").format(customer), frappe.PermissionError)
 	return customer
+
+
+def _sudo(doc):
+	doc.flags.ignore_permissions = True
+	return doc
 
 
 def _lines(lines):
@@ -179,12 +188,9 @@ def _lines(lines):
 	return build_lines(computed, qtys)
 
 
-def _company(opening_entry):
-	if opening_entry:
-		company = isinstance(opening_entry, str) and frappe.db.get_value("EP Opening Entry", opening_entry, "company")
-		if not company:
-			frappe.throw(_("Shift {0} tidak ditemukan.").format(opening_entry))
-		return company
+def _company(shift):
+	if shift:
+		return shift.company
 	import erpnext
 
 	company = erpnext.get_default_company()
@@ -203,9 +209,18 @@ def _may_see_all():
 	return settings.user_has_any_role(MANAJER)
 
 
+def _draft_access():
+	"""Draft boleh dikelola kasir yang sedang shift atau pengguna yang boleh membuat Quotation. Kembalikan shift (atau None)."""
+	from inkasakti_theme.pos_payment.settle import find_open_shift
+
+	shift = find_open_shift()
+	if not shift and not frappe.has_permission("Quotation", "create"):
+		frappe.throw(_("Buka shift dulu untuk mengelola draft pesanan custom."), frappe.PermissionError)
+	return shift
+
+
 def _draft(quotation):
 	q = frappe.get_doc("Quotation", quotation)
-	q.check_permission("read")
 	if q.get("docstatus") != 0 or q.get("custom_ik_jenis_pesanan") != "Custom":
 		frappe.throw(_("{0} bukan draft pesanan custom.").format(quotation))
 	if not _may_see_all() and q.get("owner") != frappe.session.user:
@@ -226,6 +241,7 @@ def _check_dp(amount, total, cfg):
 
 
 def save_draft(lines, customer, quotation=None):
+	shift = _draft_access()
 	cfg = _cfg()
 	customer = _customer(customer)
 	lines = _lines(lines)
@@ -235,18 +251,19 @@ def save_draft(lines, customer, quotation=None):
 		q = _draft(quotation)
 		q.update({"party_name": customer, "valid_till": valid_till})
 		q.set("items", lines)
-		q.save()
+		_sudo(q).save()
 	else:
-		q = frappe.get_doc(build_quotation(customer, lines, _company(None), today, valid_till))
+		q = _sudo(frappe.get_doc(build_quotation(customer, lines, _company(shift), today, valid_till)))
 		q.insert()
 	return q.name
 
 
 def list_drafts():
+	_draft_access()
 	filters = {"docstatus": 0, "custom_ik_jenis_pesanan": "Custom"}
 	if not _may_see_all():
 		filters["owner"] = frappe.session.user
-	rows = frappe.get_list(
+	rows = frappe.get_all(
 		"Quotation", filters=filters, fields=["name", "party_name", "grand_total", "transaction_date", "valid_till"], order_by="modified desc"
 	)
 	return [
@@ -256,6 +273,7 @@ def list_drafts():
 
 
 def load_draft(quotation):
+	_draft_access()
 	q = _draft(quotation)
 	return {
 		"customer": q.get("party_name"),
@@ -267,18 +285,25 @@ def create_order(payload):
 	payload = _json(payload)
 	if not isinstance(payload, dict):
 		frappe.throw(_("Data pesanan custom tidak valid."))
+	from inkasakti_theme.pos_payment import settle
+
+	shift = settle._open_shift()  # company dan opening entry dari shift, bukan dari klien
 	cfg = _cfg()
 	customer = _customer(payload.get("customer"))
 	dp = payload.get("dp")
 	if not isinstance(dp, dict) or not isinstance(dp.get("mode_of_payment"), str) or not dp["mode_of_payment"]:
 		frappe.throw(_("Pilih metode pembayaran DP."))
+	if dp["mode_of_payment"] not in settle._modes(shift):
+		frappe.throw(_("Metode bayar {0} tidak berlaku di POS Profile ini.").format(dp["mode_of_payment"]))
+	cashiers = settle._cashiers()
+	if cashiers and payload.get("kasir_bertugas") not in cashiers:
+		frappe.throw(_("Pilih kasir bertugas."))
 	amount = dp.get("amount")
 	if isinstance(amount, bool) or not isinstance(amount, (int, float)) or not math.isfinite(amount) or amount <= 0:
 		frappe.throw(_("Nominal DP harus angka lebih dari 0."))
 	amount = round_half_even(amount, 2)
 	lines = _lines(payload.get("lines"))
-	opening_entry = payload.get("opening_entry") or None
-	company = _company(opening_entry)
+	company = shift.company
 	today = nowdate()
 	try:
 		if payload.get("quotation"):
@@ -286,19 +311,23 @@ def create_order(payload):
 			q = _draft(payload["quotation"])
 			if q.get("party_name") != customer:
 				frappe.throw(_("Draft {0} milik pelanggan lain.").format(q.name))
+			if q.get("valid_till") and getdate(q.get("valid_till")) < getdate(today):
+				frappe.throw(_("Draft {0} sudah kedaluwarsa. Simpan ulang draft lalu buat pesanan lagi.").format(q.name))
 			q.set("items", [dict(line) for line in lines])
-			q.save()
+			_sudo(q).save()
 			q.submit()
 			for line, row in zip(lines, q.get("items"), strict=True):
 				line.update(prevdoc_docname=q.name, quotation_item=row.name)
-		so = frappe.get_doc(build_sales_order(
+		so = _sudo(frappe.get_doc(build_sales_order(
 			customer, lines, company, today, add_days(today, cfg.estimasi_selesai_hari), payload.get("perjanjian"), payload.get("coupon_code")
-		))
+		)))
 		so.insert()
 		_check_dp(amount, so.grand_total, cfg)
 		so.submit()
 		mode = dp["mode_of_payment"]
-		pe = frappe.get_doc(build_dp_payment_entry(so, amount, mode, _bank_cash(mode, company), cfg.akun_dp, payload.get("kasir_bertugas"), opening_entry))
+		pe = _sudo(frappe.get_doc(
+			build_dp_payment_entry(so, amount, mode, _bank_cash(mode, company), cfg.akun_dp, payload.get("kasir_bertugas"), shift.name)
+		))
 		pe.insert()
 		pe.submit()
 	except Exception:
@@ -332,13 +361,13 @@ def cancel_custom_order(sales_order, penyebab, mode_of_payment):
 	out = {"refund_payment_entry": None, "journal_entry": None, "refund": refund, "fee": fee}
 	try:
 		if refund > 0:
-			pe = frappe.get_doc(build_refund_payment_entry(so, refund, mode_of_payment, _bank_cash(mode_of_payment, so.company), cfg.akun_dp))
+			pe = _sudo(frappe.get_doc(build_refund_payment_entry(so, refund, mode_of_payment, _bank_cash(mode_of_payment, so.company), cfg.akun_dp)))
 			pe.insert()
 			pe.submit()
 			out["refund_payment_entry"] = pe.name
 		if fee > 0:
 			cost_center = frappe.get_cached_value("Company", so.company, "cost_center")
-			je = frappe.get_doc(build_fee_journal_entry(so, fee, cfg.akun_dp, cfg.akun_cancellation_fee, so.company, nowdate(), cost_center))
+			je = _sudo(frappe.get_doc(build_fee_journal_entry(so, fee, cfg.akun_dp, cfg.akun_cancellation_fee, so.company, nowdate(), cost_center)))
 			je.insert()
 			je.submit()
 			out["journal_entry"] = je.name
