@@ -41,6 +41,7 @@ def install_fields():
 		"Sales Order": _header_fields("order_type") + [
 			dict(fieldname="custom_ik_alasan_batal", label="Alasan Batal", fieldtype="Select", options="\nPelanggan\nPerusahaan", read_only=1, insert_after="custom_ik_perjanjian_tertulis"),
 			dict(fieldname="custom_ik_batal_diproses", label="Pembatalan Diproses", fieldtype="Check", read_only=1, insert_after="custom_ik_alasan_batal"),
+			dict(fieldname="custom_ik_client_key", label="Kunci Klien", fieldtype="Data", hidden=1, read_only=1, no_copy=1, search_index=1, insert_after="custom_ik_batal_diproses"),
 		],
 		"Quotation Item": _item_fields(),
 		"Sales Order Item": _item_fields(),
@@ -51,5 +52,9 @@ def install_item_groups():
 	groups = [("Kulit", "Raw Material", 0), ("Custom", "All Item Groups", 1)]
 	groups += [(f"Custom | {n}", "Custom", 0) for n in SUB_GROUPS]
 	for name, parent, is_group in groups:
-		if not frappe.db.exists("Item Group", name):
-			frappe.get_doc({"doctype": "Item Group", "item_group_name": name, "parent_item_group": parent, "is_group": is_group}).insert(ignore_permissions=True)
+		if frappe.db.exists("Item Group", name):
+			continue
+		if not frappe.db.exists("Item Group", parent):  # jangan menggagalkan bench migrate
+			frappe.log_error(f"Grup item induk {parent} tidak ada; {name} dilewati.", "Inkasakti Custom: grup item")
+			continue
+		frappe.get_doc({"doctype": "Item Group", "item_group_name": name, "parent_item_group": parent, "is_group": is_group}).insert(ignore_permissions=True)

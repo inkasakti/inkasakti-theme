@@ -1,7 +1,7 @@
 // Util halaman Custom di terminal (terminal/posapp/src/utils/customOrder.js). Harga tidak dihitung di klien.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseSets, bahanTabs, cartLineFromQuote, splitCart, dpMinimum, quotationOf, appendCustomLine, canMerge } from "../../terminal/posapp/src/utils/customOrder.js";
+import { parseSets, bahanTabs, cartLineFromQuote, splitCart, dpMinimum, quotationOf, appendCustomLine, canMerge, isNamedCustomer, cartCustomerAction } from "../../terminal/posapp/src/utils/customOrder.js";
 
 test("parseSets splits sets into seat counts", () => {
 	assert.deepEqual(parseSets("221 211"), [[2, 2, 1], [2, 1, 1]]);
@@ -95,4 +95,20 @@ test("canMerge never matches a custom row", () => {
 	assert.equal(canMerge({ item_code: "A", custom: { x: 1 } }, "A"), false);
 	assert.equal(canMerge({ item_code: "A", has_serial_no: true }, "A"), false);
 	assert.equal(canMerge({ item_code: "B" }, "A"), false);
+});
+
+test("isNamedCustomer rejects empty and walk-in", () => {
+	assert.equal(isNamedCustomer("", "WALK"), false);
+	assert.equal(isNamedCustomer("WALK", "WALK"), false);
+	assert.equal(isNamedCustomer("Budi", "WALK"), true);
+	assert.equal(isNamedCustomer("Budi", ""), true);
+});
+
+test("cartCustomerAction hands page customer to cart unless cart has another named customer", () => {
+	assert.equal(cartCustomerAction("", "Budi", "WALK"), "set");
+	assert.equal(cartCustomerAction("WALK", "Budi", "WALK"), "set");
+	assert.equal(cartCustomerAction("Budi", "Budi", "WALK"), "keep");
+	assert.equal(cartCustomerAction("Ani", "Budi", "WALK"), "conflict");
+	assert.equal(cartCustomerAction("Ani", "", "WALK"), "keep");
+	assert.equal(cartCustomerAction("", "", "WALK"), "keep");
 });

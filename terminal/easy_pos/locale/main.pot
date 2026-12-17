@@ -3839,3 +3839,11 @@ msgstr ""
 #: posapp/src/components/Cart/CustomCheckoutModal.jsx
 msgid "Save custom drafts from the Custom page."
 msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "The cart already has another customer. Clear the cart customer first."
+msgstr ""
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Select a named customer in the cart first."
+msgstr ""

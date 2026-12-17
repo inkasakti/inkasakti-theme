@@ -3839,3 +3839,11 @@ msgstr "Perjanjian tertulis dibuat"
 #: posapp/src/components/Cart/CustomCheckoutModal.jsx
 msgid "Save custom drafts from the Custom page."
 msgstr "Simpan draft custom dari halaman Custom."
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "The cart already has another customer. Clear the cart customer first."
+msgstr "Keranjang sudah memiliki pelanggan lain. Hapus pelanggan keranjang dulu."
+
+#: posapp/src/components/Cart/CustomCheckoutModal.jsx
+msgid "Select a named customer in the cart first."
+msgstr "Pilih pelanggan bernama di keranjang dulu."

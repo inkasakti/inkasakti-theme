@@ -5,11 +5,12 @@ import SpecForm from "../components/CustomOrder/SpecForm";
 import QuoteSummary from "../components/CustomOrder/QuoteSummary";
 import "../components/CustomOrder/style.css";
 import { getCatalog, quote as fetchQuote, saveDraft, listDrafts, loadDraft } from "../api/CustomOrder";
-import { parseSets, cartLineFromQuote } from "../utils/customOrder";
+import { parseSets, cartLineFromQuote, cartCustomerAction } from "../utils/customOrder";
 import { getServerMessage } from "../utils/serverError";
 import useCartStore from "../store/cartStore";
 import usePOSSessionStore from "../store/posSessionStore";
 import useConnectivityStore from "../engine/connectivity";
+import { genOfflineId } from "../engine/outbox";
 import useCurrencyFormatter from "../hooks/useCurrencyFormatter";
 import { toastSuccess, toastError } from "../store/toastStore";
 import { useTranslation } from "../translation";
@@ -28,6 +29,7 @@ const CustomOrderPage = () => {
   const isOnline = useConnectivityStore((s) => s.isOnline);
   const addCustomLine = useCartStore((s) => s.addCustomLine);
   const precision = usePOSSessionStore((s) => s.currencyPrecision);
+  const walkInCustomer = usePOSSessionStore((s) => s.walkInCustomer);
   const money = useCurrencyFormatter();
 
   const [form, setForm] = useState(EMPTY_FORM);
@@ -104,7 +106,7 @@ const CustomOrderPage = () => {
 
   const addLine = () => {
     if (!quote || !spec) return;
-    setLines((prev) => [...prev, { id: crypto.randomUUID(), name: nameOf(spec), spec, qty: spec.qty, quote }]);
+    setLines((prev) => [...prev, { id: genOfflineId(), name: nameOf(spec), spec, qty: spec.qty, quote }]);
   };
 
   const run = async (fn, failure) => {
@@ -133,7 +135,7 @@ const CustomOrderPage = () => {
       const loaded = await Promise.all(
         data.lines.map(async ({ spec: s, qty }) => {
           const result = await fetchQuote({ ...s, qty });
-          return { id: crypto.randomUUID(), name: result.item_code, spec: { ...s, qty }, qty, quote: result };
+          return { id: genOfflineId(), name: result.item_code, spec: { ...s, qty }, qty, quote: result };
         })
       );
       setLines(loaded);
@@ -143,6 +145,13 @@ const CustomOrderPage = () => {
     }, __("Failed to load draft"));
 
   const onToCart = () => {
+    const { customer: cartCustomer, setCustomer: setCartCustomer } = useCartStore.getState();
+    const action = cartCustomerAction(cartCustomer, customer.name, walkInCustomer);
+    if (action === "conflict") {
+      toastError(__("The cart already has another customer. Clear the cart customer first."));
+      return;
+    }
+    if (action === "set") setCartCustomer(customer.name, customer.label);
     lines.forEach((l) => {
       const line = cartLineFromQuote({ ...l.quote, item_name: l.name }, l.qty);
       addCustomLine({ ...line, meta: { ...line.meta, quotation } }, precision);

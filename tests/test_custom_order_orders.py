@@ -25,6 +25,8 @@ class Doc(D):
 		if self.get("items"):
 			base = sum(r["rate"] * r["qty"] for r in self["items"])
 			self["grand_total"] = round(base * (1 - (self.get("additional_discount_percentage") or 0) / 100), 2)
+			if frappe_stub.FRAPPE.round_totals:
+				self["rounded_total"] = round(self["grand_total"])
 
 	def insert(self):
 		frappe = frappe_stub.FRAPPE
@@ -68,10 +70,16 @@ def setup(roles=("Kasir POS",), peran_dp_kurang=(), dp_persen=50, refs=(), shift
 		peran_dp_kurang=[D(role=r) for r in peran_dp_kurang],
 	)
 	frappe.store, frappe.log, frappe.counter, frappe.fail_on, frappe.rollbacks = {}, [], 0, None, 0
+	frappe.round_totals = False
 	frappe.get_doc = lambda data, name=None, for_update=False: Doc(data) if isinstance(data, dict) else frappe.store[(data, name)]
 	frappe.db.exists = lambda dt, name=None: dt == "Customer" and name == "Budi"
 	frappe.shift = shift
-	frappe.db.get_value = lambda dt, name=None, field=None, **kw: frappe.shift if dt == "EP Opening Entry" else None
+	accounts = {AKUN_DP: ("IDR", "Payable"), "Kas Tunai - IKS": ("IDR", "Cash")}
+	frappe.db.get_value = lambda dt, name=None, field=None, **kw: (
+		frappe.shift if dt == "EP Opening Entry"
+		else D(account_currency=accounts[name][0], account_type=accounts[name][1]) if dt == "Account" and name in accounts
+		else None
+	)
 	cfg = frappe.get_cached_doc("Inkasakti Custom Settings")
 	profile = D(payments=[D(mode_of_payment="Tunai")])
 	frappe.get_cached_doc = lambda dt, name=None: profile if dt == "POS Profile" else cfg
@@ -89,7 +97,10 @@ def setup(roles=("Kasir POS",), peran_dp_kurang=(), dp_persen=50, refs=(), shift
 
 	def get_all(doctype, filters=None, fields=None, **kw):
 		if doctype == "Payment Entry Reference":
-			return [r for r in frappe.refs if all(r.get(k) == v for k, v in filters.items())]
+			rows = [r for r in frappe.refs if all(r.get(k) == v for k, v in filters.items())]
+			return [r.get("parent") for r in rows] if kw.get("pluck") == "parent" else rows
+		if doctype == "Sales Order":
+			return [d["name"] for d in frappe.store.values() if d.get("doctype") == doctype and all(d.get(k) == v for k, v in filters.items())]
 		if doctype == "Quotation":
 			frappe.list_filters.append(filters)
 			return [D(name="QTN-1", party_name="Budi", grand_total=1, transaction_date="2026-12-09", valid_till="2026-12-16")]
@@ -117,7 +128,7 @@ def payload(amount=4861500, **kw):
 		"customer": "Budi",
 		"lines": [{"spec": sofa(), "qty": 1, "rate": 1}],
 		"dp": {"mode_of_payment": "Tunai", "amount": amount},
-		"perjanjian": 1, "coupon_code": None, "kasir_bertugas": "Ani", "opening_entry": "EPOE-1", "quotation": None, **kw,
+		"perjanjian": 1, "coupon_code": None, "kasir_bertugas": "Ani", "opening_entry": "EPOE-1", "quotation": None, "client_key": "key-1", **kw,
 	}
 
 
@@ -153,6 +164,19 @@ class BuilderTests(unittest.TestCase):
 		self.assertEqual(pe["references"][0]["reference_doctype"], "Sales Order")
 		self.assertEqual(pe["references"][0]["allocated_amount"], 100)
 		self.assertEqual((pe["custom_kasir_bertugas"], pe["custom_ep_opening_entry"]), ("Ani", "EPOE-1"))
+
+	def test_payment_entries_carry_account_info_and_cost_center(self):
+		api, orders, frappe = setup()
+		so = D(name="SO-1", customer="Budi", company=COMPANY)
+		dp = orders.build_dp_payment_entry(so, 100, "Tunai", "Kas Tunai - IKS", AKUN_DP, "Ani", "EPOE-1", "CC - IKS")
+		refund = orders.build_refund_payment_entry(so, 100, "Tunai", "Kas Tunai - IKS", AKUN_DP, "CC - IKS")
+		self.assertEqual((dp["paid_from_account_currency"], dp["paid_from_account_type"]), ("IDR", "Payable"))
+		self.assertEqual((dp["paid_to_account_currency"], dp["paid_to_account_type"]), ("IDR", "Cash"))
+		self.assertEqual((refund["paid_from_account_currency"], refund["paid_from_account_type"]), ("IDR", "Cash"))
+		self.assertEqual((refund["paid_to_account_currency"], refund["paid_to_account_type"]), ("IDR", "Payable"))
+		self.assertEqual((dp["cost_center"], refund["cost_center"]), ("CC - IKS", "CC - IKS"))
+		pe = frappe.store[("Payment Entry", orders.create_order(payload())["payment_entry"])]
+		self.assertEqual((pe["paid_to_account_type"], pe["cost_center"]), ("Cash", "Main - IKS"))
 
 
 class CreateOrderTests(unittest.TestCase):
@@ -273,6 +297,30 @@ class CreateOrderTests(unittest.TestCase):
 		api, orders, frappe = setup()
 		with self.assertRaises(frappe_stub.ValidationError):
 			api.create_order(payload(amount=9723001))
+
+	def test_create_order_is_idempotent_per_client_key(self):
+		api, orders, frappe = setup()
+		first = api.create_order(payload())
+		self.assertEqual(frappe.store[("Sales Order", first["sales_order"])]["custom_ik_client_key"], "key-1")
+		frappe.refs = [D(reference_doctype="Sales Order", reference_name=first["sales_order"], docstatus=1, parent=first["payment_entry"])]
+		inserts = len([e for e in frappe.log if e[0] == "insert"])
+		again = api.create_order(payload())
+		self.assertEqual(again, first)
+		self.assertEqual(len([e for e in frappe.log if e[0] == "insert"]), inserts)
+
+	def test_client_key_required(self):
+		api, orders, frappe = setup()
+		for bad in (None, "", 5, "k" * 141):
+			with self.subTest(bad=bad), self.assertRaises(frappe_stub.ValidationError):
+				api.create_order(payload(client_key=bad))
+		self.assertEqual(frappe.store, {})
+
+	def test_dp_checked_against_rounded_total(self):
+		api, orders, frappe = setup()
+		frappe.round_totals = True
+		frappe.get_cached_doc("POS Profile").update(allow_discount_change=1)
+		# total 9.722.999,90 dibulatkan terminal ke 9.723.000: DP sebesar total bulat harus diterima
+		self.assertTrue(api.create_order(payload(amount=9723000, discount_percentage=0.000001))["payment_entry"])
 
 	def test_bad_payload_rejected(self):
 		api, orders, frappe = setup()
@@ -490,6 +538,26 @@ class CancelTests(unittest.TestCase):
 				api, orders, frappe = setup(refs=REFS)
 				submitted_so(frappe).update(override)
 				with self.assertRaises(exc):
+					api.cancel_custom_order("SO-1", penyebab, "Tunai")
+				self.assertEqual(docs(frappe, "Payment Entry"), [])
+
+	def test_cancel_blocked_when_billed_delivered_or_closed(self):
+		for override in ({"per_billed": 10}, {"per_delivered": 5}, {"status": "Closed"}, {"status": "Completed"}):
+			with self.subTest(override=override):
+				api, orders, frappe = setup(refs=REFS)
+				submitted_so(frappe).update(override)
+				with self.assertRaises(frappe_stub.ValidationError):
+					api.cancel_custom_order("SO-1", "Pelanggan", "Tunai")
+				self.assertEqual(docs(frappe, "Payment Entry"), [])
+				self.assertEqual(frappe.db.set_calls, [])
+
+	def test_cancel_refund_percentage_out_of_range_rejected(self):
+		for field, penyebab, bad in (("refund_perusahaan_persen", "Perusahaan", 0), ("refund_pelanggan_persen", "Pelanggan", 100.5), ("refund_pelanggan_persen", "Pelanggan", -1)):
+			with self.subTest(field=field, bad=bad):
+				api, orders, frappe = setup(refs=REFS)
+				submitted_so(frappe)
+				frappe.get_cached_doc("Inkasakti Custom Settings")[field] = bad
+				with self.assertRaises(frappe_stub.ValidationError):
 					api.cancel_custom_order("SO-1", penyebab, "Tunai")
 				self.assertEqual(docs(frappe, "Payment Entry"), [])
 

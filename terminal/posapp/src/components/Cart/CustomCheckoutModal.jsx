@@ -6,11 +6,12 @@ import { fetchProfile } from "../../api/POSProfile";
 import usePOSSessionStore from "../../store/posSessionStore";
 import useCartStore from "../../store/cartStore";
 import useCurrencyFormatter from "../../hooks/useCurrencyFormatter";
-import { splitCart, dpMinimum, quotationOf } from "../../utils/customOrder";
+import { splitCart, dpMinimum, quotationOf, isNamedCustomer } from "../../utils/customOrder";
 import { computeCartTotals } from "../../utils/tax";
 import { roundCurrency } from "../../utils/number";
 import { getServerMessage } from "../../utils/serverError";
 import { toastSuccess } from "../../store/toastStore";
+import { genOfflineId } from "../../engine/outbox";
 
 // Baris custom dibayar sebagai Sales Order + DP (bukan invoice POS). Server yang menghitung ulang harga dan menegakkan aturan DP;
 // angka di sini hanya default dan pencegah salah ketik.
@@ -24,6 +25,7 @@ const CustomCheckoutModal = ({ onClose, onDone }) => {
   const discountPercentage = useCartStore((s) => s.discountPercentage);
   const taxTemplateRows = usePOSSessionStore((s) => s.taxTemplateRows);
   const currencyPrecision = usePOSSessionStore((s) => s.currencyPrecision);
+  const walkInCustomer = usePOSSessionStore((s) => s.walkInCustomer);
   const kasir = useCartStore((s) => s.fulfillment.custom_kasir_bertugas);
   const { custom, ready } = splitCart(items);
   // Sama dengan perhitungan keranjang (diskon order + pajak POS Profile) hanya untuk baris custom; server menghitung ulang.
@@ -41,6 +43,7 @@ const CustomCheckoutModal = ({ onClose, onDone }) => {
   const [mode, setMode] = useState("");
   const [dp, setDp] = useState(0);
   const [perjanjian, setPerjanjian] = useState(false);
+  const [clientKey] = useState(genOfflineId); // satu kunci per sesi modal: ulang kirim tidak membuat pesanan ganda
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
@@ -69,7 +72,8 @@ const CustomCheckoutModal = ({ onClose, onDone }) => {
         : dpAmount < minimum && !cfg.boleh_dp_kurang
           ? __("Minimum down payment is {amount}.", { amount: money(minimum) })
           : "";
-  const canSubmit = !!cfg && !!mode && !dpProblem && (!needPerjanjian || perjanjian) && !pending;
+  const customerProblem = isNamedCustomer(customer, walkInCustomer) ? "" : __("Select a named customer in the cart first.");
+  const canSubmit = !!cfg && !!mode && !dpProblem && !customerProblem && (!needPerjanjian || perjanjian) && !pending;
 
   const submit = async () => {
     if (!canSubmit) return;
@@ -78,6 +82,7 @@ const CustomCheckoutModal = ({ onClose, onDone }) => {
     try {
       const { sales_order } = await createOrder({
         customer,
+        client_key: clientKey,
         lines: custom.map((line) => ({ spec: line.custom, qty: line.qty })),
         dp: { mode_of_payment: mode, amount: dpAmount },
         perjanjian: perjanjian ? 1 : 0,
@@ -175,6 +180,7 @@ const CustomCheckoutModal = ({ onClose, onDone }) => {
           />
         </>
       )}
+      {customerProblem && <div className="text-danger mt-2" role="alert" style={{ fontSize: 13 }}>{customerProblem}</div>}
       {error && <div className="text-danger mt-2" role="alert" style={{ fontSize: 13 }}>{error}</div>}
     </Modal>
   );

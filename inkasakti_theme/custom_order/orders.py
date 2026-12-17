@@ -68,7 +68,7 @@ def build_quotation(customer, lines, company, transaction_date, valid_till):
 	}
 
 
-def build_sales_order(customer, lines, company, transaction_date, delivery_date, perjanjian, taxes_and_charges=None, discount_percentage=0, apply_discount_on="Grand Total"):
+def build_sales_order(customer, lines, company, transaction_date, delivery_date, perjanjian, taxes_and_charges=None, discount_percentage=0, apply_discount_on="Grand Total", client_key=None):
 	"""Harga baris dari server, jadi aturan harga ERPNext dimatikan; kupon tetap milik invoice ready stock."""
 	return {
 		"doctype": "Sales Order",
@@ -80,6 +80,7 @@ def build_sales_order(customer, lines, company, transaction_date, delivery_date,
 		"custom_ik_jenis_pesanan": "Custom",
 		"custom_ik_perjanjian_tertulis": int(perjanjian in (1, "1")),
 		"ignore_pricing_rule": 1,
+		"custom_ik_client_key": client_key,
 		"taxes_and_charges": taxes_and_charges or None,
 		"additional_discount_percentage": discount_percentage or 0,
 		"apply_discount_on": apply_discount_on,
@@ -87,11 +88,24 @@ def build_sales_order(customer, lines, company, transaction_date, delivery_date,
 	}
 
 
-def _payment(sales_order, payment_type, amount, mode_of_payment):
+def _payment(sales_order, payment_type, amount, mode_of_payment, paid_from, paid_to, cost_center):
 	today = nowdate()
+	# Mata uang dan jenis akun diisi di sini (seperti pos_payment/settle._receive): bila kosong, ERPNext mencarinya
+	# dengan izin Payment Entry milik user, padahal kasir tidak punya izin itu.
+	info = {
+		side: frappe.db.get_value("Account", account, ["account_currency", "account_type"], as_dict=True) or {}
+		for side, account in (("paid_from", paid_from), ("paid_to", paid_to))
+	}
 	return {
 		"doctype": "Payment Entry",
 		"payment_type": payment_type,
+		"paid_from": paid_from,
+		"paid_from_account_currency": info["paid_from"].get("account_currency"),
+		"paid_from_account_type": info["paid_from"].get("account_type"),
+		"paid_to": paid_to,
+		"paid_to_account_currency": info["paid_to"].get("account_currency"),
+		"paid_to_account_type": info["paid_to"].get("account_type"),
+		"cost_center": cost_center,
 		"party_type": "Customer",
 		"party": sales_order.get("customer"),
 		"company": sales_order.get("company"),
@@ -106,20 +120,18 @@ def _payment(sales_order, payment_type, amount, mode_of_payment):
 	}
 
 
-def build_dp_payment_entry(sales_order, amount, mode_of_payment, paid_to, akun_dp, kasir_bertugas, opening_entry):
+def build_dp_payment_entry(sales_order, amount, mode_of_payment, paid_to, akun_dp, kasir_bertugas, opening_entry, cost_center=None):
 	return {
-		**_payment(sales_order, "Receive", amount, mode_of_payment),
-		"paid_from": akun_dp,
-		"paid_to": paid_to,
+		**_payment(sales_order, "Receive", amount, mode_of_payment, akun_dp, paid_to, cost_center),
 		"references": [{"reference_doctype": "Sales Order", "reference_name": sales_order.get("name"), "allocated_amount": amount}],
 		"custom_kasir_bertugas": kasir_bertugas,
 		"custom_ep_opening_entry": opening_entry,
 	}
 
 
-def build_refund_payment_entry(sales_order, amount, mode_of_payment, paid_from, akun_dp):
+def build_refund_payment_entry(sales_order, amount, mode_of_payment, paid_from, akun_dp, cost_center=None):
 	"""Refund DP: membayar keluar uang muka, tanpa referensi dokumen."""
-	return {**_payment(sales_order, "Pay", amount, mode_of_payment), "paid_from": paid_from, "paid_to": akun_dp, "references": []}
+	return {**_payment(sales_order, "Pay", amount, mode_of_payment, paid_from, akun_dp, cost_center), "references": []}
 
 
 def build_fee_journal_entry(sales_order, fee, akun_dp, akun_fee, company, posting_date, cost_center=None):
@@ -251,6 +263,34 @@ def _discount(payload, profile):
 	return pct, on
 
 
+def _cost_center(company, pos_profile=None):
+	return (pos_profile and frappe.db.get_value("POS Profile", pos_profile, "cost_center")) or frappe.get_cached_value("Company", company, "cost_center")
+
+
+def _client_key(payload):
+	key = payload.get("client_key")
+	if not isinstance(key, str) or not key or len(key) > 140:
+		frappe.throw(_("Data pesanan custom tidak valid."))
+	return key
+
+
+def _existing_order(client_key, customer):
+	"""Pesanan yang sudah dibuat dengan kunci ini (kirim ulang setelah respons hilang); None bila belum ada."""
+	names = frappe.get_all(
+		"Sales Order", filters={"custom_ik_client_key": client_key, "customer": customer, "docstatus": 1}, pluck="name", limit=1
+	)
+	if not names:
+		return None
+	pes = frappe.get_all(
+		"Payment Entry Reference",
+		filters={"reference_doctype": "Sales Order", "reference_name": names[0], "docstatus": 1},
+		pluck="parent",
+		parent_doctype="Payment Entry",
+		limit=1,
+	)
+	return {"sales_order": names[0], "payment_entry": pes[0] if pes else None}
+
+
 def _check_dp(amount, total, cfg):
 	if amount > total:
 		frappe.throw(_("DP tidak boleh melebihi total pesanan Rp{0}.").format(_rupiah(total)))
@@ -314,6 +354,10 @@ def create_order(payload):
 	cfg = _cfg()
 	_akun_dp(cfg)
 	customer = _customer(payload.get("customer"))
+	client_key = _client_key(payload)
+	done = _existing_order(client_key, customer)
+	if done:
+		return done
 	dp = payload.get("dp")
 	if not isinstance(dp, dict) or not isinstance(dp.get("mode_of_payment"), str) or not dp["mode_of_payment"]:
 		frappe.throw(_("Pilih metode pembayaran DP."))
@@ -350,14 +394,15 @@ def create_order(payload):
 				line.update(prevdoc_docname=q.name, quotation_item=row.name)
 		so = _sudo(frappe.get_doc(build_sales_order(
 			customer, lines, company, today, add_days(today, cfg.estimasi_selesai_hari), payload.get("perjanjian"),
-			profile.get("taxes_and_charges"), discount, apply_on,
+			profile.get("taxes_and_charges"), discount, apply_on, client_key,
 		)))
 		so.insert()
-		_check_dp(amount, so.grand_total, cfg)
+		_check_dp(amount, so.get("rounded_total") or so.grand_total, cfg)  # terminal membulatkan total ke rupiah
 		so.submit()
 		mode = dp["mode_of_payment"]
 		pe = _sudo(frappe.get_doc(
-			build_dp_payment_entry(so, amount, mode, _bank_cash(mode, company), cfg.akun_dp, payload.get("kasir_bertugas"), shift.name)
+			build_dp_payment_entry(so, amount, mode, _bank_cash(mode, company), cfg.akun_dp, payload.get("kasir_bertugas"), shift.name,
+				_cost_center(company, shift.pos_profile))
 		))
 		pe.insert()
 		pe.submit()
@@ -375,8 +420,13 @@ def cancel_custom_order(sales_order, penyebab, mode_of_payment):
 		frappe.throw(_("Hanya Sales Order custom yang sudah disubmit yang bisa dibatalkan di sini."))
 	if so.get("custom_ik_batal_diproses"):
 		frappe.throw(_("Pembatalan Sales Order {0} sudah diproses.").format(so.name))
+	if (so.get("per_billed") or 0) > 0 or (so.get("per_delivered") or 0) > 0 or so.get("status") in ("Closed", "Completed"):
+		frappe.throw(_("Sales Order {0} sudah ditagih, dikirim, atau ditutup, jadi tidak bisa dibatalkan di sini.").format(so.name))
 	cfg = settings.load()
 	_akun_dp(cfg)
+	persen = {"Pelanggan": cfg.refund_pelanggan_persen, "Perusahaan": cfg.refund_perusahaan_persen}.get(penyebab)
+	if persen is not None and not 0 < persen <= 100:  # Settings yang belum disimpan = 0%: seluruh DP akan jadi pendapatan
+		frappe.throw(_("Persen refund belum diisi dengan benar di Inkasakti Custom Settings."))
 	refs = frappe.get_all(
 		"Payment Entry Reference",
 		filters={"reference_doctype": "Sales Order", "reference_name": so.name, "docstatus": 1},
@@ -395,7 +445,7 @@ def cancel_custom_order(sales_order, penyebab, mode_of_payment):
 	out = {"refund_payment_entry": None, "journal_entry": None, "refund": refund, "fee": fee}
 	try:
 		if refund > 0:
-			pe = _sudo(frappe.get_doc(build_refund_payment_entry(so, refund, mode_of_payment, _bank_cash(mode_of_payment, so.company), cfg.akun_dp)))
+			pe = _sudo(frappe.get_doc(build_refund_payment_entry(so, refund, mode_of_payment, _bank_cash(mode_of_payment, so.company), cfg.akun_dp, _cost_center(so.company))))
 			pe.insert()
 			pe.submit()
 			out["refund_payment_entry"] = pe.name

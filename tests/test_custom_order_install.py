@@ -11,10 +11,10 @@ from tests.helpers import load_app_module
 D = frappe_stub._dict
 ITEM_FIELDS = {"custom_ik_kain", "custom_ik_warna", "custom_ik_ukuran", "custom_ik_konfigurasi", "custom_ik_tambahan", "custom_ik_catatan_produksi", "custom_ik_spesifikasi"}
 HEADER_FIELDS = {"custom_ik_jenis_pesanan", "custom_ik_perjanjian_tertulis"}
-SO_ONLY = {"custom_ik_alasan_batal", "custom_ik_batal_diproses"}
+SO_ONLY = {"custom_ik_alasan_batal", "custom_ik_batal_diproses", "custom_ik_client_key"}
 
 
-def setup(batas=5000000):
+def setup(batas=5000000, parents=("Raw Material", "All Item Groups")):
 	frappe = frappe_stub.install()
 	load_app_module("brand")
 	for m in [m for m in sys.modules if m.startswith("inkasakti_theme.custom_order") or m.startswith("inkasakti_theme.pos_payment")]:
@@ -27,7 +27,7 @@ def setup(batas=5000000):
 		sys.modules[name] = types.ModuleType(name)
 	sys.modules[mod.__name__] = mod
 	frappe.inserted_groups = []
-	existing = set()
+	existing = set(parents)
 
 	def get_doc(data, name=None):
 		doc = D(data)
@@ -71,6 +71,21 @@ class InstallTests(unittest.TestCase):
 		subs = [n for n in by_name if n.startswith("Custom | ")]
 		self.assertEqual(len(subs), 6)
 		self.assertTrue(all(by_name[n]["parent_item_group"] == "Custom" for n in subs))
+
+
+	def test_missing_parent_group_skipped_without_failing(self):
+		frappe = setup(parents=("All Item Groups",))
+		load("install").install_item_groups()  # tidak boleh melempar
+		names = {g["item_group_name"] for g in frappe.inserted_groups}
+		self.assertNotIn("Kulit", names)
+		self.assertIn("Custom", names)
+		self.assertEqual(len(frappe.errors), 1)
+
+	def test_client_key_field_hidden_readonly_nocopy(self):
+		frappe = setup()
+		load("install").install_fields()
+		field = next(r for b in frappe.created_fields for r in b.get("Sales Order", []) if r["fieldname"] == "custom_ik_client_key")
+		self.assertTrue(field["hidden"] and field["read_only"] and field["no_copy"])
 
 
 class PerjanjianTests(unittest.TestCase):

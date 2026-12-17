@@ -76,3 +76,12 @@ export const appendCustomLine = (items, { item_code, rate, qty = 1, meta = {} },
     },
   ];
 };
+
+// Pelanggan wajib bernama: kosong atau pelanggan walk-in bawaan POS Profile tidak boleh membuat Sales Order.
+export const isNamedCustomer = (customer, walkIn) => !!customer && customer !== walkIn;
+
+// Pelanggan halaman Custom -> keranjang: "set" bila keranjang kosong/walk-in, "conflict" bila keranjang sudah bernama lain, selain itu "keep".
+export const cartCustomerAction = (cartCustomer, pageCustomer, walkIn) => {
+  if (!pageCustomer || pageCustomer === cartCustomer) return "keep";
+  return isNamedCustomer(cartCustomer, walkIn) ? "conflict" : "set";
+};
