@@ -1,0 +1,226 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-17 09:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-17 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inkasakti Theme",
+ "owner": "Administrator",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "name": "Inkasakti Custom Settings",
+ "issingle": 1,
+ "editable_grid": 0,
+ "track_changes": 1,
+ "field_order": [
+  "tarif_section",
+  "tingkat_bahan",
+  "tambahan_section",
+  "item_dudukan_tunggal",
+  "item_laci",
+  "item_kolam",
+  "dipan_tanpa_kolam",
+  "bongkar_section",
+  "bongkar_pasang",
+  "pl_section",
+  "price_list_tambahan",
+  "price_list_modal",
+  "peran_section",
+  "peran_lihat_modal",
+  "peran_dp_kurang",
+  "aturan_section",
+  "dp_persen",
+  "refund_pelanggan_persen",
+  "refund_perusahaan_persen",
+  "batas_perjanjian",
+  "aturan_col",
+  "masa_berlaku_draft_hari",
+  "estimasi_selesai_hari",
+  "akun_section",
+  "akun_dp",
+  "akun_cancellation_fee"
+ ],
+ "fields": [
+  {
+   "fieldname": "tarif_section",
+   "fieldtype": "Section Break",
+   "label": "Tingkat bahan"
+  },
+  {
+   "fieldname": "tingkat_bahan",
+   "fieldtype": "Table",
+   "label": "Tingkat bahan",
+   "options": "Inkasakti Custom Tingkat Bahan",
+   "description": "Satu baris per bahan (template Item): Price List sofa dan dipan yang dipakai."
+  },
+  {
+   "fieldname": "tambahan_section",
+   "fieldtype": "Section Break",
+   "label": "Item tambahan"
+  },
+  {
+   "fieldname": "item_dudukan_tunggal",
+   "fieldtype": "Link",
+   "label": "Item tambahan dudukan tunggal",
+   "options": "Item",
+   "default": "CS-TAMBAH-DUDUKAN-TUNGGAL"
+  },
+  {
+   "fieldname": "item_laci",
+   "fieldtype": "Link",
+   "label": "Item tambahan laci",
+   "options": "Item",
+   "default": "CS-TAMBAH-LACI"
+  },
+  {
+   "fieldname": "item_kolam",
+   "fieldtype": "Link",
+   "label": "Item tambahan kolam",
+   "options": "Item",
+   "default": "CS-TAMBAH-KOLAM"
+  },
+  {
+   "fieldname": "dipan_tanpa_kolam",
+   "fieldtype": "Small Text",
+   "label": "Dipan tanpa kolam",
+   "default": "CS-DIPAN-MOLISS",
+   "description": "Satu kode template dipan per baris."
+  },
+  {
+   "fieldname": "bongkar_section",
+   "fieldtype": "Section Break",
+   "label": "Bongkar pasang"
+  },
+  {
+   "fieldname": "bongkar_pasang",
+   "fieldtype": "Table",
+   "label": "Bongkar pasang",
+   "options": "Inkasakti Custom Bongkar Pasang"
+  },
+  {
+   "fieldname": "pl_section",
+   "fieldtype": "Section Break",
+   "label": "Price List"
+  },
+  {
+   "fieldname": "price_list_tambahan",
+   "fieldtype": "Link",
+   "label": "Price List tambahan",
+   "options": "Price List",
+   "default": "Harga Jual Standar"
+  },
+  {
+   "fieldname": "price_list_modal",
+   "fieldtype": "Link",
+   "label": "Price List modal",
+   "options": "Price List",
+   "default": "Harga Beli Standar"
+  },
+  {
+   "fieldname": "peran_section",
+   "fieldtype": "Section Break",
+   "label": "Peran"
+  },
+  {
+   "fieldname": "peran_lihat_modal",
+   "fieldtype": "Table",
+   "label": "Peran boleh lihat modal",
+   "options": "Inkasakti HR Role"
+  },
+  {
+   "fieldname": "peran_dp_kurang",
+   "fieldtype": "Table",
+   "label": "Peran boleh DP kurang dari batas",
+   "options": "Inkasakti HR Role"
+  },
+  {
+   "fieldname": "aturan_section",
+   "fieldtype": "Section Break",
+   "label": "Aturan"
+  },
+  {
+   "fieldname": "dp_persen",
+   "fieldtype": "Percent",
+   "label": "DP minimal (%)",
+   "default": "50"
+  },
+  {
+   "fieldname": "refund_pelanggan_persen",
+   "fieldtype": "Percent",
+   "label": "Refund kesalahan pelanggan (%)",
+   "default": "80"
+  },
+  {
+   "fieldname": "refund_perusahaan_persen",
+   "fieldtype": "Percent",
+   "label": "Refund kesalahan perusahaan (%)",
+   "default": "100"
+  },
+  {
+   "fieldname": "batas_perjanjian",
+   "fieldtype": "Currency",
+   "label": "Batas perjanjian tertulis",
+   "default": "5000000"
+  },
+  {
+   "fieldname": "aturan_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "masa_berlaku_draft_hari",
+   "fieldtype": "Int",
+   "label": "Masa berlaku draft (hari)",
+   "default": "30"
+  },
+  {
+   "fieldname": "estimasi_selesai_hari",
+   "fieldtype": "Int",
+   "label": "Estimasi selesai (hari)",
+   "default": "14"
+  },
+  {
+   "fieldname": "akun_section",
+   "fieldtype": "Section Break",
+   "label": "Akun"
+  },
+  {
+   "fieldname": "akun_dp",
+   "fieldtype": "Link",
+   "label": "Akun DP",
+   "options": "Account",
+   "default": "2121.002 - Uang Muka Pelanggan - IKS"
+  },
+  {
+   "fieldname": "akun_cancellation_fee",
+   "fieldtype": "Link",
+   "label": "Akun cancellation fee",
+   "options": "Account",
+   "default": "4480.000 - Pendapatan Lain lain - IKS"
+  }
+ ],
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  }
+ ]
+}
