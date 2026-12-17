@@ -147,6 +147,12 @@ class QuoteTests(unittest.TestCase):
 		self.assertEqual(q["unit_total"], 7150000 + 1904000 + 636000 + 100000)
 		self.assertEqual(q["spesifikasi"]["tambahan"], "Laci × 2, Kolam, Bongkar pasang")
 
+	def test_quote_dipan_missing_size_price_rejected(self):
+		api = setup()
+		for lebar in (200, 161):
+			with self.subTest(lebar=lebar), self.assertRaises(frappe_stub.ValidationError):
+				api.quote(dipan(model="CS-DIPAN-MOLISS", lebar=lebar))
+
 	def test_quote_kolam_moliss_rejected(self):
 		with self.assertRaises(frappe_stub.ValidationError):
 			setup().quote(dipan(model="CS-DIPAN-MOLISS", kolam=True))

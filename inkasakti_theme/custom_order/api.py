@@ -233,6 +233,9 @@ def _dipan(spec, cfg, model, grup, price_list, tidak_tersedia):
 	by_size = {int(size_of[c]): prices[(c, price_list)] for c in codes if c in size_of and (c, price_list) in prices}
 	if not by_size:
 		frappe.throw(tidak_tersedia)
+	hilang = sorted(int(s) for s in size_of.values() if int(s) not in by_size)
+	if hilang:  # prorata dari ukuran lebih kecil tidak boleh terjadi
+		frappe.throw(_("Harga ukuran {0} belum diisi untuk model {1} dengan bahan ini.").format(", ".join(map(str, hilang)), model["item_name"]))
 	rules.check_laci_kulit(spec["laci"], grup, spec["bahan"])
 	if spec["kolam"] and model["item_code"] in cfg.dipan_tanpa_kolam:
 		frappe.throw(_("Model {0} tidak bisa memakai kolam.").format(model["item_name"]))
