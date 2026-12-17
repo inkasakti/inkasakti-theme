@@ -10,6 +10,7 @@ const PENDING_COUNT_POLL_MS = 15000;
 
 const NAV_ITEMS = [
   { icon: "bi-display", label: _t("Terminal"), to: "/posapp/terminal", primary: true },
+  { icon: "bi-rulers", label: _t("Custom"), to: "/posapp/custom", primary: true },
   { icon: "bi-receipt", label: _t("Invoices"), to: "/posapp/invoices", primary: true },
   { icon: "bi-people", label: _t("Customers"), to: "/posapp/customers", primary: true },
   { icon: "bi-shop", label: _t("POS Profiles"), to: "/posapp/pos-profile" },

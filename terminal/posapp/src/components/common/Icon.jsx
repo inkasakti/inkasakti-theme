@@ -41,6 +41,7 @@ const LUCIDE = {
   "moon-stars": "moon",
   people: "users",
   person: "user",
+  rulers: "ruler",
   "person-plus": "user-plus",
   "pie-chart": "chart-pie",
   "plus-lg": "plus",

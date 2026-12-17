@@ -123,6 +123,41 @@ const useCartStore = create((set, get) => ({
 		set({ items: updatedItems });
 	},
 
+	// Baris produk custom (halaman Custom): selalu baris baru (tiap spesifikasi berbeda, tidak pernah digabung),
+	// rate = unit_total dari server. `custom` (spesifikasi) dan `quotation` (draft asal) dipakai saat bayar.
+	addCustomLine: ({ item_code, rate, qty = 1, meta = {} }, precision = 2) => {
+		if (!(Number(rate) > 0)) return;
+		set({
+			items: [
+				...get().items,
+				{
+					item_code,
+					item_name: meta.item_name,
+					qty,
+					rate,
+					amount: flt(qty * rate, precision),
+					custom: meta.custom,
+					quotation: meta.quotation ?? "",
+					has_serial_no: false,
+					has_batch_no: false,
+					serial_no: "",
+					batch_no: "",
+					is_product_bundle: false,
+					item_group: "",
+					brand: "",
+					variant_of: "",
+					discount_amount: 0,
+					discount_percentage: 0,
+					price_list_rate: rate,
+					base_price_list_rate: rate,
+					pricing_rules: [],
+					item_tax_template: "",
+					item_tax_rate: {},
+				},
+			],
+		});
+	},
+
 	removeItem: (index) => {
 		set({ items: get().items.filter((_, i) => i !== index) });
 	},

@@ -1,0 +1,49 @@
+.co-page { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 991px) { .co-page { grid-template-columns: minmax(0, 1fr); } }
+
+.co-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+}
+.co-card h6 { margin: 0; }
+.co-label { font-size: 12.5px; color: var(--color-text-muted); margin-bottom: 6px; }
+
+.co-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.co-chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: inherit;
+  font-size: 14px;
+}
+.co-chip:hover { border-color: var(--color-primary); }
+.co-chip[aria-pressed="true"], .co-chip[aria-selected="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary-tint);
+  font-weight: 600;
+}
+.co-chip:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.co-chip[aria-disabled="true"] { pointer-events: none; opacity: 0.4; }
+
+.co-soon { font-size: 11px; margin-inline-start: 6px; color: var(--color-text-muted); }
+
+.co-quote-line { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.co-quote-total { font-size: 18px; font-weight: 700; border-top: 1px solid var(--color-border-soft); padding-top: 10px; }
+.co-quote-modal { font-size: 12.5px; color: var(--color-text-muted); }
+
+.co-lines { display: grid; gap: 8px; }
+.co-line {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  border: 1px solid var(--color-border-soft); border-radius: var(--radius-lg); padding: 10px 12px;
+}
+.co-line-name { min-width: 0; overflow-wrap: anywhere; }
+.co-line-name small { display: block; color: var(--color-text-muted); }
+.co-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.co-actions .pos-btn { min-height: 44px; }
+.co-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 14px; }

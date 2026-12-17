@@ -6,6 +6,7 @@ import AppLayout from "./components/Layout/AppLayout";
 
 import LoginPage from "./pages/LoginPage";
 import POSTerminalPage from "./pages/POSTerminalPage";
+import CustomOrderPage from "./pages/CustomOrderPage";
 import InvoiceRegisterPage from "./pages/InvoiceRegisterPage";
 import InvoiceDetailPage from "./pages/InvoiceDetailPage";
 import ReceiptPage from "./pages/ReceiptPage";
@@ -102,6 +103,7 @@ function AppRoutes() {
         }
       >
         <Route path="/posapp/terminal" element={<POSTerminalPage />} />
+        <Route path="/posapp/custom" element={<CustomOrderPage />} />
         <Route path="/posapp/invoices" element={<InvoiceRegisterPage />} />
         <Route path="/posapp/invoices/:name" element={<InvoiceDetailPage />} />
         <Route path="/posapp/customers" element={<CustomerListPage />} />
