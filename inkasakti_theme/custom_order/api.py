@@ -6,7 +6,7 @@ import math
 import frappe
 from frappe import _
 
-from inkasakti_theme.custom_order import rules, settings
+from inkasakti_theme.custom_order import orders, rules, settings
 
 GRUP_JENIS = {"Custom | Sofa": "dudukan", "Custom | Sofa Aksesori": "aksesori", "Custom | Dipan": "dipan"}
 KATEGORI_GRUP = {"Sofa": ("Custom | Sofa", "Custom | Sofa Aksesori"), "Dipan": ("Custom | Dipan",)}
@@ -268,3 +268,31 @@ def quote(spec):
 	if not settings.user_has_any_role(settings.load().peran_lihat_modal):
 		result["modal"] = None
 	return result
+
+
+# Draft, Sales Order + DP, dan pembatalan: logika di orders.py.
+
+
+@frappe.whitelist(methods=["POST"])
+def save_draft(lines: list, customer: str, quotation: str | None = None) -> str:
+	return orders.save_draft(lines, customer, quotation)
+
+
+@frappe.whitelist()
+def list_drafts() -> list:
+	return orders.list_drafts()
+
+
+@frappe.whitelist()
+def load_draft(quotation: str) -> dict:
+	return orders.load_draft(quotation)
+
+
+@frappe.whitelist(methods=["POST"])
+def create_order(payload: dict) -> dict:
+	return orders.create_order(payload)
+
+
+@frappe.whitelist(methods=["POST"])
+def cancel_custom_order(sales_order: str, penyebab: str, mode_of_payment: str | None = None) -> dict:
+	return orders.cancel_custom_order(sales_order, penyebab, mode_of_payment)

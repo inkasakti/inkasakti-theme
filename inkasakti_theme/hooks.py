@@ -36,7 +36,7 @@ doc_events = {
 	"Salary Slip": {"on_submit": "inkasakti_theme.kasbon.payroll.on_submit", "on_cancel": "inkasakti_theme.kasbon.payroll.on_cancel"},
 }
 scheduler_events = {"daily": ["inkasakti_theme.selfie.retention.purge"]}
-doctype_js = {"Employee Checkin": "public/js/employee_checkin.js"}
+doctype_js = {"Employee Checkin": "public/js/employee_checkin.js", "Sales Order": "public/js/sales_order_custom.js"}
 page_js = {"point-of-sale": "public/js/pos_delivery.js"}
 # POS: field pengambilan/pengiriman, lalu Inkasakti POS Settings (docs/superpowers/specs/2026-12-14-pos-bukti-transfer-biaya-design.md)
 after_install = ["inkasakti_theme.pos_delivery.install_fields", "inkasakti_theme.pos_payment.install.run", "inkasakti_theme.pos_receipt.seed_settings", "inkasakti_theme.custom_order.install.run"]

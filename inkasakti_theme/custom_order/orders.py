@@ -1,9 +1,23 @@
-"""Perakitan dokumen ERP untuk pesanan custom."""
+"""Perakitan dokumen ERP untuk pesanan custom: draft Quotation, Sales Order + DP, dan pembatalan.
+
+DP adalah kewajiban (akun Uang Muka Pelanggan), bukan pendapatan. Harga selalu dihitung ulang di server.
+"""
+
+import json
+import math
 
 import frappe
 from frappe import _
+from frappe.utils import add_days, nowdate
 
-from inkasakti_theme.custom_order import settings
+from inkasakti_theme.custom_order import rules, settings
+from inkasakti_theme.pos_payment.fees import round_half_even
+
+MANAJER = ("Sales Manager", "System Manager")
+
+
+def _rupiah(value):
+	return f"{int(value):,}".replace(",", ".")
 
 
 def validate_perjanjian(doc, method=None):
@@ -12,4 +26,326 @@ def validate_perjanjian(doc, method=None):
 		return
 	batas = settings.load().batas_perjanjian
 	if (doc.get("grand_total") or 0) > batas:
-		frappe.throw(_("Pesanan custom di atas Rp{0} wajib memiliki perjanjian tertulis.").format(f"{int(batas):,}".replace(",", ".")))
+		frappe.throw(_("Pesanan custom di atas Rp{0} wajib memiliki perjanjian tertulis.").format(_rupiah(batas)))
+
+
+# --- pembangun dokumen (dict untuk frappe.get_doc) ---
+
+
+def build_lines(computed, qtys):
+	"""Baris item dari hasil compute(); seluruh custom_ik_* diturunkan dari spesifikasi yang sudah dihargai server."""
+	lines = []
+	for c, qty in zip(computed, qtys, strict=True):
+		spec = {**c["spesifikasi"], "qty": qty}
+		lines.append({
+			"item_code": c["item_code"],
+			"qty": qty,
+			"price_list_rate": c["unit_total"],
+			"rate": c["unit_total"],
+			"custom_ik_kain": spec["bahan"],
+			"custom_ik_warna": spec["warna"],
+			"custom_ik_ukuran": f"{spec['lebar']:g} cm" if spec["kategori"] == "Dipan" else "",
+			"custom_ik_konfigurasi": spec["konfigurasi"],
+			"custom_ik_tambahan": spec["tambahan"],
+			"custom_ik_spesifikasi": json.dumps(spec),
+		})
+	return lines
+
+
+def build_quotation(customer, lines, company, transaction_date, valid_till):
+	return {
+		"doctype": "Quotation",
+		"quotation_to": "Customer",
+		"party_name": customer,
+		"company": company,
+		"transaction_date": transaction_date,
+		"valid_till": valid_till,
+		"order_type": "Sales",
+		"custom_ik_jenis_pesanan": "Custom",
+		"items": lines,
+	}
+
+
+def build_sales_order(customer, lines, company, transaction_date, delivery_date, perjanjian, coupon_code):
+	return {
+		"doctype": "Sales Order",
+		"customer": customer,
+		"company": company,
+		"transaction_date": transaction_date,
+		"delivery_date": delivery_date,
+		"order_type": "Sales",
+		"custom_ik_jenis_pesanan": "Custom",
+		"custom_ik_perjanjian_tertulis": int(perjanjian in (1, "1")),
+		"coupon_code": coupon_code or None,
+		"items": [{**line, "delivery_date": delivery_date} for line in lines],
+	}
+
+
+def _payment(sales_order, payment_type, amount, mode_of_payment):
+	today = nowdate()
+	return {
+		"doctype": "Payment Entry",
+		"payment_type": payment_type,
+		"party_type": "Customer",
+		"party": sales_order.get("customer"),
+		"company": sales_order.get("company"),
+		"posting_date": today,
+		"mode_of_payment": mode_of_payment,
+		"paid_amount": amount,
+		"received_amount": amount,
+		"source_exchange_rate": 1,
+		"target_exchange_rate": 1,
+		"reference_no": sales_order.get("name"),  # wajib untuk akun bank
+		"reference_date": today,
+	}
+
+
+def build_dp_payment_entry(sales_order, amount, mode_of_payment, paid_to, akun_dp, kasir_bertugas, opening_entry):
+	return {
+		**_payment(sales_order, "Receive", amount, mode_of_payment),
+		"paid_from": akun_dp,
+		"paid_to": paid_to,
+		"references": [{"reference_doctype": "Sales Order", "reference_name": sales_order.get("name"), "allocated_amount": amount}],
+		"custom_kasir_bertugas": kasir_bertugas,
+		"custom_ep_opening_entry": opening_entry,
+	}
+
+
+def build_refund_payment_entry(sales_order, amount, mode_of_payment, paid_from, akun_dp):
+	"""Refund DP: membayar keluar uang muka, tanpa referensi dokumen."""
+	return {**_payment(sales_order, "Pay", amount, mode_of_payment), "paid_from": paid_from, "paid_to": akun_dp, "references": []}
+
+
+def build_fee_journal_entry(sales_order, fee, akun_dp, akun_fee, company, posting_date, cost_center=None):
+	name = sales_order.get("name")
+	return {
+		"doctype": "Journal Entry",
+		"voucher_type": "Journal Entry",
+		"company": company,
+		"posting_date": posting_date,
+		"user_remark": f"Cancellation fee pesanan custom {name}",
+		"accounts": [
+			# ERPNext v16 menolak baris debit yang menautkan Sales Order, jadi SO hanya disebut di user_remark.
+			{"account": akun_dp, "party_type": "Customer", "party": sales_order.get("customer"), "debit_in_account_currency": fee},
+			{"account": akun_fee, "credit_in_account_currency": fee, "cost_center": cost_center},
+		],
+	}
+
+
+# --- validasi masukan dari klien ---
+
+
+def _json(value):
+	if isinstance(value, str):
+		try:
+			return json.loads(value)
+		except ValueError:
+			frappe.throw(_("Data pesanan custom tidak valid."))
+	return value
+
+
+def _cfg():
+	cfg = settings.load()
+	if cfg.dp_persen <= 0:
+		frappe.throw(_("Persen DP belum diisi di Inkasakti Custom Settings."))
+	return cfg
+
+
+def _customer(customer):
+	if not isinstance(customer, str) or not customer or not frappe.db.exists("Customer", customer):
+		frappe.throw(_("Pelanggan tidak ditemukan."))
+	return customer
+
+
+def _lines(lines):
+	"""Hitung ulang setiap baris di server; rate dari klien tidak dipakai."""
+	from inkasakti_theme.custom_order.api import compute  # api mengimpor modul ini
+
+	lines = _json(lines)
+	if not isinstance(lines, list) or not lines:
+		frappe.throw(_("Isi minimal satu baris custom."))
+	computed, qtys = [], []
+	for line in lines:
+		if not isinstance(line, dict):
+			frappe.throw(_("Baris custom tidak valid."))
+		spec = _json(line.get("spec"))
+		if not isinstance(spec, dict) or not isinstance(spec.get("kategori"), str):
+			frappe.throw(_("Spesifikasi custom tidak valid."))
+		qty = line.get("qty")
+		if isinstance(qty, bool) or not isinstance(qty, int) or qty < 1:
+			frappe.throw(_("Jumlah harus bilangan bulat minimal 1."))
+		computed.append(compute({**spec, "qty": qty}))
+		qtys.append(qty)
+	return build_lines(computed, qtys)
+
+
+def _company(opening_entry):
+	if opening_entry:
+		company = isinstance(opening_entry, str) and frappe.db.get_value("EP Opening Entry", opening_entry, "company")
+		if not company:
+			frappe.throw(_("Shift {0} tidak ditemukan.").format(opening_entry))
+		return company
+	import erpnext
+
+	company = erpnext.get_default_company()
+	if not company:
+		frappe.throw(_("Company default belum diatur."))
+	return company
+
+
+def _bank_cash(mode_of_payment, company):
+	from erpnext.accounts.doctype.sales_invoice.sales_invoice import get_bank_cash_account
+
+	return get_bank_cash_account(mode_of_payment, company)["account"]
+
+
+def _may_see_all():
+	return settings.user_has_any_role(MANAJER)
+
+
+def _draft(quotation):
+	q = frappe.get_doc("Quotation", quotation)
+	q.check_permission("read")
+	if q.get("docstatus") != 0 or q.get("custom_ik_jenis_pesanan") != "Custom":
+		frappe.throw(_("{0} bukan draft pesanan custom.").format(quotation))
+	if not _may_see_all() and q.get("owner") != frappe.session.user:
+		frappe.throw(_("Draft {0} milik pengguna lain.").format(quotation), frappe.PermissionError)
+	return q
+
+
+def _check_dp(amount, total, cfg):
+	if amount > total:
+		frappe.throw(_("DP tidak boleh melebihi total pesanan Rp{0}.").format(_rupiah(total)))
+	# dibulatkan ke atas ke rupiah, sama dengan dpMinimum di terminal
+	minimum = min(math.ceil(round_half_even(total * cfg.dp_persen / 100, 2)), total)
+	if amount < minimum and not settings.user_has_any_role(cfg.peran_dp_kurang):
+		frappe.throw(_("DP minimal {0}% dari total, yaitu Rp{1}.").format(f"{cfg.dp_persen:g}", _rupiah(minimum)))
+
+
+# --- endpoint (dibungkus whitelist di api.py) ---
+
+
+def save_draft(lines, customer, quotation=None):
+	cfg = _cfg()
+	customer = _customer(customer)
+	lines = _lines(lines)
+	today = nowdate()
+	valid_till = add_days(today, cfg.masa_berlaku_draft_hari)
+	if quotation:
+		q = _draft(quotation)
+		q.update({"party_name": customer, "valid_till": valid_till})
+		q.set("items", lines)
+		q.save()
+	else:
+		q = frappe.get_doc(build_quotation(customer, lines, _company(None), today, valid_till))
+		q.insert()
+	return q.name
+
+
+def list_drafts():
+	filters = {"docstatus": 0, "custom_ik_jenis_pesanan": "Custom"}
+	if not _may_see_all():
+		filters["owner"] = frappe.session.user
+	rows = frappe.get_list(
+		"Quotation", filters=filters, fields=["name", "party_name", "grand_total", "transaction_date", "valid_till"], order_by="modified desc"
+	)
+	return [
+		{"name": r.name, "customer": r.party_name, "grand_total": r.grand_total, "transaction_date": r.transaction_date, "valid_till": r.valid_till}
+		for r in rows
+	]
+
+
+def load_draft(quotation):
+	q = _draft(quotation)
+	return {
+		"customer": q.get("party_name"),
+		"lines": [{"spec": _json(row.get("custom_ik_spesifikasi")) or {}, "qty": int(row.get("qty"))} for row in q.get("items") or []],
+	}
+
+
+def create_order(payload):
+	payload = _json(payload)
+	if not isinstance(payload, dict):
+		frappe.throw(_("Data pesanan custom tidak valid."))
+	cfg = _cfg()
+	customer = _customer(payload.get("customer"))
+	dp = payload.get("dp")
+	if not isinstance(dp, dict) or not isinstance(dp.get("mode_of_payment"), str) or not dp["mode_of_payment"]:
+		frappe.throw(_("Pilih metode pembayaran DP."))
+	amount = dp.get("amount")
+	if isinstance(amount, bool) or not isinstance(amount, (int, float)) or not math.isfinite(amount) or amount <= 0:
+		frappe.throw(_("Nominal DP harus angka lebih dari 0."))
+	amount = round_half_even(amount, 2)
+	lines = _lines(payload.get("lines"))
+	opening_entry = payload.get("opening_entry") or None
+	company = _company(opening_entry)
+	today = nowdate()
+	try:
+		if payload.get("quotation"):
+			# Quotation disamakan dengan baris final lalu disubmit dulu, agar SO bisa menautinya dan statusnya jadi Ordered.
+			q = _draft(payload["quotation"])
+			if q.get("party_name") != customer:
+				frappe.throw(_("Draft {0} milik pelanggan lain.").format(q.name))
+			q.set("items", [dict(line) for line in lines])
+			q.save()
+			q.submit()
+			for line, row in zip(lines, q.get("items"), strict=True):
+				line.update(prevdoc_docname=q.name, quotation_item=row.name)
+		so = frappe.get_doc(build_sales_order(
+			customer, lines, company, today, add_days(today, cfg.estimasi_selesai_hari), payload.get("perjanjian"), payload.get("coupon_code")
+		))
+		so.insert()
+		_check_dp(amount, so.grand_total, cfg)
+		so.submit()
+		mode = dp["mode_of_payment"]
+		pe = frappe.get_doc(build_dp_payment_entry(so, amount, mode, _bank_cash(mode, company), cfg.akun_dp, payload.get("kasir_bertugas"), opening_entry))
+		pe.insert()
+		pe.submit()
+	except Exception:
+		frappe.db.rollback()
+		raise
+	return {"sales_order": so.name, "payment_entry": pe.name}
+
+
+def cancel_custom_order(sales_order, penyebab, mode_of_payment):
+	so = frappe.get_doc("Sales Order", sales_order, for_update=True)  # kunci baris: dua klik bersamaan tidak refund dua kali
+	if not frappe.has_permission("Sales Order", "cancel", so):
+		frappe.throw(_("Anda tidak berhak membatalkan Sales Order {0}.").format(so.name), frappe.PermissionError)
+	if so.get("docstatus") != 1 or so.get("custom_ik_jenis_pesanan") != "Custom":
+		frappe.throw(_("Hanya Sales Order custom yang sudah disubmit yang bisa dibatalkan di sini."))
+	if so.get("custom_ik_batal_diproses"):
+		frappe.throw(_("Pembatalan Sales Order {0} sudah diproses.").format(so.name))
+	cfg = settings.load()
+	refs = frappe.get_all(
+		"Payment Entry Reference",
+		filters={"reference_doctype": "Sales Order", "reference_name": so.name, "docstatus": 1},
+		fields=["allocated_amount"],
+		parent_doctype="Payment Entry",
+	)
+	dp = round_half_even(sum(float(r.get("allocated_amount") or 0) for r in refs), 2)
+	try:
+		refund, fee = rules.cancellation_split(dp, penyebab, cfg.refund_pelanggan_persen, cfg.refund_perusahaan_persen)
+	except rules.RuleError as e:
+		frappe.throw(str(e))
+	if refund > 0 and (not isinstance(mode_of_payment, str) or not mode_of_payment):
+		frappe.throw(_("Pilih metode pembayaran refund."))
+	out = {"refund_payment_entry": None, "journal_entry": None, "refund": refund, "fee": fee}
+	try:
+		if refund > 0:
+			pe = frappe.get_doc(build_refund_payment_entry(so, refund, mode_of_payment, _bank_cash(mode_of_payment, so.company), cfg.akun_dp))
+			pe.insert()
+			pe.submit()
+			out["refund_payment_entry"] = pe.name
+		if fee > 0:
+			cost_center = frappe.get_cached_value("Company", so.company, "cost_center")
+			je = frappe.get_doc(build_fee_journal_entry(so, fee, cfg.akun_dp, cfg.akun_cancellation_fee, so.company, nowdate(), cost_center))
+			je.insert()
+			je.submit()
+			out["journal_entry"] = je.name
+		so.update_status("Closed")
+		# field read-only; ditulis setelah update_status agar cek tanggal modifikasi SO tidak gagal
+		frappe.db.set_value("Sales Order", so.name, {"custom_ik_alasan_batal": penyebab, "custom_ik_batal_diproses": 1})
+	except Exception:
+		frappe.db.rollback()
+		raise
+	return out
