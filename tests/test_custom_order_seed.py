@@ -40,12 +40,7 @@ class SeedTest(unittest.TestCase):
 		cls.price = {(r["item_code"], r["price_list"]): int(r["price_list_rate"]) for r in cls.prices}
 
 	def attribute_values(self, attribute):
-		"""Nilai atribut per parent: baris lanjutan (name kosong) milik parent di atasnya."""
-		out, parent = {}, None
-		for r in self.attrs:
-			parent = r["name"] or parent
-			out.setdefault(parent, []).append(r)
-		return out.get(attribute, [])
+		return [r for r in self.attrs if r["attribute"] == attribute]
 
 	def test_files_are_utf8_lf_without_bom(self):
 		for path in DIR.glob("*.csv"):
@@ -110,8 +105,8 @@ class SeedTest(unittest.TestCase):
 		variants = [r for r in dipan if r["variant_of"]]
 		self.assertEqual(len(templates), 9)
 		self.assertEqual(len(variants), 54)
-		sizes = {r["item_attribute_values.attribute_value"] for r in self.attribute_values("Size")}
-		self.assertTrue({"90", "100", "120", "160", "180", "200"} <= sizes)
+		sizes = {r["attribute_value"] for r in self.attribute_values("Size")}
+		self.assertEqual(sizes, {"90", "100", "120", "160", "180", "200"})
 		for t in templates:
 			self.assertEqual(t["attributes.attribute"], "Size")
 			own = [v for v in variants if v["variant_of"] == t["item_code"]]
@@ -129,7 +124,7 @@ class SeedTest(unittest.TestCase):
 		for t in templates:
 			self.assertEqual((t["has_variants"], t["attributes.attribute"], t["is_stock_item"]), ("1", "Colour", "1"))
 			self.assertEqual(t["item_group"], "Kulit" if t["item_code"].startswith("KULIT-") else "Kain")
-		colours = {r["item_attribute_values.attribute_value"] for r in self.attribute_values("Colour")}
+		colours = {r["attribute_value"] for r in self.attribute_values("Colour")}
 		counts = {}
 		for v in (r for r in self.bahan if r["variant_of"]):
 			self.assertEqual((v["attributes.attribute"], v["is_stock_item"]), ("Colour", "1"))
@@ -139,20 +134,24 @@ class SeedTest(unittest.TestCase):
 		self.assertNotIn("KAIN-LEGACY", counts)
 		self.assertEqual((counts["KULIT-HUMMER"], counts["KULIT-AUSTIN"], counts["KAIN-RIVOLI"], counts["KULIT-NAVARO"], counts["KULIT-CAPELLA"]), (42, 30, 22, 9, 8))
 
-	def test_attribute_values_and_abbr_unique(self):
+	def test_attribute_file_is_append_only(self):
+		# Hanya nilai baru; tanpa ID baris anak agar impor tidak bisa mengganti tabel nilai di ERP.
+		self.assertEqual(list(self.attrs[0]), ["attribute", "attribute_value", "abbr"])
+		self.assertEqual({r["attribute"] for r in self.attrs}, {"Colour", "Size"})
+		existing = {"red", "green", "blue", "black", "white", "extra small", "small", "medium", "large", "extra large"}
+		existing_abbr = {"red", "gre", "blu", "bla", "whi", "xs", "s", "m", "l", "xl"}
 		for attribute in ("Colour", "Size"):
 			rows = self.attribute_values(attribute)
-			for field in ("item_attribute_values.attribute_value", "item_attribute_values.abbr"):
+			for field, taken in (("attribute_value", existing), ("abbr", existing_abbr)):
 				values = [r[field].lower() for r in rows]
 				self.assertTrue(all(values), field)
 				self.assertEqual(len(values), len(set(values)), f"{attribute} {field} ganda")
+				self.assertFalse(set(values) & taken, f"{attribute} {field} bentrok dengan nilai lama ERP")
 
-	def test_existing_attribute_rows_are_kept(self):
-		# Data Import (update) mengganti seluruh tabel anak: nilai lama di ERP wajib ikut.
-		colour = {r["item_attribute_values.attribute_value"] for r in self.attribute_values("Colour")}
-		size = {r["item_attribute_values.attribute_value"] for r in self.attribute_values("Size")}
-		self.assertTrue({"Red", "Green", "Blue", "Black", "White"} <= colour)
-		self.assertTrue({"Extra Small", "Small", "Medium", "Large", "Extra Large"} <= size)
+	def test_every_variant_value_is_in_attribute_file(self):
+		new = {(r["attribute"], r["attribute_value"]) for r in self.attrs}
+		for v in (r for r in self.bahan + self.model if r["variant_of"]):
+			self.assertIn((v["attributes.attribute"], v["attributes.attribute_value"]), new, v["item_code"])
 
 
 if __name__ == "__main__":

@@ -1,214 +1,204 @@
-name,item_attribute_values.name,item_attribute_values.attribute_value,item_attribute_values.abbr
-Colour,h1fg1m1820,Red,RED
-,h1f3qa7sl2,Green,GRE
-,h1frj2ntb7,Blue,BLU
-,h1fds8q9bq,Black,BLA
-,h1fnq257e9,White,WHI
-,,Clio Snow White,CLI-01
-,,Clio Broken White,CLI-02
-,,Clio Cream,CLI-03
-,,Clio Beige,CLI-04
-,,Clio Khaki,CLI-05
-,,Clio Cappuccino,CLI-06
-,,Clio Sepia,CLI-07
-,,Clio Grey,CLI-08
-,,Clio Taupe,CLI-09
-,,Clio Mocha,CLI-10
-,,Clio Caramel,CLI-11
-,,Clio Chocolate,CLI-12
-,,Clio Black,CLI-13
-,,Clio Charcoal,CLI-14
-,,Clio Canyon,CLI-15
-,,Clio Burgundy,CLI-16
-,,Clio Megic Purple,CLI-17
-,,Clio Disco Blue,CLI-18
-,,Clio Vector Blue,CLI-19
-,,Clio Cyan Blue,CLI-20
-,,Clio Lolly Green,CLI-21
-,,Clio Mind,CLI-22
-,,Clio Green Cannon,CLI-23
-,,Clio Jasmine Green,CLI-24
-,,Clio Lemon,CLI-25
-,,Clio Gianoly,CLI-26
-,,Clio Orange,CLI-27
-,,Clio Hip Hop Red,CLI-28
-,,Clio Hot Pink,CLI-29
-,,Clio Flaminggo,CLI-30
-,,Clio Pink Salem,CLI-31
-,,Hummer Blue,HUM-01
-,,Hummer Black,HUM-02
-,,Hummer Grey,HUM-03
-,,Hummer Light Grey,HUM-04
-,,Hummer Soft Grey,HUM-05
-,,Hummer Savanah,HUM-06
-,,Hummer Green,HUM-07
-,,Hummer Iguana,HUM-08
-,,Hummer Ivory,HUM-09
-,,Hummer Medium Brown,HUM-10
-,,Hummer Light Brown,HUM-11
-,,Hummer Innova,HUM-12
-,,Hummer Mocha,HUM-13
-,,Hummer Medium Grey,HUM-14
-,,Hummer White,HUM-15
-,,Hummer Cream,HUM-16
-,,Hummer Tan,HUM-17
-,,Hummer Cappucino,HUM-18
-,,Hummer Brick,HUM-19
-,,Hummer Saddle,HUM-20
-,,Hummer Dark Brown,HUM-21
-,,Hummer Maroon,HUM-22
-,,Hummer Red,HUM-23
-,,Hummer Orange,HUM-24
-,,Hummer Light Orange,HUM-25
-,,Hummer Yellow,HUM-26
-,,Hummer Light Yellow,HUM-27
-,,Hummer Soft Green,HUM-28
-,,Hummer Green Tea,HUM-29
-,,Hummer Light Blue,HUM-30
-,,Hummer Ocean Blue,HUM-31
-,,Hummer Soft Blue,HUM-32
-,,Hummer Light Purple,HUM-33
-,,Hummer Purple,HUM-34
-,,Hummer Dep Purple,HUM-35
-,,Hummer Pink,HUM-36
-,,Hummer Pearl (M),HUM-37
-,,Hummer Gold (M),HUM-38
-,,Hummer Copper (M),HUM-39
-,,Hummer Silver (M),HUM-40
-,,Hummer Dark Silver (M),HUM-41
-,,Hummer Metalik Red (M),HUM-42
-,,Brentwood 222 Salt,BRW-222
-,,Brentwood 224 Canvas,BRW-224
-,,Brentwood 230 New Blue,BRW-230
-,,Brentwood 236 Sky,BRW-236
-,,Brentwood 237 Atlantic,BRW-237
-,,Brentwood 238 Navy,BRW-238
-,,Brentwood 239 Strom,BRW-239
-,,Brentwood 241 Raven,BRW-241
-,,Brentwood 242 Titanium,BRW-242
-,,Brentwood 243 Marble,BRW-243
-,,Brentwood 246 Taupe,BRW-246
-,,Brentwood 250 Red,BRW-250
-,,Brentwood 253 Sakura,BRW-253
-,,Brentwood 256 Lava,BRW-256
-,,Brentwood 259 Peony,BRW-259
-,,Brentwood 260 Harvest,BRW-260
-,,Brentwood 267 Nectar,BRW-267
-,,Brentwood 273 Truffle,BRW-273
-,,Brentwood 274 Wood,BRW-274
-,,Brentwood 276 Almond,BRW-276
-,,Brentwood 277 Sienna,BRW-277
-,,Brentwood 278 Sand,BRW-278
-,,Brentwood 284 Pesto,BRW-284
-,,Brentwood 285 Nori,BRW-285
-,,Brentwood 290 Granite,BRW-290
-,,Hylos 30,HYL-30
-,,Hylos 40,HYL-40
-,,Hylos 45,HYL-45
-,,Hylos 60,HYL-60
-,,Hylos 080 Brown,HYL-080
-,,Hylos 83,HYL-83
-,,Hylos 92,HYL-92
-,,Hylos 100,HYL-100
-,,Hylos 101,HYL-101
-,,Hylos 120 Ocean Blue,HYL-120
-,,Hylos 125,HYL-125
-,,Hylos 126,HYL-126
-,,Hylos 145 Canvas,HYL-145
-,,Hylos 160 Mid Grey,HYL-160
-,,Hylos 161,HYL-161
-,,Hylos 162,HYL-162
-,,Hylos 180,HYL-180
-,,Hylos 190,HYL-190
-,,Hylos 191,HYL-191
-,,Hylos 220,HYL-220
-,,Rivoli 301 Linen,RIV-301
-,,Rivoli 302 Tatani,RIV-302
-,,Rivoli 303 Matchadania,RIV-303
-,,Rivoli 304 Truffle,RIV-304
-,,Rivoli 305 Citron,RIV-305
-,,Rivoli 306 Rose,RIV-306
-,,Rivoli 307 Oasis,RIV-307
-,,Rivoli 308 Denim,RIV-308
-,,Rivoli 309 Amethyst,RIV-309
-,,Rivoli 310 Cloud,RIV-310
-,,Rivoli 311 Dolphin,RIV-311
-,,Rivoli 312 Black,RIV-312
-,,Rivoli 313 Halloween,RIV-313
-,,Rivoli 314 Valentine,RIV-314
-,,Rivoli 315 Wine,RIV-315
-,,Rivoli 316 Ginger,RIV-316
-,,Rivoli 317 Nutella,RIV-317
-,,Rivoli 318 Nimbus,RIV-318
-,,Rivoli 319 Cotton,RIV-319
-,,Rivoli 320 Blush,RIV-320
-,,Rivoli 321 Jungle,RIV-321
-,,Rivoli 322 Corn,RIV-322
-,,Austin AP-01 Black,AUS-01
-,,Austin AP-02 Grey,AUS-02
-,,Austin AP-03 Light Grey,AUS-03
-,,Austin AP-04 Soft Grey,AUS-04
-,,Austin AP-05 White,AUS-05
-,,Austin AP-06 Cream,AUS-06
-,,Austin AP-07 Beige,AUS-07
-,,Austin AP-08 Khaki,AUS-08
-,,Austin AP-09 Saddle,AUS-09
-,,Austin AP-10 Dark Brown,AUS-10
-,,Austin AP-11 Marron,AUS-11
-,,Austin AP-12 Brick,AUS-12
-,,Austin AP-13 Iguana,AUS-13
-,,Austin AP-14 Savana,AUS-14
-,,Austin AP-15 Navy,AUS-15
-,,Austin AP-16 Red,AUS-16
-,,Austin AP-17 Orange,AUS-17
-,,Austin AP-18 Light Orange,AUS-18
-,,Austin AP-19 Yellow,AUS-19
-,,Austin AP-20 Light Yellow,AUS-20
-,,Austin AP-21 Soft Green,AUS-21
-,,Austin AP-22 Light Green,AUS-22
-,,Austin AP-23 Green,AUS-23
-,,Austin AP-24 Tosca,AUS-24
-,,Austin AP-25 Ocean Blue,AUS-25
-,,Austin AP-26 Light Blue,AUS-26
-,,Austin AP-27 Violet,AUS-27
-,,Austin AP-28 Purple,AUS-28
-,,Austin AP-29 Dep Purple,AUS-29
-,,Austin AP-30 Pink,AUS-30
-,,Navaro Red,NAV-01
-,,Navaro Inova,NAV-02
-,,Navaro Smoke Grey,NAV-03
-,,Navaro Black,NAV-04
-,,Navaro Grey,NAV-05
-,,Navaro Coffe,NAV-06
-,,Navaro Clay,NAV-07
-,,Navaro White,NAV-08
-,,Navaro Tan,NAV-09
-,,Retro Black,RET-01
-,,Retro White,RET-02
-,,Retro Ivory,RET-03
-,,Retro Taupe,RET-04
-,,Retro Red,RET-05
-,,Retro Goldi,RET-06
-,,Retro Saddle,RET-07
-,,Retro Pistacchio,RET-08
-,,Retro Laguna,RET-09
-,,Retro Maroon,RET-10
-,,Capella Nugget,CAP-01
-,,Capella Tan,CAP-02
-,,Capella Brown,CAP-03
-,,Capella Dark Brown,CAP-04
-,,Capella Peach,CAP-05
-,,Capella Marron,CAP-06
-,,Capella Burgundy,CAP-07
-,,Capella Black,CAP-08
-Size,h1fbour1jo,Extra Small,XS
-,h1fpmudqim,Small,S
-,h1fjrar1o8,Medium,M
-,h1fcjtp9uc,Large,L
-,h1f42g96j4,Extra Large,XL
-,,90,90
-,,100,100
-,,120,120
-,,160,160
-,,180,180
-,,200,200
+attribute,attribute_value,abbr
+Colour,Clio Snow White,CLI-01
+Colour,Clio Broken White,CLI-02
+Colour,Clio Cream,CLI-03
+Colour,Clio Beige,CLI-04
+Colour,Clio Khaki,CLI-05
+Colour,Clio Cappuccino,CLI-06
+Colour,Clio Sepia,CLI-07
+Colour,Clio Grey,CLI-08
+Colour,Clio Taupe,CLI-09
+Colour,Clio Mocha,CLI-10
+Colour,Clio Caramel,CLI-11
+Colour,Clio Chocolate,CLI-12
+Colour,Clio Black,CLI-13
+Colour,Clio Charcoal,CLI-14
+Colour,Clio Canyon,CLI-15
+Colour,Clio Burgundy,CLI-16
+Colour,Clio Megic Purple,CLI-17
+Colour,Clio Disco Blue,CLI-18
+Colour,Clio Vector Blue,CLI-19
+Colour,Clio Cyan Blue,CLI-20
+Colour,Clio Lolly Green,CLI-21
+Colour,Clio Mind,CLI-22
+Colour,Clio Green Cannon,CLI-23
+Colour,Clio Jasmine Green,CLI-24
+Colour,Clio Lemon,CLI-25
+Colour,Clio Gianoly,CLI-26
+Colour,Clio Orange,CLI-27
+Colour,Clio Hip Hop Red,CLI-28
+Colour,Clio Hot Pink,CLI-29
+Colour,Clio Flaminggo,CLI-30
+Colour,Clio Pink Salem,CLI-31
+Colour,Hummer Blue,HUM-01
+Colour,Hummer Black,HUM-02
+Colour,Hummer Grey,HUM-03
+Colour,Hummer Light Grey,HUM-04
+Colour,Hummer Soft Grey,HUM-05
+Colour,Hummer Savanah,HUM-06
+Colour,Hummer Green,HUM-07
+Colour,Hummer Iguana,HUM-08
+Colour,Hummer Ivory,HUM-09
+Colour,Hummer Medium Brown,HUM-10
+Colour,Hummer Light Brown,HUM-11
+Colour,Hummer Innova,HUM-12
+Colour,Hummer Mocha,HUM-13
+Colour,Hummer Medium Grey,HUM-14
+Colour,Hummer White,HUM-15
+Colour,Hummer Cream,HUM-16
+Colour,Hummer Tan,HUM-17
+Colour,Hummer Cappucino,HUM-18
+Colour,Hummer Brick,HUM-19
+Colour,Hummer Saddle,HUM-20
+Colour,Hummer Dark Brown,HUM-21
+Colour,Hummer Maroon,HUM-22
+Colour,Hummer Red,HUM-23
+Colour,Hummer Orange,HUM-24
+Colour,Hummer Light Orange,HUM-25
+Colour,Hummer Yellow,HUM-26
+Colour,Hummer Light Yellow,HUM-27
+Colour,Hummer Soft Green,HUM-28
+Colour,Hummer Green Tea,HUM-29
+Colour,Hummer Light Blue,HUM-30
+Colour,Hummer Ocean Blue,HUM-31
+Colour,Hummer Soft Blue,HUM-32
+Colour,Hummer Light Purple,HUM-33
+Colour,Hummer Purple,HUM-34
+Colour,Hummer Dep Purple,HUM-35
+Colour,Hummer Pink,HUM-36
+Colour,Hummer Pearl (M),HUM-37
+Colour,Hummer Gold (M),HUM-38
+Colour,Hummer Copper (M),HUM-39
+Colour,Hummer Silver (M),HUM-40
+Colour,Hummer Dark Silver (M),HUM-41
+Colour,Hummer Metalik Red (M),HUM-42
+Colour,Brentwood 222 Salt,BRW-222
+Colour,Brentwood 224 Canvas,BRW-224
+Colour,Brentwood 230 New Blue,BRW-230
+Colour,Brentwood 236 Sky,BRW-236
+Colour,Brentwood 237 Atlantic,BRW-237
+Colour,Brentwood 238 Navy,BRW-238
+Colour,Brentwood 239 Strom,BRW-239
+Colour,Brentwood 241 Raven,BRW-241
+Colour,Brentwood 242 Titanium,BRW-242
+Colour,Brentwood 243 Marble,BRW-243
+Colour,Brentwood 246 Taupe,BRW-246
+Colour,Brentwood 250 Red,BRW-250
+Colour,Brentwood 253 Sakura,BRW-253
+Colour,Brentwood 256 Lava,BRW-256
+Colour,Brentwood 259 Peony,BRW-259
+Colour,Brentwood 260 Harvest,BRW-260
+Colour,Brentwood 267 Nectar,BRW-267
+Colour,Brentwood 273 Truffle,BRW-273
+Colour,Brentwood 274 Wood,BRW-274
+Colour,Brentwood 276 Almond,BRW-276
+Colour,Brentwood 277 Sienna,BRW-277
+Colour,Brentwood 278 Sand,BRW-278
+Colour,Brentwood 284 Pesto,BRW-284
+Colour,Brentwood 285 Nori,BRW-285
+Colour,Brentwood 290 Granite,BRW-290
+Colour,Hylos 30,HYL-30
+Colour,Hylos 40,HYL-40
+Colour,Hylos 45,HYL-45
+Colour,Hylos 60,HYL-60
+Colour,Hylos 080 Brown,HYL-080
+Colour,Hylos 83,HYL-83
+Colour,Hylos 92,HYL-92
+Colour,Hylos 100,HYL-100
+Colour,Hylos 101,HYL-101
+Colour,Hylos 120 Ocean Blue,HYL-120
+Colour,Hylos 125,HYL-125
+Colour,Hylos 126,HYL-126
+Colour,Hylos 145 Canvas,HYL-145
+Colour,Hylos 160 Mid Grey,HYL-160
+Colour,Hylos 161,HYL-161
+Colour,Hylos 162,HYL-162
+Colour,Hylos 180,HYL-180
+Colour,Hylos 190,HYL-190
+Colour,Hylos 191,HYL-191
+Colour,Hylos 220,HYL-220
+Colour,Rivoli 301 Linen,RIV-301
+Colour,Rivoli 302 Tatani,RIV-302
+Colour,Rivoli 303 Matchadania,RIV-303
+Colour,Rivoli 304 Truffle,RIV-304
+Colour,Rivoli 305 Citron,RIV-305
+Colour,Rivoli 306 Rose,RIV-306
+Colour,Rivoli 307 Oasis,RIV-307
+Colour,Rivoli 308 Denim,RIV-308
+Colour,Rivoli 309 Amethyst,RIV-309
+Colour,Rivoli 310 Cloud,RIV-310
+Colour,Rivoli 311 Dolphin,RIV-311
+Colour,Rivoli 312 Black,RIV-312
+Colour,Rivoli 313 Halloween,RIV-313
+Colour,Rivoli 314 Valentine,RIV-314
+Colour,Rivoli 315 Wine,RIV-315
+Colour,Rivoli 316 Ginger,RIV-316
+Colour,Rivoli 317 Nutella,RIV-317
+Colour,Rivoli 318 Nimbus,RIV-318
+Colour,Rivoli 319 Cotton,RIV-319
+Colour,Rivoli 320 Blush,RIV-320
+Colour,Rivoli 321 Jungle,RIV-321
+Colour,Rivoli 322 Corn,RIV-322
+Colour,Austin AP-01 Black,AUS-01
+Colour,Austin AP-02 Grey,AUS-02
+Colour,Austin AP-03 Light Grey,AUS-03
+Colour,Austin AP-04 Soft Grey,AUS-04
+Colour,Austin AP-05 White,AUS-05
+Colour,Austin AP-06 Cream,AUS-06
+Colour,Austin AP-07 Beige,AUS-07
+Colour,Austin AP-08 Khaki,AUS-08
+Colour,Austin AP-09 Saddle,AUS-09
+Colour,Austin AP-10 Dark Brown,AUS-10
+Colour,Austin AP-11 Marron,AUS-11
+Colour,Austin AP-12 Brick,AUS-12
+Colour,Austin AP-13 Iguana,AUS-13
+Colour,Austin AP-14 Savana,AUS-14
+Colour,Austin AP-15 Navy,AUS-15
+Colour,Austin AP-16 Red,AUS-16
+Colour,Austin AP-17 Orange,AUS-17
+Colour,Austin AP-18 Light Orange,AUS-18
+Colour,Austin AP-19 Yellow,AUS-19
+Colour,Austin AP-20 Light Yellow,AUS-20
+Colour,Austin AP-21 Soft Green,AUS-21
+Colour,Austin AP-22 Light Green,AUS-22
+Colour,Austin AP-23 Green,AUS-23
+Colour,Austin AP-24 Tosca,AUS-24
+Colour,Austin AP-25 Ocean Blue,AUS-25
+Colour,Austin AP-26 Light Blue,AUS-26
+Colour,Austin AP-27 Violet,AUS-27
+Colour,Austin AP-28 Purple,AUS-28
+Colour,Austin AP-29 Dep Purple,AUS-29
+Colour,Austin AP-30 Pink,AUS-30
+Colour,Navaro Red,NAV-01
+Colour,Navaro Inova,NAV-02
+Colour,Navaro Smoke Grey,NAV-03
+Colour,Navaro Black,NAV-04
+Colour,Navaro Grey,NAV-05
+Colour,Navaro Coffe,NAV-06
+Colour,Navaro Clay,NAV-07
+Colour,Navaro White,NAV-08
+Colour,Navaro Tan,NAV-09
+Colour,Retro Black,RET-01
+Colour,Retro White,RET-02
+Colour,Retro Ivory,RET-03
+Colour,Retro Taupe,RET-04
+Colour,Retro Red,RET-05
+Colour,Retro Goldi,RET-06
+Colour,Retro Saddle,RET-07
+Colour,Retro Pistacchio,RET-08
+Colour,Retro Laguna,RET-09
+Colour,Retro Maroon,RET-10
+Colour,Capella Nugget,CAP-01
+Colour,Capella Tan,CAP-02
+Colour,Capella Brown,CAP-03
+Colour,Capella Dark Brown,CAP-04
+Colour,Capella Peach,CAP-05
+Colour,Capella Marron,CAP-06
+Colour,Capella Burgundy,CAP-07
+Colour,Capella Black,CAP-08
+Size,90,90
+Size,100,100
+Size,120,120
+Size,160,160
+Size,180,180
+Size,200,200

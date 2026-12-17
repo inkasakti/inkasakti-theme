@@ -18,16 +18,17 @@ Periksa hal berikut sebelum impor. Pembacaan ERP (hanya baca) dilakukan 17 Desem
 | Item Group `Kulit` di bawah `Raw Material` | Belum ada | Dibuat `custom_order/install.py` saat `bench migrate` |
 | Item Group `Custom` dan anaknya (`Custom \| Sofa`, `Custom \| Sofa Aksesori`, `Custom \| Dipan`, `Custom \| Springbed`, `Custom \| Kasur`, `Custom \| Tambahan`) | Belum ada | Dibuat `install.py` saat `bench migrate` |
 | UOM `Meter` dan `Pcs` | Ada dan aktif | Tidak ada. `Nos` tidak aktif di ERP, jadi item model dan tambahan memakai `Pcs`, sama dengan item lain |
-| Item Attribute `Colour` dan `Size` | Ada, masing-masing 5 nilai | Lihat langkah 1 |
+| Item Attribute `Colour` dan `Size` | Ada, masing-masing 5 nilai (Colour: Red, Green, Blue, Black, White; Size: Extra Small sampai Extra Large). Belum ada nilai 90 sampai 200 | Lihat langkah 1 |
+| Stock Settings `item_naming_by` | Belum dicek | Harus `Item Code`, agar kode item dan kode varian di berkas dipakai apa adanya |
 | Price List `Harga Jual Standar` | Ada | Dipakai untuk item tambahan |
 
 ## Urutan impor (Data Import)
 
-Semua berkas memakai nama field sebagai judul kolom (`fieldname`, dan `tabel.field` untuk tabel anak). Data Import Frappe mengenali bentuk ini.
+Berkas 02 sampai 05 memakai nama field sebagai judul kolom (`fieldname`, dan `tabel.field` untuk tabel anak). Data Import Frappe mengenali bentuk ini. Berkas 01 adalah daftar nilai baru (`attribute`, `attribute_value`, `abbr`), bukan berkas Data Import.
 
 | No | Berkas | DocType | Jenis impor | Isi |
 | --- | --- | --- | --- | --- |
-| 1 | `01_colour.csv` | Item Attribute | Update Existing Records | `Colour`: 5 nilai lama + 197 warna bahan. `Size`: 5 nilai lama + 90/100/120/160/180/200 |
+| 1 | `01_colour.csv` | Item Attribute | Tambah baris lewat form atau skrip (bukan Data Import) | Hanya nilai baru: `Colour` 197 warna bahan, `Size` 90/100/120/160/180/200 |
 | 2 | `02_item_bahan.csv` | Item | Insert New Records | 11 template bahan + 197 varian warna |
 | 3 | `03_item_model.csv` | Item | Insert New Records | 41 model/aksesori sofa, 9 template dipan + 54 varian `Size`, 8 item tambahan |
 | 4 | `04_price_list.csv` | Price List | Insert New Records | 9 Price List jual, IDR |
@@ -35,7 +36,7 @@ Semua berkas memakai nama field sebagai judul kolom (`fieldname`, dan `tabel.fie
 | 6 | Isi manual | Inkasakti Custom Settings | Form | Lihat bagian settings di bawah |
 
 Catatan per langkah:
-1. **Peringatan langkah 1.** Update lewat Data Import mengganti seluruh tabel nilai atribut. Karena itu berkas memuat nilai lama beserta ID barisnya (Red, Green, Blue, Black, White; Extra Small sampai Extra Large). Sebelum impor, buka `Colour` dan `Size` di ERP. Bila sudah ada nilai baru, tambahkan nilai itu ke berkas, atau nilai itu akan terhapus.
+1. **Langkah 1 hanya menambah.** Tepat sebelum impor, baca ulang Item Attribute `Colour` dan `Size` di ERP. Tambahkan hanya baris `01_colour.csv` yang nilainya belum ada (dibandingkan per nilai, tanpa membedakan huruf besar dan kecil). Tambahkan lewat form Item Attribute atau skrip yang menambah baris (`doc.append` lalu `doc.save`). Jangan pernah memakai Data Import "Update Existing Records" untuk Item Attribute: impor itu mengganti seluruh tabel nilai dan diam-diam menghapus nilai yang tidak ada di berkas. Bila singkatan berkas bentrok dengan nilai baru di ERP, ganti singkatannya dulu.
 2. Nilai warna diberi awalan nama bahan (mis. `Hummer Black`), karena ERPNext menolak nilai atau singkatan ganda dalam satu atribut, tanpa membedakan huruf besar dan kecil. Singkatan memakai awalan bahan (mis. `HUM-01`, `RIV-301`).
 3. Template ditulis sebelum variannya di berkas yang sama. Data Import memproses baris berurutan, jadi template selalu lebih dulu tersimpan.
 4. Kode varian warna: `<template>-<kode>`. Kode diambil dari kode di Whimsical bila ada (Austin `AP-01` menjadi `01`, Rivoli `301`, Brentwood `237`, Hylos `080`). Bahan tanpa kode diberi nomor urut sesuai urutan Whimsical.
@@ -124,3 +125,11 @@ Angka berikut sudah masuk berkas, tetapi perlu dicocokkan dengan berkas asli. Ba
 10. Ejaan warna dari Whimsical dipakai apa adanya, termasuk kemungkinan salah ketik: Marron, Dep Purple, Cappucino, Megic Purple, Mind, Gianoly, Flaminggo, Coffe, Inova, Pistacchio, Strom.
 11. Retro hanya punya 10 warna di Whimsical, bukan 11.
 12. Daftar warna Kimmy dan Legacy belum ada.
+
+## Pertanyaan untuk pengguna
+
+1. Bongkar pasang tidak punya ukuran 100. Lebar 91–120 memakai harga ukuran 120. Apakah benar?
+2. Item model dan tambahan memakai satuan `Pcs`, karena `Nos` tidak aktif di ERP. Apakah setuju?
+3. Apa nama role yang tepat untuk `peran_lihat_modal` (Manajer, Administrator, admin stok) dan `peran_dp_kurang` (Manajer)?
+4. `price_list_modal` (`Harga Beli Standar`) belum diberi harga di berkas ini. Harga modal tetap tersembunyi sampai Item Price modal diisi. Siapa yang mengisinya?
+5. Apakah Stock Settings `item_naming_by` sudah `Item Code`? Periksa sebelum impor; bila memakai Naming Series, kode item di berkas tidak dipakai.
