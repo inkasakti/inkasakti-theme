@@ -49,7 +49,7 @@ test("menu: flat list, every item opens a v2 screen, no Lainnya", () => {
 		assert.ok(m.action || C.ROUTES.includes(m.to), m.id);
 		assert.equal(m.href, undefined);
 	}
-	assert.equal(C.MENU.length, 10);
+	assert.equal(C.MENU.length, 11);
 });
 
 test("forms", () => {

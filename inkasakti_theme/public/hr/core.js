@@ -10,6 +10,7 @@ const DAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
 export const MENU = [
+	{ id: "izin", label: "Izin & lupa absen", icon: "leave", action: "izin" },
 	{ id: "cuti", label: "Cuti", icon: "leave", to: "cuti" },
 	{ id: "reimburse", label: "Reimburse", icon: "receipt", to: "reimburse" },
 	{ id: "kasbon", label: "Kasbon", icon: "wallet", action: "kasbon" },
@@ -151,7 +152,7 @@ export function entry(log, opts) {
 export const actionLabel = (next) => (next === "OUT" ? "Check-out" : "Check-in");
 
 export function doneText(result) {
-	const label = actionLabel(result && result.log_type);
+	const label = (result && result.break_event) || actionLabel(result && result.log_type);
 	if (result && result.status === PENDING) return { title: `${label} terkirim`, body: "Anda di luar area kantor. Absen dihitung setelah disetujui atasan." };
 	return { title: `${label} berhasil`, body: "Absen Anda sudah tercatat." };
 }

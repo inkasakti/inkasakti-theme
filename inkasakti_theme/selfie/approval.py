@@ -127,7 +127,8 @@ def review(name, decision):
 	status = DECISIONS[decision]
 	frappe.db.set_value("Employee Checkin", name, {
 		"ik_location_status": status,
-		"skip_auto_attendance": 0 if status == geo.APPROVED else 1,
+		"skip_auto_attendance": 0 if status == geo.APPROVED and not doc.get("ik_break_event") else 1,
+		**({"ik_break_slot_key": None} if status == geo.REJECTED and doc.get("ik_break_event") else {}),
 		"ik_reviewed_by": frappe.session.user,
 		"ik_reviewed_on": now_datetime(),
 	})

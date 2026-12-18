@@ -36,11 +36,48 @@ def _next_action(employee):
 	day = nowdate()
 	last = frappe.db.get_value(
 		"Employee Checkin",
-		{"employee": employee, "time": ["between", [f"{day} 00:00:00", f"{day} 23:59:59"]]},
+		{"employee": employee, "ik_break_event": ["is", "not set"], "time": ["between", [f"{day} 00:00:00", f"{day} 23:59:59"]]},
 		"log_type",
 		order_by="time desc",
 	)
 	return "OUT" if last == "IN" else "IN"
+
+
+BREAK_START = "Mulai istirahat"
+BREAK_END = "Kembali bekerja"
+
+
+def _covers_break(permit, hour, session):
+	if permit.kind == "Lupa Absen":
+		return permit.get("missed_session") == (BREAK_START if hour == 12 else BREAK_END)
+	if permit.kind == "Izin":
+		return True
+	if permit.kind == "Izin Setengah Hari":
+		return permit.session_part == session
+	if permit.kind == "Izin di Tengah Jam Kerja" and permit.start_time and permit.end_time:
+		# MariaDB returns timedeltas, other drivers can return time objects or strings.
+		def at(value):
+			return dt.datetime.strptime(str(value).split(".")[0], "%H:%M:%S").time()
+		return at(permit.start_time) <= dt.time(hour) < at(permit.end_time)
+	return False
+
+
+def break_slots(employee, now):
+	day = now.date()
+	permits = frappe.get_all("Pengajuan Izin Inkasa", filters={"employee": employee, "work_date": day,
+		"docstatus": 1, "workflow_state": "Approved"}, fields=["kind", "session_part", "start_time", "end_time", "missed_session"]) if frappe.db.exists("DocType", "Pengajuan Izin Inkasa") else []
+	records = frappe.get_all("Employee Checkin", filters={"employee": employee, "ik_break_event": ["is", "set"],
+		"time": ["between", [f"{day} 00:00:00", f"{day} 23:59:59"]]}, fields=["ik_break_event", "time", "ik_location_status"], order_by="time desc")
+	on_duty = _next_action(employee) == "OUT"
+	slots = []
+	for event, hour, session in [(BREAK_START, 12, "Pagi"), (BREAK_END, 13, "Sore")]:
+		covered = next((r.kind for r in permits if _covers_break(r, hour, session)), None)
+		record = next((r for r in records if r.ik_break_event == event and r.ik_location_status != geo.REJECTED), None)
+		in_window = now.hour == 12 if event == BREAK_START else now.hour >= 13
+		slots.append({"event": event, "schedule": f"{hour}:00", "permit": covered,
+			"time": str(record.time) if record else None, "status": record.ik_location_status if record else None,
+			"available": on_duty and not covered and not record and in_window})
+	return slots
 
 
 def _shift_end(employee):
@@ -117,13 +154,19 @@ def _late_checkout(employee, log_type, now, late_reason, late_note):
 
 
 @frappe.whitelist(methods=["POST"])
-def submit(token, image, latitude=None, longitude=None, reason=None, note=None, late_reason=None, late_note=None):
+def submit(token, image, latitude=None, longitude=None, reason=None, note=None, late_reason=None, late_note=None, break_event=None):
 	_ = frappe._
 	status, distance, reason, note = _location(latitude, longitude, reason, note)
 	employee = _employee()
 	now = now_datetime()
 	log_type = _next_action(employee.name)
-	late_reason, late_note = _late_checkout(employee.name, log_type, now, late_reason, late_note)
+	if break_event:
+		if not any(s["event"] == break_event and s["available"] for s in break_slots(employee.name, now)):
+			frappe.throw(_("Sesi istirahat tidak tersedia. Periksa jadwal, izin, dan riwayat absen."))
+		log_type = "OUT" if break_event == BREAK_START else "IN"
+		late_reason, late_note = None, None
+	else:
+		late_reason, late_note = _late_checkout(employee.name, log_type, now, late_reason, late_note)
 	owner = frappe.cache.get_value(_key(token)) if token else None
 	if not owner:
 		frappe.throw(_("Sesi kamera sudah habis. Silakan buka kamera lagi."))
@@ -163,7 +206,9 @@ def submit(token, image, latitude=None, longitude=None, reason=None, note=None, 
 			"ik_late_checkout_reason": late_reason,
 			"ik_late_checkout_note": late_note,
 			"ik_approver": approval.approver_for(employee.name) if status == geo.PENDING else None,
-			"skip_auto_attendance": 0 if status == geo.INSIDE else 1,
+			"ik_break_event": break_event or None,
+			"ik_break_slot_key": f"{employee.name}:{now.date()}:{break_event}" if break_event else None,
+			"skip_auto_attendance": 0 if status == geo.INSIDE and not break_event else 1,
 		}).insert()
 	except Exception:
 		frappe.delete_doc("File", file_doc.name, ignore_permissions=True, force=True)
@@ -180,4 +225,4 @@ def submit(token, image, latitude=None, longitude=None, reason=None, note=None, 
 	if status == geo.PENDING:
 		checkin.employee_name = employee.employee_name
 		approval.notify_pending(checkin)
-	return {"name": checkin.name, "log_type": log_type, "time": str(checkin.time), "status": status}
+	return {"name": checkin.name, "break_event": break_event, "log_type": log_type, "time": str(checkin.time), "status": status}

@@ -90,8 +90,11 @@ def month(ym=None):
 	grace = {}
 	days = {}
 	for r in frappe.get_all("Employee Checkin", filters={"employee": me.name, "time": ["between", [f"{start} 00:00:00", f"{end} 23:59:59"]]},
-			fields=["log_type", "time", "shift", "shift_start", "ik_location_status"], order_by="time asc"):
+			fields=["log_type", "time", "shift", "shift_start", "ik_location_status", "ik_break_event"], order_by="time asc"):
 		d = days.setdefault(str(getdate(r.time)), {})
+		if r.get("ik_break_event"):
+			d.setdefault("breaks", []).append({"event": r.ik_break_event, "time": str(r.time), "status": r.ik_location_status})
+			continue
 		if r.log_type == "IN" and "in" not in d:
 			d["in"] = str(r.time)
 			d["late"] = checkin_late(r, shift_start, grace)
@@ -133,9 +136,9 @@ def activity():
 		rows.append({"kind": "kasbon", "kind_label": "Kasbon", "name": r.name, "title": f"{r.installments} kali cicilan", "sub": r.repayment_status or "", "value": flt(r.amount),
 			"date": str(r.posting_date), "status": r.status, "tone": tone, "note": ""})
 	since = f"{add_days(nowdate(), -30)} 00:00:00"
-	for r in frappe.get_all("Employee Checkin", filters={"employee": me.name, "time": [">=", since]}, fields=["name", "log_type", "time", "ik_location_status"], order_by="time desc", limit=60):
+	for r in frappe.get_all("Employee Checkin", filters={"employee": me.name, "time": [">=", since]}, fields=["name", "log_type", "time", "ik_location_status", "ik_break_event"], order_by="time desc", limit=60):
 		tone = {geo.PENDING: "wait", geo.REJECTED: "bad"}.get(r.ik_location_status, "ok")
-		rows.append({"kind": "absen", "kind_label": "Absen", "name": r.name, "title": "Check-in" if r.log_type == "IN" else "Check-out", "sub": str(r.time), "value": None,
+		rows.append({"kind": "absen", "kind_label": "Absen", "name": r.name, "title": r.get("ik_break_event") or ("Check-in" if r.log_type == "IN" else "Check-out"), "sub": str(r.time), "value": None,
 			"date": str(getdate(r.time)), "status": r.ik_location_status or "Tercatat", "tone": tone, "note": ""})
 	rows.sort(key=lambda r: (r["date"], r.get("sub") or ""), reverse=True)
 	return rows
@@ -166,7 +169,7 @@ def team():
 		filters["name"] = ["in", names]
 	today = nowdate()
 	people = frappe.get_all("Employee", filters=filters, fields=["name", "employee_name", "designation", "department", "image", "default_shift"], order_by="employee_name asc")
-	logs = frappe.get_all("Employee Checkin", filters={"employee": ["in", [p.name for p in people] or [""]], "time": ["between", [f"{today} 00:00:00", f"{today} 23:59:59"]]},
+	logs = frappe.get_all("Employee Checkin", filters={"employee": ["in", [p.name for p in people] or [""]], "ik_break_event": ["is","not set"], "time": ["between", [f"{today} 00:00:00", f"{today} 23:59:59"]]},
 		fields=["employee", "log_type", "time", "shift", "shift_start", "ik_location_status"], order_by="time asc")
 	logs_by_employee = defaultdict(list)
 	for log in logs:

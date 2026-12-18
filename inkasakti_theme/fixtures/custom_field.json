@@ -490,5 +490,32 @@
   "label": "Keterangan telat check-out",
   "insert_after": "ik_late_checkout_reason",
   "name": "Employee Checkin-ik_late_checkout_note"
+ },
+ {
+  "fieldname": "ik_break_event",
+  "label": "Sesi istirahat",
+  "fieldtype": "Select",
+  "options": "\nMulai istirahat\nKembali bekerja",
+  "insert_after": "ik_late_checkout_note",
+  "doctype": "Custom Field",
+  "dt": "Employee Checkin",
+  "module": "Inkasakti Theme",
+  "name": "Employee Checkin-ik_break_event",
+  "read_only": 1,
+  "no_copy": 1
+ },
+ {
+  "fieldname": "ik_break_slot_key",
+  "label": "Kunci sesi istirahat",
+  "fieldtype": "Data",
+  "hidden": 1,
+  "unique": 1,
+  "insert_after": "ik_break_event",
+  "doctype": "Custom Field",
+  "dt": "Employee Checkin",
+  "module": "Inkasakti Theme",
+  "name": "Employee Checkin-ik_break_slot_key",
+  "read_only": 1,
+  "no_copy": 1
  }
 ]

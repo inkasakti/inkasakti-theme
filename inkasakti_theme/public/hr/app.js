@@ -158,6 +158,7 @@ const Home = {
 			reload: loadToday,
 			open(m) {
 				if (m.to) return go(m.to);
+				if (m.action === "izin") return window.location.assign("/izin-karyawan");
 				if (m.action === "kasbon" && window.ik_kasbon) window.ik_kasbon.open();
 			},
 		};
@@ -181,6 +182,13 @@ const Absen = {
 			<p>Ambil swafoto di area kantor. Di luar area, absen menunggu persetujuan atasan.</p>
 			<p v-if="lateCheckout" class="ik-hr-missed">Anda melewati jam kerja ({{ shiftEnd }}). Pilih alasan setelah mengambil swafoto.</p>
 			<button class="ik-hr-primary" type="button" @click="open"><Icon name="scan"/>Ambil swafoto</button>
+			<section v-for="s in breaks" :key="s.event" class="ik-hr-card">
+				<h2>{{ s.event }} &middot; {{ s.schedule }}</h2>
+				<p v-if="s.time">{{ clock(s.time) }} &middot; {{ s.status }}</p>
+				<p v-else-if="s.permit">{{ s.permit }} disetujui</p>
+				<button v-else-if="s.available" type="button" class="ik-hr-primary" @click="breakPhoto(s.event)">Swafoto {{ s.event.toLowerCase() }}</button>
+				<p v-else>Belum tercatat</p>
+			</section>
 		</template>
 	</main>`,
 	setup() {
@@ -191,7 +199,11 @@ const Absen = {
 			loadToday();
 		};
 		onMounted(() => {
-			timer = setInterval(() => (tick.now = C.nowClock(new Date())), 1000);
+			timer = setInterval(() => {
+				const now = C.nowClock(new Date());
+				if (now.slice(0, 2) !== tick.now.slice(0, 2)) loadToday();
+				tick.now = now;
+			}, 1000);
 			window.addEventListener("ik-selfie-done", onDone);
 		});
 		onUnmounted(() => {
@@ -208,6 +220,8 @@ const Absen = {
 			action: computed(() => C.actionLabel(state.today && state.today.next_action)),
 			lateCheckout: computed(() => Boolean(state.today && state.today.late_checkout)),
 			shiftEnd: computed(() => (state.today && state.today.shift_end) || "16.30"),
+			breaks: computed(() => state.today?.breaks || []), clock: C.clock,
+			breakPhoto: (event) => window.ik_selfie?.open(false, event),
 			open: () => window.ik_selfie && window.ik_selfie.open(),
 			back() {
 				state.done = null;
@@ -573,6 +587,7 @@ const Rekap = {
 			if (x.holiday) out.push(x.holiday);
 			if (x.leave) out.push(`Cuti: ${x.leave}`);
 			if (x.in) out.push(`Masuk ${C.clock(x.in)}${x.late ? " (terlambat)" : ""}${x.wait ? ", menunggu persetujuan" : ""}`);
+			for (const b of x.breaks || []) out.push(b.event + " " + C.clock(b.time) + " \u00b7 " + b.status);
 			if (x.out) out.push(`Pulang ${C.clock(x.out)}`);
 			else if (x.in && d < this.today) out.push("Pulang: Tidak check-out");
 			return out;
