@@ -6,6 +6,7 @@ const FIREBASE_CDN = "https://www.gstatic.com/firebasejs/11.0.2";
 const SW_PATH = "/hrms/push-sw.js";
 const SW_SCOPE = "/hrms";
 const ICON_PATH = "/assets/inkasakti_theme/hrms/icon-192.png";
+const BADGE_PATH = "/assets/inkasakti_theme/hrms/badge-96.png";
 
 let messagingPromise = null;
 let listenerBound = false;
@@ -48,7 +49,7 @@ export async function enable() {
 	await registration.showNotification("Notifikasi aktif", {
 		body: "Notifikasi Inkasakti HR siap muncul di sini.",
 		icon: ICON_PATH,
-		badge: ICON_PATH,
+		badge: BADGE_PATH,
 		silent: false,
 		vibrate: [200, 100, 200],
 		data: { url: "/hrms/notifikasi" },

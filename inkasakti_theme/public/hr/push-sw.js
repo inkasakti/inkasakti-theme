@@ -19,11 +19,12 @@ self.addEventListener("push", (event) => {
 	const title = notif.title || data.title || "Notifikasi";
 	const body = notif.body || data.body || "";
 	const icon = notif.icon || data.notification_icon || "/assets/inkasakti_theme/hrms/icon-192.png";
+	const badge = "/assets/inkasakti_theme/hrms/badge-96.png";
 	const url = data.click_action || (raw.fcmOptions && raw.fcmOptions.link) || "/hrms/notifikasi";
 
 	event.waitUntil(
 		Promise.all([
-			self.registration.showNotification(title, { body, icon, badge: icon, silent: false, vibrate: [200, 100, 200], data: { url } }),
+			self.registration.showNotification(title, { body, icon, badge, silent: false, vibrate: [200, 100, 200], data: { url } }),
 			self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
 				for (const client of list) client.postMessage({ type: "ik-push", data: { title, body, url } });
 			}),
