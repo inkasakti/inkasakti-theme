@@ -29,6 +29,8 @@ class Kasbon(Document):
 		# the approver sees subordinates' kasbon through this share, like HRMS does for leave approvers
 		if self.approver and self.approver != frappe.session.user:
 			frappe.share.add_docshare(self.doctype, self.name, self.approver, write=1, submit=1, notify=1, flags={"ignore_share_permission": True})
+			emp_name = frappe.db.get_value("Employee", self.employee, "employee_name") or self.employee
+			notify([self.approver], self.doctype, self.name, f"Kasbon {emp_name} Rp{flt(self.amount):,.0f} menunggu persetujuan Anda".replace(",", "."))
 
 	def before_submit(self):
 		if self.status not in (APPROVED, REJECTED):

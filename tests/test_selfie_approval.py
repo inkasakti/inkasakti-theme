@@ -143,6 +143,28 @@ class ReviewTest(unittest.TestCase):
 		_, a = setup(user="other@inkasakti.co.id", checkin=pending())
 		self.assertFalse(a.can_review(frappe_stub._dict(pending())))
 
+	def test_notify_triggers_push_with_target_link(self):
+		import sys
+		import types
+
+		_, a = setup(checkin=pending())
+		sent = []
+
+		class FakePush:
+			def __init__(self, project): self.project = project
+			def is_enabled(self): return True
+			def send_notification_to_user(self, user, title, body, link=None, icon=None):
+				sent.append((self.project, user, title, link))
+
+		sys.modules["frappe.push_notification"] = types.SimpleNamespace(PushNotification=FakePush)
+		try:
+			a.notify(["mgr@x"], "Kasbon", "KSB-1", "Kasbon Budi menunggu persetujuan Anda")
+			a.notify(["emp@x"], "Kasbon", "KSB-1", "Kasbon Anda disetujui")
+		finally:
+			sys.modules.pop("frappe.push_notification", None)
+		self.assertEqual(sent[0], ("hrms", "mgr@x", "Kasbon Budi menunggu persetujuan Anda", "/hrms/persetujuan"))
+		self.assertEqual(sent[1], ("hrms", "emp@x", "Kasbon Anda disetujui", "/hrms/notifikasi"))
+
 
 if __name__ == "__main__":
 	unittest.main()

@@ -35,8 +35,30 @@ def may_decide(employee, approvers, user=None):
 	return user == "Administrator" or user in approvers or bool(HR_ROLES & set(frappe.get_roles(user)))
 
 
-def notify(users, doctype, name, subject, body=None):
-	"""An alert in the bell of each user. A failed alert never undoes the decision that sent it."""
+def _send_push(user, subject, body=None, link=None):
+	try:
+		from frappe.push_notification import PushNotification
+
+		push = PushNotification("hrms")
+		if not push.is_enabled():
+			return
+		target = link or ("/hrms/persetujuan" if "menunggu persetujuan" in (subject or "").lower() else "/hrms/notifikasi")
+		base = frappe.utils.get_url() if hasattr(frappe, "utils") and hasattr(frappe.utils, "get_url") else ""
+		push.send_notification_to_user(
+			user,
+			subject,
+			body or subject,
+			link=target,
+			icon=f"{base}/assets/inkasakti_theme/hrms/favicon-196.png" if base else None,
+		)
+	except ImportError:
+		pass
+	except Exception:
+		frappe.log_error(title="Inkasakti: push notifikasi gagal")
+
+
+def notify(users, doctype, name, subject, body=None, link=None):
+	"""An alert in the bell and web push of each user. A failed alert never undoes the decision that sent it."""
 	for user in users:
 		if not user:
 			continue
@@ -52,6 +74,7 @@ def notify(users, doctype, name, subject, body=None):
 			}).insert(ignore_permissions=True)
 		except Exception:
 			frappe.log_error(title="Inkasakti: notifikasi gagal")
+		_send_push(user, subject, body, link)
 
 
 def _details(doc):
