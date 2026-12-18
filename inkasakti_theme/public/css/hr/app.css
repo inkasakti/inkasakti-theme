@@ -61,8 +61,17 @@ button, select, input { font: inherit; color: inherit; }
 .ik-hr-times strong { display: block; font-size: var(--ik-text-2xl); font-stretch: var(--ik-wide); font-variant-numeric: tabular-nums; }
 .ik-hr-times span { font-size: var(--ik-text-xs); color: var(--ik-text-muted); }
 .ik-hr-times .is-ok span { color: var(--ik-success); }
-.ik-hr-times .is-wait span { color: var(--ik-info); }
+.ik-hr-times .is-wait span, .ik-hr-times .is-info span { color: var(--ik-info); }
 .ik-hr-times .is-bad span { color: var(--ik-danger); }
+.ik-hr-entry-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ik-space-1); margin-top: 2px; }
+.ik-hr-entry-tag {
+  padding: 1px 6px; border-radius: var(--ik-radius-pill); font-size: 10px; font-weight: 700; line-height: 1.5;
+  background: var(--ik-surface); color: var(--ik-text-muted);
+}
+.ik-hr-entry-tag.is-ok { background: var(--ik-success-soft); color: var(--ik-success); }
+.ik-hr-entry-tag.is-wait, .ik-hr-entry-tag.is-info { background: var(--ik-info-soft); color: var(--ik-info); }
+.ik-hr-entry-tag.is-bad { background: var(--ik-danger-soft); color: var(--ik-danger); }
+.ik-hr-missed { color: var(--ik-danger); font-size: var(--ik-text-xs); }
 
 /* menu grid */
 .ik-hr-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--ik-space-4) var(--ik-space-2); padding: var(--ik-space-2) var(--ik-space-4) var(--ik-space-5); }
@@ -73,19 +82,19 @@ button, select, input { font: inherit; color: inherit; }
 .ik-hr-tile { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--ik-radius-md); background: var(--ik-yellow-soft); color: var(--ik-yellow-ink); }
 [data-ik-theme="dark"] .ik-hr-tile { border: 1px solid var(--ik-line); }
 
-/* bottom sheet (Lainnya) */
+/* bottom sheet dialog (Ganti password) */
 .ik-hr-sheet { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; background: var(--ik-scrim); }
 .ik-hr-sheet > div {
   width: 100%; max-width: 480px; margin: 0 auto; padding: var(--ik-space-5) var(--ik-space-4) calc(var(--ik-space-5) + env(safe-area-inset-bottom));
   border-radius: var(--ik-radius-lg) var(--ik-radius-lg) 0 0; background: var(--ik-surface);
 }
-.ik-hr-sheet button:not(.ik-hr-ghost), .ik-hr-notice {
+.ik-hr-sheet h2 { font-size: var(--ik-text-lg); margin-bottom: var(--ik-space-4); }
+.ik-hr-notice {
   display: flex; align-items: center; gap: var(--ik-space-3); width: 100%; min-height: 64px; padding: var(--ik-space-2) 0;
   border: 0; background: none; text-align: left; cursor: pointer;
 }
-.ik-hr-sheet small, .ik-hr-notice small { display: block; color: var(--ik-text-muted); font-size: var(--ik-text-xs); }
-.ik-hr-sheet button > .ik-hr-icon:last-child, .ik-hr-notice > .ik-hr-icon:last-child { margin-left: auto; color: var(--ik-text-muted); }
-.ik-hr-sheet .ik-hr-ghost { width: 100%; }
+.ik-hr-notice small { display: block; color: var(--ik-text-muted); font-size: var(--ik-text-xs); }
+.ik-hr-notice > .ik-hr-icon:last-child { margin-left: auto; color: var(--ik-text-muted); }
 .ik-hr-notice {
   width: calc(100% - 2 * var(--ik-space-4)); margin: 0 var(--ik-space-4) var(--ik-space-4); padding: var(--ik-space-3) var(--ik-space-4);
   border: 1px solid var(--ik-yellow); border-radius: var(--ik-radius-lg); background: var(--ik-surface);
@@ -146,7 +155,7 @@ button, select, input { font: inherit; color: inherit; }
 }
 .ik-hr-settings > :last-child { border-bottom: 0; color: var(--ik-danger); }
 .ik-hr-settings select { margin-left: auto; padding: var(--ik-space-1) var(--ik-space-2); border: 1px solid var(--ik-field-line); border-radius: var(--ik-radius-sm); background: var(--ik-surface); }
-.ik-hr-settings a > .ik-hr-icon:last-child { margin-left: auto; color: var(--ik-text-muted); }
+.ik-hr-settings :is(a, button) > .ik-hr-icon:last-child { margin-left: auto; color: var(--ik-text-muted); }
 .ik-hr-toggle input[type="checkbox"] {
   appearance: none; -webkit-appearance: none; position: relative; flex: none; margin: 0 0 0 auto;
   width: 44px; height: 26px; border: 1px solid var(--ik-field-line); border-radius: var(--ik-radius-pill);

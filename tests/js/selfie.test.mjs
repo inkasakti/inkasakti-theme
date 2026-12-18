@@ -102,4 +102,17 @@ test("camera sends reason and note and shows the reason picker", () => {
 	assert.match(camera, /reason: state\.reason/);
 	assert.match(camera, /note: state\.note/);
 	assert.match(camera, /ik-cam-reason/);
+	assert.match(camera, /ik-cam-late/);
+	assert.match(camera, /late_reason:/);
+	assert.match(camera, /late_note:/);
+});
+
+test("late checkout requires a reason, and a note when Lainnya is picked", () => {
+	assert.deepEqual(plain(C.LATE_CHECKOUT_REASONS), ["Lembur", "Lupa check-out", "Pekerjaan belum selesai", "Lainnya"]);
+	assert.equal(C.canSendLateCheckout({ lateCheckout: false }), true);
+	assert.equal(C.canSendLateCheckout({ lateCheckout: true }), false);
+	assert.equal(C.canSendLateCheckout({ lateCheckout: true, lateReason: "Lupa check-out" }), true);
+	assert.equal(C.canSendLateCheckout({ lateCheckout: true, lateReason: "Lainnya", lateNote: "  " }), false);
+	assert.equal(C.canSendLateCheckout({ lateCheckout: true, lateReason: "Lainnya", lateNote: "Rapat malam" }), true);
+	assert.equal(C.canSendLateCheckout({ lateCheckout: true, lateReason: "Lainnya", lateNote: "x".repeat(141) }), false);
 });

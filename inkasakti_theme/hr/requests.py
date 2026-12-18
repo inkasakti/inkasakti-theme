@@ -6,6 +6,8 @@ The documents are the HRMS ones; HRMS validation still runs. Approvers: the empl
 else the person in charge (selfie.approval.approver_for). HR roles can decide every request.
 """
 
+from contextlib import contextmanager
+
 import frappe
 from frappe.utils import cint, flt, getdate, nowdate
 
@@ -126,6 +128,51 @@ def _require(data, *keys):
 			frappe.throw(_t("Lengkapi semua isian yang wajib."))
 
 
+def _check_dates(data):
+	if data.get("from_date") and data.get("to_date") and getdate(data["to_date"]) < getdate(data["from_date"]):
+		frappe.throw(_t("Tanggal sampai tidak boleh sebelum tanggal mulai."))
+
+
+def _reimburse_defaults(company):
+	if not company:
+		return None, None
+	row = frappe.db.get_value("Company", company, ["cost_center", "default_expense_claim_payable_account"], as_dict=True) or {}
+	return row.get("cost_center"), row.get("default_expense_claim_payable_account")
+
+
+@contextmanager
+def _defer_push():
+	"""Hold PushNotification sends inside the block until it exits cleanly (and after DB commit when available)."""
+	try:
+		from frappe.push_notification import PushNotification
+	except ImportError:
+		yield
+		return
+	orig = PushNotification.send_notification_to_user
+	queued = []
+	PushNotification.send_notification_to_user = lambda self, *a, **kw: queued.append((self, a, kw))
+	try:
+		yield
+	except Exception:
+		queued.clear()
+		raise
+	finally:
+		PushNotification.send_notification_to_user = orig
+
+	def flush():
+		for self, a, kw in queued:
+			try:
+				orig(self, *a, **kw)
+			except Exception:
+				frappe.log_error(title="Inkasakti: push notifikasi gagal")
+
+	after_commit = getattr(getattr(frappe, "db", None), "after_commit", None)
+	if after_commit and hasattr(after_commit, "add"):
+		after_commit.add(flush)
+	else:
+		flush()
+
+
 @frappe.whitelist(methods=["POST"])
 def submit(kind, data):
 	"""Create a request as the signed-in employee, with normal permissions. Returns its name."""
@@ -135,6 +182,7 @@ def submit(kind, data):
 	base = {"employee": me.name, "company": company}
 	if kind == "cuti":
 		_require(data, "leave_type", "from_date", "to_date")
+		_check_dates(data)
 		doc = {"doctype": "Leave Application", **base, "leave_type": data["leave_type"], "from_date": data["from_date"], "to_date": data["to_date"],
 			"half_day": cint(data.get("half_day")), "half_day_date": data["from_date"] if cint(data.get("half_day")) else None,
 			"description": (data.get("note") or "").strip()[:500], "status": "Open", "posting_date": nowdate(), "leave_approver": _approver(me.name, "leave_approver")}
@@ -143,22 +191,32 @@ def submit(kind, data):
 		amount = flt(data["amount"])
 		if amount <= 0:
 			frappe.throw(_t("Jumlah harus lebih dari 0."))
+		cost_center, payable_account = _reimburse_defaults(company)
+		row = {"expense_date": data["expense_date"], "expense_type": data["expense_type"], "description": (data.get("note") or data["expense_type"]).strip()[:500], "amount": amount, "sanctioned_amount": amount}
+		if cost_center:
+			row["cost_center"] = cost_center
 		doc = {"doctype": "Expense Claim", **base, "posting_date": nowdate(), "approval_status": "Draft", "expense_approver": _approver(me.name, "expense_approver"),
-			"remark": (data.get("note") or "").strip()[:500],
-			"expenses": [{"expense_date": data["expense_date"], "expense_type": data["expense_type"], "description": (data.get("note") or data["expense_type"]).strip()[:500], "amount": amount, "sanctioned_amount": amount}]}
+			"remark": (data.get("note") or "").strip()[:500], "expenses": [row]}
+		if cost_center:
+			doc["cost_center"] = cost_center
+		if payable_account:
+			doc["payable_account"] = payable_account
 	elif kind == "koreksi":
 		_require(data, "reason", "from_date", "to_date", "note")
+		_check_dates(data)
 		if data["reason"] not in ATTENDANCE_REASONS:
 			frappe.throw(_t("Pilih alasan koreksi."))
 		doc = {"doctype": "Attendance Request", **base, "from_date": data["from_date"], "to_date": data["to_date"], "reason": ATTENDANCE_REASONS[data["reason"]], "explanation": data["note"].strip()[:500]}
 	elif kind == "shift":
 		_require(data, "shift_type", "from_date", "to_date")
+		_check_dates(data)
 		approver = frappe.db.get_value("Employee", me.name, "shift_request_approver")
 		if not approver:
 			frappe.throw(_t("Penyetuju tukar shift Anda belum diatur. Minta HR mengisinya di data karyawan."))
 		doc = {"doctype": "Shift Request", **base, "shift_type": data["shift_type"], "from_date": data["from_date"], "to_date": data["to_date"], "status": "Draft", "approver": approver}
 	elif kind == "pengganti":
 		_require(data, "from_date", "to_date", "note")
+		_check_dates(data)
 		leave_type = frappe.db.get_value("Leave Type", {"is_compensatory": 1}, "name")
 		if not leave_type:
 			frappe.throw(_t("Jenis cuti pengganti belum dibuat. Minta HR membuat Leave Type dengan Is Compensatory."))
@@ -260,22 +318,36 @@ def decide(kind, name, decision):
 		frappe.throw(_t("Pengajuan ini sudah diputuskan."))
 	approve = decision == "approve"
 	doc.flags.ignore_permissions = True  # can_decide() above is the permission check
-	if kind == "cuti":
-		doc.status = "Approved" if approve else "Rejected"
-		doc.submit()
-	elif kind == "reimburse":
-		doc.approval_status = "Approved" if approve else "Rejected"
-		doc.submit()
-	elif kind == "shift":
-		doc.status = "Approved" if approve else "Rejected"
-		doc.submit()
-	elif approve:
-		doc.submit()
-	else:
-		# Attendance Request and Compensatory Leave Request have no Rejected status: a refused draft is set to
-		# cancelled (docstatus 2) so it leaves the approval list and creates no attendance or leave.
-		doc.add_comment("Comment", f"Ditolak oleh {frappe.session.user}")
-		frappe.db.set_value(doc.doctype, doc.name, "docstatus", 2)
+	if kind == "reimburse" and approve:
+		cost_center, payable_account = _reimburse_defaults(doc.get("company"))
+		if not doc.get("cost_center") and cost_center:
+			doc.cost_center = cost_center
+		for row in doc.get("expenses") or []:
+			if not row.get("cost_center") and doc.get("cost_center"):
+				row.cost_center = doc.get("cost_center")
+		if not doc.get("payable_account") and not cint(doc.get("is_paid")) and payable_account:
+			doc.payable_account = payable_account
+		if not doc.get("cost_center") or any(not r.get("cost_center") for r in doc.get("expenses") or []):
+			frappe.throw(_t("Cost Center belum diatur. Minta HR/Finance mengisinya di data Company."))
+		if not doc.get("payable_account") and not cint(doc.get("is_paid")):
+			frappe.throw(_t("Akun hutang klaim biaya (Default Expense Claim Payable Account) belum diatur di data Company. Minta HR/Finance mengisinya dulu."))
+	with _defer_push():
+		if kind == "cuti":
+			doc.status = "Approved" if approve else "Rejected"
+			doc.submit()
+		elif kind == "reimburse":
+			doc.approval_status = "Approved" if approve else "Rejected"
+			doc.submit()
+		elif kind == "shift":
+			doc.status = "Approved" if approve else "Rejected"
+			doc.submit()
+		elif approve:
+			doc.submit()
+		else:
+			# Attendance Request and Compensatory Leave Request have no Rejected status: a refused draft is set to
+			# cancelled (docstatus 2) so it leaves the approval list and creates no attendance or leave.
+			doc.add_comment("Comment", f"Ditolak oleh {frappe.session.user}")
+			frappe.db.set_value(doc.doctype, doc.name, "docstatus", 2)
 	user = frappe.db.get_value("Employee", doc.employee, "user_id")
 	approval.notify([user], doc.doctype, doc.name, f"{LABEL[kind]} Anda {'disetujui' if approve else 'ditolak'}")
 	return {"name": doc.name, "status": "Disetujui" if approve else "Ditolak"}

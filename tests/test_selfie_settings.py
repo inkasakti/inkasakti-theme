@@ -68,7 +68,7 @@ class SettingsTest(unittest.TestCase):
 
 	def test_fixture_fields(self):
 		rows = {r["fieldname"]: r for r in json.loads((APP / "fixtures" / "custom_field.json").read_text())}
-		self.assertEqual(set(rows), {"ik_selfie", "ik_selfie_removed_on", "ik_source", "ik_location_status", "ik_distance_m", "ik_reason", "ik_reason_note", "ik_approver", "ik_reviewed_by", "ik_reviewed_on"})
+		self.assertEqual(set(rows), {"ik_selfie", "ik_selfie_removed_on", "ik_source", "ik_location_status", "ik_distance_m", "ik_reason", "ik_reason_note", "ik_approver", "ik_reviewed_by", "ik_reviewed_on", "ik_late_checkout_reason", "ik_late_checkout_note"})
 		self.assertEqual(rows["ik_location_status"]["options"], "\nDi area kantor\nMenunggu persetujuan\nDisetujui\nDitolak")
 		self.assertEqual((rows["ik_location_status"]["in_list_view"], rows["ik_location_status"]["in_standard_filter"]), (1, 1))
 		self.assertEqual(rows["ik_reason"]["options"], "\nPerjalanan dinas\nKerja lapangan")
@@ -100,7 +100,7 @@ class SettingsTest(unittest.TestCase):
 		self.assertIn("inkasakti_theme.selfie.retention.purge", h.scheduler_events["daily"])
 		self.assertIn({"dt": "Custom Field", "filters": [["dt", "=", "Employee Checkin"], ["fieldname", "like", "ik_%"]]}, h.fixtures)
 		self.assertEqual(h.doctype_js["Employee Checkin"], "public/js/employee_checkin.js")
-		self.assertEqual(__import__("inkasakti_theme").__version__, "3.1.0")
+		self.assertEqual(__import__("inkasakti_theme").__version__, "3.4.0")
 
 
 if __name__ == "__main__":

@@ -130,3 +130,76 @@ class TeamTest(unittest.TestCase):
 		approver = {"E-1": "boss@x", "E-2": "other@x", "E-3": "boss@x", "ME": "boss@x"}
 		r.approval.approver_for = approver.get  # E-2 reports to someone else, so their leave approver is not asked
 		self.assertEqual(sorted(r._team("boss@x", "ME")), ["E-1", "E-3"])
+
+	def test_check_dates_rejects_end_before_start(self):
+		frappe, r = load("requests")
+		r._check_dates({"from_date": "2026-12-20", "to_date": "2026-12-20"})
+		with self.assertRaises(frappe.ValidationError):
+			r._check_dates({"from_date": "2026-12-20", "to_date": "2026-12-19"})
+
+	def test_defer_push_drops_on_error_and_flushes_on_success(self):
+		import types
+
+		frappe, r = load("requests")
+		sent = []
+
+		class FakePush:
+			def __init__(self, project="hrms"): pass
+			def send_notification_to_user(self, user, *a, **kw): sent.append(user)
+
+		sys.modules["frappe.push_notification"] = types.SimpleNamespace(PushNotification=FakePush)
+		try:
+			with self.assertRaises(RuntimeError):
+				with r._defer_push():
+					FakePush().send_notification_to_user("emp@x")
+					raise RuntimeError("submit failed")
+			self.assertEqual(sent, [])
+			with r._defer_push():
+				FakePush().send_notification_to_user("emp@x")
+			self.assertEqual(sent, ["emp@x"])
+		finally:
+			sys.modules.pop("frappe.push_notification", None)
+
+	def test_decide_reimburse_fills_cost_center_and_checks_payable_account(self):
+		frappe, r = load("requests", user="boss@x", roles=("HR Manager",))
+		row = frappe_stub._dict(cost_center=None)
+		doc = frappe_stub._dict(doctype="Expense Claim", name="EXP-1", employee="HR-EMP-1", company="PT. Inkasakti", docstatus=0, cost_center=None, payable_account=None, is_paid=0, expenses=[row], flags=frappe_stub._dict())
+		doc.submit = lambda: None
+		frappe.docs[("Expense Claim", "EXP-1")] = doc
+		frappe.db.lookup = lambda dt_name, filt, fn, *a: frappe_stub._dict(cost_center="Main - IKS", default_expense_claim_payable_account=None) if dt_name == "Company" else None
+		with self.assertRaisesRegex(frappe.ValidationError, "Default Expense Claim Payable Account"):
+			r.decide("reimburse", "EXP-1", "approve")
+		self.assertEqual(doc.cost_center, "Main - IKS")
+		self.assertEqual(row.cost_center, "Main - IKS")
+
+	def test_checkin_out_tag(self):
+		frappe, m = load("month")
+		frappe.db.get_value = lambda *a, **k: 0
+		end = dt.timedelta(hours=16, minutes=30)
+		self.assertEqual(m.checkin_out_tag(frappe_stub._dict(time="2026-12-10 15:00:00"), end, {}), "Pulang cepat")
+		self.assertEqual(m.checkin_out_tag(frappe_stub._dict(time="2026-12-10 16:30:00"), end, {}), "Tepat waktu")
+		self.assertEqual(m.checkin_out_tag(frappe_stub._dict(time="2026-12-10 17:05:00"), end, {}), "Lewat jam kerja")
+
+	def test_change_password_requires_login_and_returns_csrf(self):
+		import types
+
+		frappe, api = load("api", user="Guest")
+		with self.assertRaises(frappe.PermissionError):
+			api.change_password("old", "new")
+		frappe, api = load("api", user=EMP)
+		with self.assertRaises(frappe.ValidationError):
+			api.change_password("", "new")
+		called = []
+		frappe.sessions = types.SimpleNamespace(get_csrf_token=lambda: "new-csrf")
+		user_mod = types.SimpleNamespace(update_password=lambda new_password, old_password: called.append((old_password, new_password)))
+		sys.modules["frappe.core"] = types.ModuleType("frappe.core")
+		sys.modules["frappe.core.doctype"] = types.ModuleType("frappe.core.doctype")
+		sys.modules["frappe.core.doctype.user"] = types.ModuleType("frappe.core.doctype.user")
+		sys.modules["frappe.core.doctype.user.user"] = user_mod
+		try:
+			res = api.change_password("old", "new")
+			self.assertEqual(res, {"ok": True, "csrf_token": "new-csrf"})
+			self.assertEqual(called, [("old", "new")])
+		finally:
+			for k in ("frappe.core.doctype.user.user", "frappe.core.doctype.user", "frappe.core.doctype", "frappe.core"):
+				sys.modules.pop(k, None)

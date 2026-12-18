@@ -163,6 +163,11 @@ function build() {
 			<div class="ik-cam-reasons">${C.REASONS.map((r) => `<button type="button" aria-pressed="false" data-reason="${r}">${r}</button>`).join("")}</div>
 			<textarea rows="2" maxlength="${C.NOTE_MAX}" placeholder="${T.notePlaceholder}" aria-label="Keterangan"></textarea>
 		</fieldset>
+		<fieldset class="ik-cam-reason ik-cam-late" hidden>
+			<legend></legend>
+			<div class="ik-cam-reasons">${C.LATE_CHECKOUT_REASONS.map((r) => `<button type="button" aria-pressed="false" data-late-reason="${r}">${r}</button>`).join("")}</div>
+			<textarea rows="2" maxlength="${C.NOTE_MAX}" placeholder="${T.lateCheckoutPlaceholder}" aria-label="Keterangan telat check-out"></textarea>
+		</fieldset>
 		<div class="ik-cam-actions">
 			<button type="button" class="ik-cam-shutter" hidden>Ambil foto</button>
 			<button type="button" class="ik-cam-retake" hidden>Ulangi</button>
@@ -179,8 +184,19 @@ function build() {
 			refreshSend();
 		}),
 	);
-	root.querySelector(".ik-cam-reason textarea").addEventListener("input", (e) => {
+	root.querySelector(".ik-cam-reason:not(.ik-cam-late) textarea").addEventListener("input", (e) => {
 		state.note = e.target.value;
+		refreshSend();
+	});
+	root.querySelectorAll("[data-late-reason]").forEach((b) =>
+		b.addEventListener("click", () => {
+			state.lateReason = b.dataset.lateReason;
+			root.querySelectorAll("[data-late-reason]").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+			refreshSend();
+		}),
+	);
+	root.querySelector(".ik-cam-late textarea").addEventListener("input", (e) => {
+		state.lateNote = e.target.value;
 		refreshSend();
 	});
 	root.addEventListener("keydown", (e) => e.key === "Escape" && close());
@@ -215,8 +231,11 @@ function refreshSend() {
 	const reviewing = root.dataset.mode === "review";
 	const waiting = state.office && !state.locDone; // GPS still searching
 	const z = currentZone();
-	$(".ik-cam-reason").hidden = !(reviewing && !waiting && !z.inside);
-	$(".ik-cam-send").disabled = root.dataset.mode === "busy" || (reviewing && (waiting || !C.canSend({ ...z, reason: state.reason, note: state.note })));
+	const outsideOk = C.canSend({ ...z, reason: state.reason, note: state.note });
+	const lateOk = C.canSendLateCheckout({ lateCheckout: state.lateCheckout, lateReason: state.lateReason, lateNote: state.lateNote });
+	$(".ik-cam-reason:not(.ik-cam-late)").hidden = !(reviewing && !waiting && !z.inside);
+	$(".ik-cam-late").hidden = !(reviewing && state.lateCheckout);
+	$(".ik-cam-send").disabled = root.dataset.mode === "busy" || (reviewing && (waiting || !outsideOk || !lateOk));
 }
 
 function toast(text) {
@@ -247,15 +266,16 @@ function close() {
 async function open(forceReason) {
 	if (root) return;
 	build();
-	state = { session: 0, lat: null, lng: null, manual: false, office: null, locDone: false, reason: "", note: "", forceReason: !!forceReason };
+	state = { session: 0, lat: null, lng: null, manual: false, office: null, locDone: false, reason: "", note: "", forceReason: !!forceReason, lateCheckout: false, shiftEnd: "16.30", lateReason: "", lateNote: "" };
 	status(T.loading);
 	$(".ik-cam-close").focus();
 	try {
 		const info = await post(START);
 		if (!state) return;
-		Object.assign(state, { token: info.token, action: info.next_action, office: info.office || null });
+		Object.assign(state, { token: info.token, action: info.next_action, office: info.office || null, lateCheckout: !!info.late_checkout, shiftEnd: info.shift_end || "16.30" });
 		$(".ik-cam-title").textContent = C.nextLabel(info.next_action);
 		$(".ik-cam-name").textContent = info.employee_name || "";
+		$(".ik-cam-late legend").textContent = T.lateCheckoutTitle.replace("{end}", state.shiftEnd);
 	} catch (error) {
 		status(error.server ? error.message : T.network, "err");
 		return;
@@ -440,6 +460,8 @@ async function send() {
 			longitude: state.lng,
 			reason: inside ? null : state.reason,
 			note: inside ? null : state.note,
+			late_reason: state.lateCheckout ? state.lateReason : null,
+			late_note: state.lateCheckout ? state.lateNote : null,
 		});
 		close();
 		toast(C.successMessage(result.log_type, result.status));

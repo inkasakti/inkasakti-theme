@@ -17,12 +17,9 @@ export const MENU = [
 	{ id: "kalender", label: "Kalender", icon: "calendar", to: "rekap" },
 	{ id: "koreksi", label: "Koreksi absen", icon: "fix", to: "koreksi" },
 	{ id: "shift", label: "Tukar shift", icon: "swap", to: "shift" },
-	{ id: "lainnya", label: "Lainnya", icon: "more", action: "more" },
-];
-export const MORE = [
-	{ id: "pengganti", label: "Cuti pengganti", hint: "Ganti hari kerja di hari libur", icon: "leave", to: "pengganti" },
-	{ id: "persetujuan", label: "Persetujuan", hint: "Pengajuan tim yang menunggu Anda", icon: "check", to: "persetujuan" },
-	{ id: "tim", label: "Absen tim", hint: "Siapa yang sudah masuk hari ini", icon: "user", to: "tim", manager: true },
+	{ id: "pengganti", label: "Cuti pengganti", icon: "leave", to: "pengganti" },
+	{ id: "persetujuan", label: "Persetujuan", icon: "check", to: "persetujuan" },
+	{ id: "tim", label: "Absen tim", icon: "user", to: "tim", manager: true },
 ];
 
 export const isoDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; // local date, not UTC
@@ -80,7 +77,11 @@ export const FORMS = {
 
 export function blankForm(kind) {
 	const out = {};
-	for (const f of FORMS[kind].fields) out[f.key] = f.type === "date" ? today() : f.type === "check" ? false : "";
+	for (const f of FORMS[kind].fields) {
+		if (f.type === "check") out[f.key] = false;
+		else if (f.type === "date") out[f.key] = f.key === "from_date" || f.key === "to_date" ? "" : today();
+		else out[f.key] = "";
+	}
 	return out;
 }
 
@@ -131,13 +132,20 @@ export function initials(name) {
 	return ((parts[0] || "?")[0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
 }
 
+const TAG_TONE = { Terlambat: "bad", "Pulang cepat": "wait", "Lewat jam kerja": "wait", "Tepat waktu": "ok" };
+
 // one side (masuk / pulang) of the today card
-export function entry(log) {
-	if (!log) return { time: "--.--", text: "Belum", tone: "idle" };
+export function entry(log, opts) {
+	if (!log) {
+		if (opts && opts.leave) return { time: "--.--", text: "Cuti", tone: "info", tag: opts.leave, tagTone: "info" };
+		return { time: "--.--", text: "Belum", tone: "idle", tag: "", tagTone: "" };
+	}
 	const time = clock(log.time);
-	if (log.status === PENDING) return { time, text: "Menunggu persetujuan", tone: "wait" };
-	if (log.status === REJECTED) return { time, text: "Ditolak", tone: "bad" };
-	return { time, text: "Tercatat", tone: "ok" };
+	const tag = log.tag || "";
+	const tagTone = TAG_TONE[tag] || "";
+	if (log.status === PENDING) return { time, text: "Menunggu persetujuan", tone: "wait", tag, tagTone };
+	if (log.status === REJECTED) return { time, text: "Ditolak", tone: "bad", tag: "", tagTone: "" };
+	return { time, text: "Tercatat", tone: "ok", tag, tagTone };
 }
 
 export const actionLabel = (next) => (next === "OUT" ? "Check-out" : "Check-in");

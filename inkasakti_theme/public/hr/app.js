@@ -36,7 +36,7 @@ async function upload(file, doctype, docname) {
 	if (!r.ok) throw new Error(message(await r.json().catch(() => ({}))));
 }
 
-const state = reactive({ route: C.route(location.pathname), today: null, error: "", done: null, more: false, toast: "", theme: localStorage.getItem(C.THEME_KEY) || "auto" });
+const state = reactive({ route: C.route(location.pathname), today: null, error: "", done: null, toast: "", theme: localStorage.getItem(C.THEME_KEY) || "auto" });
 const dark = window.matchMedia("(prefers-color-scheme: dark)");
 const applyTheme = () => (document.documentElement.dataset.ikTheme = C.theme(state.theme, dark.matches));
 dark.addEventListener("change", applyTheme);
@@ -46,7 +46,6 @@ const path = (name) => (name ? `${C.BASE}/${name}` : C.BASE);
 function go(name) {
 	history.pushState({}, "", path(name));
 	state.route = { name };
-	state.more = false;
 	window.scrollTo(0, 0);
 }
 window.addEventListener("popstate", () => (state.route = C.route(location.pathname)));
@@ -123,8 +122,13 @@ const Home = {
 			<p class="ik-hr-date">{{ t ? longDate : "" }}</p>
 			<p v-if="error" class="ik-hr-error" role="alert">{{ error }} <button type="button" @click="reload">Muat ulang</button></p>
 			<div class="ik-hr-times">
-				<div v-for="s in sides" :key="s.label" :class="'is-' + s.tone"><p>{{ s.label }}</p><strong>{{ s.time }}</strong><span>{{ s.text }}</span></div>
+				<div v-for="s in sides" :key="s.label" :class="'is-' + s.tone">
+					<p>{{ s.label }}</p>
+					<strong>{{ s.time }}</strong>
+					<span class="ik-hr-entry-meta"><span>{{ s.text }}</span><small v-if="s.tag" class="ik-hr-entry-tag" :class="'is-' + s.tagTone">{{ s.tag }}</small></span>
+				</div>
 			</div>
+			<p v-if="t && t.missed_checkout" class="ik-hr-missed">Belum check-out pada {{ formatDate(t.missed_checkout) }}.</p>
 			<button class="ik-hr-primary" type="button" @click="go('absen')"><Icon name="scan"/>{{ action }} sekarang</button>
 		</section>
 		<button v-if="t && t.approvals" type="button" class="ik-hr-notice" @click="go('persetujuan')">
@@ -135,34 +139,25 @@ const Home = {
 		<nav class="ik-hr-grid" aria-label="Menu">
 			<button v-for="m in menu" :key="m.id" type="button" @click="open(m)"><span class="ik-hr-tile"><Icon :name="m.icon"/></span>{{ m.label }}</button>
 		</nav>
-		<div v-if="more" class="ik-hr-sheet" @click.self="more = false">
-			<div role="dialog" aria-modal="true" aria-label="Menu lainnya">
-				<button v-for="m in moreMenu" :key="m.id" type="button" @click="go(m.to)">
-					<span class="ik-hr-tile"><Icon :name="m.icon"/></span><span><strong>{{ m.label }}</strong><small>{{ m.hint }}</small></span><Icon name="chevron"/>
-				</button>
-				<button type="button" class="ik-hr-ghost" @click="more = false">Tutup</button>
-			</div>
-		</div>
 	</div>`,
 	setup() {
 		const t = computed(() => state.today);
 		return {
-			t, go, menu: C.MENU,
-			moreMenu: computed(() => C.MORE.filter((m) => !m.manager || (t.value && t.value.is_manager))),
+			t, go,
+			formatDate: C.longDate,
+			menu: computed(() => C.MENU.filter((m) => !m.manager || (t.value && t.value.is_manager))),
 			error: computed(() => state.error),
-			more: computed({ get: () => state.more, set: (v) => (state.more = v) }),
 			initials: computed(() => C.initials(t.value && t.value.employee_name)),
 			longDate: computed(() => C.longDate(t.value && t.value.date)),
 			badge: computed(() => C.badge(t.value ? t.value.unread : 0)),
 			action: computed(() => C.actionLabel(t.value && t.value.next_action)),
 			sides: computed(() => [
-				{ label: "Masuk", ...C.entry(t.value && t.value.check_in) },
-				{ label: "Pulang", ...C.entry(t.value && t.value.check_out) },
+				{ label: "Masuk", ...C.entry(t.value && t.value.check_in, { leave: t.value && t.value.leave }) },
+				{ label: "Pulang", ...C.entry(t.value && t.value.check_out, { leave: t.value && !t.value.check_in ? t.value.leave : null }) },
 			]),
 			reload: loadToday,
 			open(m) {
 				if (m.to) return go(m.to);
-				if (m.action === "more") state.more = true;
 				if (m.action === "kasbon" && window.ik_kasbon) window.ik_kasbon.open();
 			},
 		};
@@ -184,6 +179,7 @@ const Absen = {
 			<p class="ik-hr-clock" aria-live="off">{{ now }}</p>
 			<h1>{{ action }}</h1>
 			<p>Ambil swafoto di area kantor. Di luar area, absen menunggu persetujuan atasan.</p>
+			<p v-if="lateCheckout" class="ik-hr-missed">Anda melewati jam kerja ({{ shiftEnd }}). Pilih alasan setelah mengambil swafoto.</p>
 			<button class="ik-hr-primary" type="button" @click="open"><Icon name="scan"/>Ambil swafoto</button>
 		</template>
 	</main>`,
@@ -210,6 +206,8 @@ const Absen = {
 			doneClock: computed(() => C.clock(state.done && state.done.time)),
 			longDate: computed(() => C.longDate(state.today && state.today.date)),
 			action: computed(() => C.actionLabel(state.today && state.today.next_action)),
+			lateCheckout: computed(() => Boolean(state.today && state.today.late_checkout)),
+			shiftEnd: computed(() => (state.today && state.today.shift_end) || "16.30"),
 			open: () => window.ik_selfie && window.ik_selfie.open(),
 			back() {
 				state.done = null;
@@ -236,7 +234,7 @@ const RequestPage = {
 				<label v-if="f.type === 'check'" class="ik-hr-check"><input type="checkbox" v-model="data[f.key]">{{ f.label }}</label>
 				<label v-else>{{ f.label }}<span v-if="f.optional" class="ik-hr-opt"> (boleh kosong)</span>
 					<select v-if="f.type === 'select'" v-model="data[f.key]"><option value="" disabled>Pilih</option><option v-for="o in choices(f)" :key="o" :value="o">{{ o }}</option></select>
-					<input v-else-if="f.type === 'date'" type="date" v-model="data[f.key]">
+					<input v-else-if="f.type === 'date'" type="date" v-model="data[f.key]" :min="dateMin(f)" :disabled="dateDisabled(f)" @change="onDate(f.key)">
 					<input v-else-if="f.type === 'money'" inputmode="numeric" :value="money" @input="setMoney($event, f.key)" placeholder="0">
 					<input v-else-if="f.type === 'file'" type="file" accept="image/*,application/pdf" @change="file = $event.target.files[0]">
 					<textarea v-else v-model="data[f.key]" rows="3" maxlength="500"></textarea>
@@ -266,6 +264,13 @@ const RequestPage = {
 			this.showForm = false;
 		},
 		choices(f) { return (this.opts && this.opts[f.from]) || []; },
+		dateMin(f) { return f.key === "to_date" ? this.data.from_date || null : null; },
+		dateDisabled(f) { return f.key === "to_date" && this.form.fields.some((x) => x.key === "from_date") && !this.data.from_date; },
+		onDate(key) {
+			if (key === "from_date" && (!this.data.from_date || (this.data.to_date && this.data.to_date < this.data.from_date))) {
+				this.data.to_date = "";
+			}
+		},
 		setMoney(e, key) {
 			this.data[key] = C.parseMoney(e.target.value) || "";
 			e.target.value = this.money;
@@ -280,6 +285,9 @@ const RequestPage = {
 			}
 		},
 		async send() {
+			if (this.data.from_date && this.data.to_date && this.data.to_date < this.data.from_date) {
+				return (this.error = "Tanggal sampai tidak boleh sebelum tanggal mulai.");
+			}
 			const gap = C.missing(this.kind, this.data);
 			if (gap) return (this.error = `Isi dulu: ${gap}.`);
 			this.busy = true;
@@ -566,6 +574,7 @@ const Rekap = {
 			if (x.leave) out.push(`Cuti: ${x.leave}`);
 			if (x.in) out.push(`Masuk ${C.clock(x.in)}${x.late ? " (terlambat)" : ""}${x.wait ? ", menunggu persetujuan" : ""}`);
 			if (x.out) out.push(`Pulang ${C.clock(x.out)}`);
+			else if (x.in && d < this.today) out.push("Pulang: Tidak check-out");
 			return out;
 		},
 		aria(d) { return `${C.longDate(d)}: ${this.lines(d).join(", ")}`; },
@@ -650,11 +659,26 @@ const Profil = {
 			<label><Icon name="moon"/>Mode gelap
 				<select v-model="theme"><option value="auto">Ikuti HP</option><option value="light">Mati</option><option value="dark">Nyala</option></select>
 			</label>
-			<a href="/update-password"><Icon name="lock"/>Ganti password<Icon name="chevron"/></a>
+			<button type="button" @click="openPw"><Icon name="lock"/>Ganti password<Icon name="chevron"/></button>
 			<button type="button" @click="logout"><Icon name="logout"/>Keluar</button>
 		</section>
+		<div v-if="pwOpen" class="ik-hr-sheet" @click.self="closePw" @keydown.esc="closePw">
+			<div role="dialog" aria-modal="true" aria-labelledby="ik-pw-title">
+				<h2 id="ik-pw-title">Ganti password</h2>
+				<form class="ik-hr-form" @submit.prevent="savePw" novalidate>
+					<label>Password lama<input type="password" v-model="pw.old" autocomplete="current-password" required></label>
+					<label>Password baru<input type="password" v-model="pw.next" autocomplete="new-password" required></label>
+					<label>Konfirmasi password baru<input type="password" v-model="pw.confirm" autocomplete="new-password" required></label>
+					<p v-if="pwError" class="ik-hr-error" role="alert">{{ pwError }}</p>
+					<div class="ik-hr-actions">
+						<button type="button" class="ik-hr-ghost" :disabled="pwBusy" @click="closePw">Batal</button>
+						<button type="submit" class="ik-hr-primary" :disabled="pwBusy">{{ pwBusy ? "Menyimpan..." : "Simpan" }}</button>
+					</div>
+				</form>
+			</div>
+		</div>
 	</main>`,
-	data: () => ({ p: null, error: "", pushSupported: Push.supported(), pushOn: Push.isEnabled(), pushBusy: false }),
+	data: () => ({ p: null, error: "", pushSupported: Push.supported(), pushOn: Push.isEnabled(), pushBusy: false, pwOpen: false, pwBusy: false, pwError: "", pw: { old: "", next: "", confirm: "" } }),
 	computed: {
 		initials() { return C.initials(this.p && this.p.employee_name); },
 		facts() {
@@ -697,6 +721,33 @@ const Profil = {
 				toast(e.message || "Gagal mengubah notifikasi.");
 			} finally {
 				this.pushBusy = false;
+			}
+		},
+		openPw() {
+			this.pw = { old: "", next: "", confirm: "" };
+			this.pwError = "";
+			this.pwOpen = true;
+		},
+		closePw() {
+			if (this.pwBusy) return;
+			this.pwOpen = false;
+			this.pwError = "";
+		},
+		async savePw() {
+			if (!this.pw.old || !this.pw.next || !this.pw.confirm) return (this.pwError = "Lengkapi semua kolom password.");
+			if (this.pw.next !== this.pw.confirm) return (this.pwError = "Konfirmasi password baru tidak cocok.");
+			this.pwBusy = true;
+			this.pwError = "";
+			try {
+				const res = await call("api.change_password", { old_password: this.pw.old, new_password: this.pw.next });
+				if (res && res.csrf_token) window.csrf_token = res.csrf_token;
+				this.pwOpen = false;
+				this.pw = { old: "", next: "", confirm: "" };
+				toast("Password berhasil diubah.");
+			} catch (e) {
+				this.pwError = e.message;
+			} finally {
+				this.pwBusy = false;
 			}
 		},
 		async logout() {

@@ -167,6 +167,31 @@ class ReviewTest(unittest.TestCase):
 		self.assertEqual(sent[0], ("hrms", "mgr@x", "Kasbon Budi menunggu persetujuan Anda", "Kasbon Budi menunggu persetujuan Anda", "/hrms/persetujuan"))
 		self.assertEqual(sent[1], ("hrms", "emp@x", "Kasbon Anda disetujui", "Rp2.000", "/hrms/notifikasi"))
 
+	def test_push_on_log_defers_until_after_commit(self):
+		import sys
+		import types
+
+		frappe, a = setup(checkin=pending())
+		callbacks = []
+		frappe.db.after_commit = types.SimpleNamespace(add=callbacks.append)
+		sent = []
+
+		class FakePush:
+			def __init__(self, project): pass
+			def is_enabled(self): return True
+			def send_notification_to_user(self, user, title, body, link=None, icon=None):
+				sent.append(user)
+
+		sys.modules["frappe.push_notification"] = types.SimpleNamespace(PushNotification=FakePush)
+		try:
+			a.push_on_log(frappe_stub._dict(type="Alert", for_user="emp@x", subject="Disetujui"))
+			self.assertEqual(sent, [])
+			self.assertEqual(len(callbacks), 1)
+			callbacks[0]()
+			self.assertEqual(sent, ["emp@x"])
+		finally:
+			sys.modules.pop("frappe.push_notification", None)
+
 
 if __name__ == "__main__":
 	unittest.main()

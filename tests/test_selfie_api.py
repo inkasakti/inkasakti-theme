@@ -45,6 +45,38 @@ class StartTest(unittest.TestCase):
 		self.assertEqual(setup(last_log="IN")[1].start()["next_action"], "OUT")
 		self.assertEqual(setup(last_log="OUT")[1].start()["next_action"], "IN")
 
+	def test_next_action_resets_at_midnight(self):
+		frappe, api = setup(last_log="IN")
+		seen = []
+		orig = frappe.db.lookup
+
+		def capture(doctype, filters, fieldname, as_dict, order_by):
+			if doctype == "Employee Checkin":
+				seen.append(filters)
+			return orig(doctype, filters, fieldname, as_dict, order_by)
+
+		frappe.db.lookup = capture
+		api.start()
+		self.assertEqual(seen[-1]["time"], ["between", ["2026-12-09 00:00:00", "2026-12-09 23:59:59"]])
+
+	def test_late_checkout_requires_reason_after_shift_end(self):
+		import datetime as dt
+
+		frappe, api = setup(last_log="IN")
+		frappe.clock.now = dt.datetime(2026, 12, 9, 17, 15, 0)
+		info = api.start()
+		self.assertTrue(info["late_checkout"])
+		self.assertEqual(info["shift_end"], "16.30")
+		with self.assertRaises(frappe_stub.ValidationError):
+			api.submit(info["token"], img_b64(), **IN_OFFICE)
+		with self.assertRaises(frappe_stub.ValidationError):
+			api.submit(info["token"], img_b64(), late_reason="Lainnya", late_note=" ", **IN_OFFICE)
+		# token not spent by failed validation; valid late checkout succeeds
+		api.submit(info["token"], img_b64(), late_reason="Lupa check-out", late_note="Kelupaan", **IN_OFFICE)
+		doc = [d for d in frappe_stub.FakeDoc.inserted if d.doctype == "Employee Checkin"][0]
+		self.assertEqual(doc.ik_late_checkout_reason, "Lupa check-out")
+		self.assertEqual(doc.ik_late_checkout_note, "Kelupaan")
+
 	def test_start_issues_token_120s(self):
 		frappe, api = setup()
 		r = api.start()

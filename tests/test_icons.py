@@ -40,7 +40,7 @@ class IconsTest(unittest.TestCase):
 			self.assertTrue(near(im.getpixel((w // 2, h // 2)), YELLOW, 12), f"{wh} centre")
 
 	def test_no_stray_files(self):
-		expected = {f"apple-splash-{wh}.jpg" for wh in SPLASH} | {"icon-192.png", "icon-512.png", "apple-180.png", "favicon-196.png", "manifest.webmanifest"}
+		expected = {f"apple-splash-{wh}.jpg" for wh in SPLASH} | {"icon-192.png", "icon-512.png", "apple-180.png", "favicon-196.png", "badge-96.png", "manifest.webmanifest"}
 		self.assertEqual({p.name for p in HRMS.iterdir()}, expected)
 
 

@@ -22,9 +22,12 @@
 		failed: "Absen gagal. Coba lagi.",
 		reasonTitle: "Anda di luar area kantor. Pilih alasannya:",
 		notePlaceholder: "Keterangan singkat, misalnya tujuan atau nama pelanggan",
+		lateCheckoutTitle: "Check-out melewati jam kerja ({end}). Pilih alasannya:",
+		lateCheckoutPlaceholder: "Keterangan singkat (wajib jika pilih Lainnya)",
 		pending: "Absen terkirim, menunggu persetujuan atasan",
 	};
 	const REASONS = ["Perjalanan dinas", "Kerja lapangan"];
+	const LATE_CHECKOUT_REASONS = ["Lembur", "Lupa check-out", "Pekerjaan belum selesai", "Lainnya"];
 	const NOTE_MAX = 140;
 	const PENDING = "Menunggu persetujuan";
 
@@ -57,6 +60,14 @@
 		return REASONS.includes(s.reason) && note.length > 0 && note.length <= NOTE_MAX;
 	}
 
+	function canSendLateCheckout(s) {
+		if (!s.lateCheckout) return true;
+		const note = String(s.lateNote || "").trim();
+		if (!LATE_CHECKOUT_REASONS.includes(s.lateReason)) return false;
+		if (s.lateReason === "Lainnya" && !note) return false;
+		return note.length <= NOTE_MAX;
+	}
+
 	function messageFor(error) {
 		const name = error && error.name;
 		if (name === "NotAllowedError" || name === "SecurityError") return "Izinkan akses kamera untuk situs ini di pengaturan browser, lalu coba lagi.";
@@ -77,5 +88,5 @@
 		return [];
 	}
 
-	window.ik_selfie_core = { TEXT, REASONS, NOTE_MAX, nextLabel, successMessage, messageFor, serverMessages, distance, distanceLabel, zone, locationText, canSend };
+	window.ik_selfie_core = { TEXT, REASONS, LATE_CHECKOUT_REASONS, NOTE_MAX, nextLabel, successMessage, messageFor, serverMessages, distance, distanceLabel, zone, locationText, canSend, canSendLateCheckout };
 })();

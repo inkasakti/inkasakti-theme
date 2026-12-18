@@ -57,7 +57,7 @@ def _send_push(user, subject, body=None, link=None):
 			title,
 			text,
 			link=target,
-			icon=f"{base}/assets/inkasakti_theme/hrms/favicon-196.png" if base else None,
+			icon=f"{base}/assets/inkasakti_theme/hrms/icon-192.png" if base else None,
 		)
 	except ImportError:
 		pass
@@ -66,10 +66,15 @@ def _send_push(user, subject, body=None, link=None):
 
 
 def push_on_log(doc, method=None):
-	"""Forward every Notification Log insert (except Energy Point) to FCM push."""
+	"""Forward every Notification Log insert (except Energy Point) to FCM push after commit."""
 	if doc.get("type") == "Energy Point":
 		return
-	_send_push(doc.get("for_user"), doc.get("subject"), doc.get("email_content"))
+	args = (doc.get("for_user"), doc.get("subject"), doc.get("email_content"))
+	after_commit = getattr(getattr(frappe, "db", None), "after_commit", None)
+	if after_commit and hasattr(after_commit, "add"):
+		after_commit.add(lambda: _send_push(*args))
+	else:
+		_send_push(*args)
 
 
 def notify(users, doctype, name, subject, body=None):

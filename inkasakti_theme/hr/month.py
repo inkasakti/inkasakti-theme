@@ -49,6 +49,29 @@ def checkin_late(row, fallback_start, cache):
 	return is_late(row.time, fallback_start)
 
 
+def _early_grace(shift, cache):
+	key = ("early", shift)
+	if key not in cache:
+		cache[key] = cint(frappe.db.get_value("Shift Type", shift, "early_exit_grace_period")) if shift else 0
+	return cache[key]
+
+
+def checkin_out_tag(row, fallback_end, cache):
+	"""Return 'Pulang cepat', 'Lewat jam kerja', or 'Tepat waktu' for an OUT check-in."""
+	t = get_datetime(row.time)
+	if row.get("shift_end"):
+		end_dt = get_datetime(row.shift_end)
+	elif fallback_end:
+		end_dt = t.replace(hour=0, minute=0, second=0, microsecond=0) + fallback_end
+	else:
+		return None
+	if t < end_dt - dt.timedelta(minutes=_early_grace(row.get("shift"), cache)):
+		return "Pulang cepat"
+	if t > end_dt:
+		return "Lewat jam kerja"
+	return "Tepat waktu"
+
+
 def _holidays(employee, start, end):
 	from erpnext.setup.doctype.employee.employee import get_holiday_list_for_employee
 
