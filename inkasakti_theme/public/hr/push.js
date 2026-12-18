@@ -65,7 +65,9 @@ async function ensureMessaging() {
 	const ctx = await messagingPromise;
 	if (!listenerBound) {
 		listenerBound = true;
-		ctx.mod.onMessage(ctx.messaging, (payload) => { if (currentHandler) currentHandler(payload); });
+		navigator.serviceWorker.addEventListener("message", (event) => {
+			if (event.data && event.data.type === "ik-push" && currentHandler) currentHandler(event.data);
+		});
 	}
 	return ctx;
 }
@@ -77,8 +79,9 @@ async function loadMessaging() {
 	if (!data.config || !data.vapid_public_key) throw new Error("Konfigurasi notifikasi belum lengkap.");
 
 	const v = encodeURIComponent(boot().version || "1");
-	const swUrl = `${SW_PATH}?v=${v}&config=${encodeURIComponent(JSON.stringify(data.config))}`;
+	const swUrl = `${SW_PATH}?v=${v}`;
 	const registration = await waitActive(await navigator.serviceWorker.register(swUrl, { type: "classic" }));
+	registration.update().catch(() => {});
 
 	const [{ initializeApp, getApps }, mod] = await Promise.all([
 		import(`${FIREBASE_CDN}/firebase-app.js`),

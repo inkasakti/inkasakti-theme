@@ -1,24 +1,35 @@
-/* global firebase */
-// Background FCM handler for Inkasakti HR PWA. Receives data-only payloads from the push relay.
-importScripts("https://www.gstatic.com/firebasejs/11.0.2/firebase-app-compat.js");
-importScripts("https://www.gstatic.com/firebasejs/11.0.2/firebase-messaging-compat.js");
+// Native Web Push service worker for Inkasakti HR PWA (no external importScripts on wake-up).
+self.addEventListener("install", () => {
+	self.skipWaiting();
+});
 
-const rawConfig = new URL(self.location.href).searchParams.get("config");
-if (rawConfig) {
+self.addEventListener("activate", (event) => {
+	event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener("push", (event) => {
+	let raw = {};
 	try {
-		firebase.initializeApp(JSON.parse(rawConfig));
-		firebase.messaging().onBackgroundMessage((payload) => {
-			const data = (payload && payload.data) || {};
-			self.registration.showNotification(data.title || "Notifikasi", {
-				body: data.body || "",
-				icon: data.notification_icon || "/assets/inkasakti_theme/hrms/favicon-196.png",
-				data: { url: data.click_action || "/hrms/notifikasi" },
-			});
-		});
-	} catch (err) {
-		console.error("Failed to initialize FCM service worker", err);
+		raw = event.data ? event.data.json() : {};
+	} catch (_) {
+		raw = { data: { body: event.data ? event.data.text() : "" } };
 	}
-}
+	const data = raw.data || {};
+	const notif = raw.notification || {};
+	const title = notif.title || data.title || "Notifikasi";
+	const body = notif.body || data.body || "";
+	const icon = notif.icon || data.notification_icon || "/assets/inkasakti_theme/hrms/favicon-196.png";
+	const url = data.click_action || (raw.fcmOptions && raw.fcmOptions.link) || "/hrms/notifikasi";
+
+	event.waitUntil(
+		Promise.all([
+			self.registration.showNotification(title, { body, icon, badge: icon, data: { url } }),
+			self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+				for (const client of list) client.postMessage({ type: "ik-push", data: { title, body, url } });
+			}),
+		])
+	);
+});
 
 self.addEventListener("notificationclick", (event) => {
 	event.notification.close();
@@ -27,7 +38,7 @@ self.addEventListener("notificationclick", (event) => {
 		self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
 			for (const client of list) {
 				if (client.url.startsWith(self.location.origin) && "focus" in client) {
-					client.navigate(url);
+					if ("navigate" in client) client.navigate(url);
 					return client.focus();
 				}
 			}
