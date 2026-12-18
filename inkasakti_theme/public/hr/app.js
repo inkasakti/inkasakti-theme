@@ -77,7 +77,7 @@ const Icon = { props: ["name"], template: `<span class="ik-hr-icon" v-html="svg"
 const Bar = {
 	components: { Icon },
 	props: { title: String, back: { type: Boolean, default: true } },
-	template: `<header class="ik-hr-bar"><button v-if="back" type="button" @click="home" aria-label="Kembali"><Icon name="back"/></button><h1>{{ title }}</h1></header>`,
+	template: `<header class="ik-hr-bar"><button v-if="back" type="button" @click="home" aria-label="Kembali"><Icon name="back"/></button><h1>{{ title }}</h1><slot/></header>`,
 	methods: { home: () => go("") },
 };
 
@@ -589,7 +589,9 @@ const Rekap = {
 const Notifikasi = {
 	components: { Bar },
 	template: `<main class="ik-hr-page">
-		<Bar title="Notifikasi"/>
+		<Bar title="Notifikasi">
+			<button v-if="rows && rows.length" type="button" class="ik-hr-bar-action" :disabled="clearing" @click="clearAll">Hapus semua</button>
+		</Bar>
 		<p v-if="error" class="ik-hr-error" role="alert">{{ error }}</p>
 		<p v-else-if="rows && !rows.length" class="ik-hr-empty">Belum ada notifikasi. Kabar persetujuan absen, cuti, dan kasbon muncul di sini.</p>
 		<ul v-else-if="rows" class="ik-hr-list">
@@ -597,17 +599,36 @@ const Notifikasi = {
 		</ul>
 		<p v-else class="ik-hr-empty">Memuat...</p>
 	</main>`,
-	data: () => ({ rows: null, error: "" }),
+	data: () => ({ rows: null, error: "", clearing: false }),
 	async mounted() {
 		try {
 			this.rows = await call("api.notifications");
-			if (this.rows.some((r) => !r.read)) await call("/api/method/hrms.api.mark_all_notifications_as_read", {});
+			if (this.rows.some((r) => !r.read)) {
+				await call("api.mark_notifications_read", {});
+				this.rows.forEach((r) => { r.read = 1; });
+			}
 			loadToday();
 		} catch (e) {
 			this.error = e.message;
 		}
 	},
-	methods: { when: (v) => `${C.longDate(v)}, ${C.clock(v)}` },
+	methods: {
+		when: (v) => `${C.longDate(v)}, ${C.clock(v)}`,
+		async clearAll() {
+			if (!confirm("Hapus semua notifikasi?")) return;
+			this.clearing = true;
+			try {
+				await call("api.clear_notifications", {});
+				this.rows = [];
+				loadToday();
+				toast("Semua notifikasi dihapus.");
+			} catch (e) {
+				toast(e.message || "Gagal menghapus notifikasi.");
+			} finally {
+				this.clearing = false;
+			}
+		},
+	},
 };
 
 const Profil = {

@@ -114,6 +114,8 @@ button, select, input { font: inherit; color: inherit; }
 .ik-hr-bar { display: flex; align-items: center; gap: var(--ik-space-2); margin: 0 0 var(--ik-space-4); }
 .ik-hr-bar h1 { font-size: var(--ik-text-xl); }
 .ik-hr-bar button { display: grid; place-items: center; width: 44px; height: 44px; margin-left: calc(-1 * var(--ik-space-3)); border: 0; background: none; cursor: pointer; }
+.ik-hr-bar .ik-hr-bar-action { width: auto; min-height: 44px; height: auto; margin-left: auto; padding: 0 var(--ik-space-2); color: var(--ik-danger); font-size: var(--ik-text-sm); font-weight: 600; white-space: nowrap; }
+.ik-hr-bar .ik-hr-bar-action:disabled { opacity: .5; }
 .ik-hr-page .ik-hr-card { margin: 0 0 var(--ik-space-4); box-shadow: var(--ik-shadow-1); }
 
 .ik-hr-absen { display: flex; flex-direction: column; align-items: center; gap: var(--ik-space-3); min-height: 70dvh; justify-content: center; text-align: center; }

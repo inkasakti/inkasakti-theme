@@ -23,7 +23,7 @@ self.addEventListener("push", (event) => {
 
 	event.waitUntil(
 		Promise.all([
-			self.registration.showNotification(title, { body, icon, badge: icon, data: { url } }),
+			self.registration.showNotification(title, { body, icon, badge: icon, silent: false, vibrate: [200, 100, 200], data: { url } }),
 			self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
 				for (const client of list) client.postMessage({ type: "ik-push", data: { title, body, url } });
 			}),

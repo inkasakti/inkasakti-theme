@@ -65,6 +65,24 @@ def notifications():
 	return rows
 
 
+@frappe.whitelist(methods=["POST"])
+def mark_notifications_read():
+	user = frappe.session.user
+	frappe.db.set_value("Notification Log", {"for_user": user, "read": 0}, "read", 1)
+	if frappe.db.exists("DocType", "PWA Notification"):
+		frappe.db.set_value("PWA Notification", {"to_user": user, "read": 0}, "read", 1)
+	return {"ok": True}
+
+
+@frappe.whitelist(methods=["POST"])
+def clear_notifications():
+	user = frappe.session.user
+	frappe.db.delete("Notification Log", {"for_user": user})
+	if frappe.db.exists("DocType", "PWA Notification"):
+		frappe.db.delete("PWA Notification", {"to_user": user})
+	return {"ok": True}
+
+
 @frappe.whitelist()
 def profile():
 	me = _employee()
