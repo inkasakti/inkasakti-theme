@@ -143,7 +143,7 @@ class ReviewTest(unittest.TestCase):
 		_, a = setup(user="other@inkasakti.co.id", checkin=pending())
 		self.assertFalse(a.can_review(frappe_stub._dict(pending())))
 
-	def test_notify_triggers_push_with_target_link(self):
+	def test_push_on_log_forwards_with_target_link(self):
 		import sys
 		import types
 
@@ -154,16 +154,18 @@ class ReviewTest(unittest.TestCase):
 			def __init__(self, project): self.project = project
 			def is_enabled(self): return True
 			def send_notification_to_user(self, user, title, body, link=None, icon=None):
-				sent.append((self.project, user, title, link))
+				sent.append((self.project, user, title, body, link))
 
 		sys.modules["frappe.push_notification"] = types.SimpleNamespace(PushNotification=FakePush)
 		try:
-			a.notify(["mgr@x"], "Kasbon", "KSB-1", "Kasbon Budi menunggu persetujuan Anda")
-			a.notify(["emp@x"], "Kasbon", "KSB-1", "Kasbon Anda disetujui")
+			a.push_on_log(frappe_stub._dict(type="Alert", for_user="mgr@x", subject="<b>Kasbon</b> Budi menunggu persetujuan Anda"))
+			a.push_on_log(frappe_stub._dict(type="Alert", for_user="emp@x", subject="Kasbon Anda disetujui", email_content="<i>Rp2.000</i>"))
+			a.push_on_log(frappe_stub._dict(type="Energy Point", for_user="emp@x", subject="skip"))
 		finally:
 			sys.modules.pop("frappe.push_notification", None)
-		self.assertEqual(sent[0], ("hrms", "mgr@x", "Kasbon Budi menunggu persetujuan Anda", "/hrms/persetujuan"))
-		self.assertEqual(sent[1], ("hrms", "emp@x", "Kasbon Anda disetujui", "/hrms/notifikasi"))
+		self.assertEqual(len(sent), 2)
+		self.assertEqual(sent[0], ("hrms", "mgr@x", "Kasbon Budi menunggu persetujuan Anda", "Kasbon Budi menunggu persetujuan Anda", "/hrms/persetujuan"))
+		self.assertEqual(sent[1], ("hrms", "emp@x", "Kasbon Anda disetujui", "Rp2.000", "/hrms/notifikasi"))
 
 
 if __name__ == "__main__":

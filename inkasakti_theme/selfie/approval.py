@@ -1,5 +1,7 @@
 """Approval of camera check-ins taken outside the office radius."""
 
+import re
+
 import frappe
 from frappe.utils import escape_html, now_datetime
 
@@ -35,19 +37,25 @@ def may_decide(employee, approvers, user=None):
 	return user == "Administrator" or user in approvers or bool(HR_ROLES & set(frappe.get_roles(user)))
 
 
+def _plain(html):
+	return re.sub(r"<[^>]+>", "", html or "").strip()
+
+
 def _send_push(user, subject, body=None, link=None):
 	try:
 		from frappe.push_notification import PushNotification
 
 		push = PushNotification("hrms")
-		if not push.is_enabled():
+		if not user or not push.is_enabled():
 			return
-		target = link or ("/hrms/persetujuan" if "menunggu persetujuan" in (subject or "").lower() else "/hrms/notifikasi")
+		title = _plain(subject) or "Notifikasi"
+		text = _plain(body) or title
+		target = link or ("/hrms/persetujuan" if "menunggu persetujuan" in title.lower() else "/hrms/notifikasi")
 		base = frappe.utils.get_url() if hasattr(frappe, "utils") and hasattr(frappe.utils, "get_url") else ""
 		push.send_notification_to_user(
 			user,
-			subject,
-			body or subject,
+			title,
+			text,
 			link=target,
 			icon=f"{base}/assets/inkasakti_theme/hrms/favicon-196.png" if base else None,
 		)
@@ -57,8 +65,15 @@ def _send_push(user, subject, body=None, link=None):
 		frappe.log_error(title="Inkasakti: push notifikasi gagal")
 
 
-def notify(users, doctype, name, subject, body=None, link=None):
-	"""An alert in the bell and web push of each user. A failed alert never undoes the decision that sent it."""
+def push_on_log(doc, method=None):
+	"""Forward every Notification Log insert (except Energy Point) to FCM push."""
+	if doc.get("type") == "Energy Point":
+		return
+	_send_push(doc.get("for_user"), doc.get("subject"), doc.get("email_content"))
+
+
+def notify(users, doctype, name, subject, body=None):
+	"""An alert in the bell (and web push via Notification Log hook) of each user. A failed alert never undoes the decision."""
 	for user in users:
 		if not user:
 			continue
@@ -74,7 +89,6 @@ def notify(users, doctype, name, subject, body=None, link=None):
 			}).insert(ignore_permissions=True)
 		except Exception:
 			frappe.log_error(title="Inkasakti: notifikasi gagal")
-		_send_push(user, subject, body, link)
 
 
 def _details(doc):

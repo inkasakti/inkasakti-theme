@@ -32,6 +32,7 @@ doc_events = {
 	# Pesanan custom: spesifikasi di docs/superpowers/specs/2026-12-17-produk-custom-design.md
 	"Sales Order": {"before_submit": "inkasakti_theme.custom_order.orders.validate_perjanjian"},
 	"Employee Checkin": {"validate": "inkasakti_theme.selfie.rules.validate"},
+	"Notification Log": {"after_insert": "inkasakti_theme.selfie.approval.push_on_log"},
 	# Kasbon (doctype Kasbon): installments paid when the salary slip deducting them is submitted
 	"Salary Slip": {"on_submit": "inkasakti_theme.kasbon.payroll.on_submit", "on_cancel": "inkasakti_theme.kasbon.payroll.on_cancel"},
 }
