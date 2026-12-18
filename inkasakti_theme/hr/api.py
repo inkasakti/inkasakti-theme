@@ -6,7 +6,7 @@ import frappe
 from frappe.utils import getdate, nowdate
 
 from inkasakti_theme.hr import month, requests
-from inkasakti_theme.selfie.api import _employee, _next_action, _shift_end, late_checkout_info
+from inkasakti_theme.selfie.api import _employee, _next_action, _shift_end, break_slots, late_checkout_info
 
 PROFILE = ["name", "employee_name", "designation", "department", "company", "date_of_joining", "cell_number", "company_email", "image", "reports_to"]
 
@@ -22,7 +22,7 @@ def today():
 	emp = frappe.db.get_value("Employee", me.name, ["designation", "image"], as_dict=True) or {}
 	logs = frappe.get_all(
 		"Employee Checkin",
-		filters={"employee": me.name, "time": ["between", [f"{day} 00:00:00", f"{day} 23:59:59"]]},
+		filters={"employee": me.name, "ik_break_event": ["is", "not set"], "time": ["between", [f"{day} 00:00:00", f"{day} 23:59:59"]]},
 		fields=["log_type", "time", "shift", "shift_start", "shift_end", "ik_location_status", "ik_late_checkout_reason"],
 		order_by="time asc",
 	)
@@ -40,7 +40,7 @@ def today():
 	late_out, shift_end_label = late_checkout_info(me.name) if next_action == "OUT" else (False, None)
 	prev = frappe.db.get_value(
 		"Employee Checkin",
-		{"employee": me.name, "time": ["<", f"{day} 00:00:00"]},
+		{"employee": me.name, "ik_break_event": ["is", "not set"], "time": ["<", f"{day} 00:00:00"]},
 		["log_type", "time"],
 		as_dict=True,
 		order_by="time desc",
@@ -58,6 +58,7 @@ def today():
 		"employee_name": me.employee_name,
 		"designation": emp.get("designation"),
 		"image": emp.get("image"),
+		"breaks": break_slots(me.name, frappe.utils.now_datetime()),
 		"check_in": pick(first_in, in_tag),
 		"check_out": pick(last_out, out_tag),
 		"leave": leave,

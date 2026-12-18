@@ -29,6 +29,34 @@ def setup(last_log=None, employee=EMP, user=USER):
 	return frappe, api
 
 
+class LunchTest(unittest.TestCase):
+	def test_half_day_and_timed_permits_cover_only_the_matching_checkpoint(self):
+		from datetime import timedelta
+		_, api = setup()
+		permit = frappe_stub._dict(kind="Izin Setengah Hari", session_part="Pagi")
+		self.assertTrue(api._covers_break(permit, 12, "Pagi"))
+		self.assertFalse(api._covers_break(permit, 13, "Sore"))
+		permit.update(kind="Izin di Tengah Jam Kerja", start_time=timedelta(hours=11), end_time="13:00:00")
+		self.assertTrue(api._covers_break(permit, 12, "Pagi"))
+		self.assertFalse(api._covers_break(permit, 13, "Sore"))
+		permit.kind = "Lupa Absen"
+		self.assertFalse(api._covers_break(permit, 12, "Pagi"))
+		permit.missed_session = "Kembali bekerja"
+		self.assertTrue(api._covers_break(permit, 13, "Sore"))
+
+	def test_break_selfie_skips_auto_attendance(self):
+		from unittest.mock import patch
+		frappe, api = setup(last_log="IN")
+		token = api.start()["token"]
+		with patch.object(api, "break_slots", return_value=[{"event": api.BREAK_START, "available": True}]):
+			result = api.submit(token, img_b64(), break_event=api.BREAK_START, **IN_OFFICE)
+		self.assertEqual(result["log_type"], "OUT")
+		doc = next(d for d in frappe_stub.FakeDoc.inserted if d.name == result["name"])
+		self.assertEqual(doc.skip_auto_attendance, 1)
+		self.assertEqual(doc.ik_break_event, api.BREAK_START)
+		self.assertTrue(doc.ik_break_slot_key)
+
+
 class StartTest(unittest.TestCase):
 	def test_start_requires_login(self):
 		_, api = setup(user="Guest")

@@ -263,17 +263,17 @@ function close() {
 	root = null;
 }
 
-async function open(forceReason) {
+async function open(forceReason, breakEvent = null) {
 	if (root) return;
 	build();
-	state = { session: 0, lat: null, lng: null, manual: false, office: null, locDone: false, reason: "", note: "", forceReason: !!forceReason, lateCheckout: false, shiftEnd: "16.30", lateReason: "", lateNote: "" };
+	state = { session: 0, lat: null, lng: null, manual: false, office: null, locDone: false, reason: "", note: "", breakEvent, forceReason: !!forceReason, lateCheckout: false, shiftEnd: "16.30", lateReason: "", lateNote: "" };
 	status(T.loading);
 	$(".ik-cam-close").focus();
 	try {
 		const info = await post(START);
 		if (!state) return;
-		Object.assign(state, { token: info.token, action: info.next_action, office: info.office || null, lateCheckout: !!info.late_checkout, shiftEnd: info.shift_end || "16.30" });
-		$(".ik-cam-title").textContent = C.nextLabel(info.next_action);
+		Object.assign(state, { token: info.token, action: info.next_action, office: info.office || null, lateCheckout: !breakEvent && !!info.late_checkout, shiftEnd: info.shift_end || "16.30" });
+		$(".ik-cam-title").textContent = breakEvent || C.nextLabel(info.next_action);
 		$(".ik-cam-name").textContent = info.employee_name || "";
 		$(".ik-cam-late legend").textContent = T.lateCheckoutTitle.replace("{end}", state.shiftEnd);
 	} catch (error) {
@@ -455,6 +455,7 @@ async function send() {
 		const inside = currentZone().inside;
 		const result = await post(SUBMIT, {
 			token: state.token,
+			break_event: state.breakEvent,
 			image,
 			latitude: state.lat,
 			longitude: state.lng,
@@ -464,15 +465,16 @@ async function send() {
 			late_note: state.lateCheckout ? state.lateNote : null,
 		});
 		close();
-		toast(C.successMessage(result.log_type, result.status));
+		toast(result.break_event ? result.break_event + " \u00b7 " + result.status : C.successMessage(result.log_type, result.status));
 		window.dispatchEvent(new CustomEvent("ik-selfie-done", { detail: result })); // HR v2 shows its success screen
 	} catch (error) {
 		// the token is single-use: start over so the next attempt gets a fresh one
 		const message = error.server ? error.message : T.network;
 		// the server measured the distance and found us outside: ask for the reason this time
 		const outside = /di luar area kantor/i.test(message);
+		const breakEvent = state && state.breakEvent;
 		close();
-		await open(outside);
+		await open(outside, breakEvent);
 		if (state) status(message, "err");
 	}
 }
