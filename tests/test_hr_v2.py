@@ -33,7 +33,7 @@ class ShellTest(unittest.TestCase):
 		app = (PUBLIC / "hr/app.js").read_text(encoding="utf-8")
 		self.assertEqual(sorted(re.findall(r'from "\./(\w+)\.js"', app)), sorted(self.shell.MODULES))
 		self.assertLess(html.index("selfie_core.js"), html.index("hr/app.js"))
-		for path in ("hr/app.js", "hr/core.js", "hr/icons.js", "css/hr/app.css", "vendor/vue/vue.esm-browser.prod.js"):
+		for path in ("hr/app.js", "hr/core.js", "hr/icons.js", "hr/push.js", "hr/push-sw.js", "css/hr/app.css", "vendor/vue/vue.esm-browser.prod.js"):
 			self.assertTrue((PUBLIC / path).exists(), path)
 
 	def test_no_switch_and_no_role_fixture(self):
@@ -41,6 +41,14 @@ class ShellTest(unittest.TestCase):
 		d = json.loads((root / "inkasakti_theme/doctype/inkasakti_hr_settings/inkasakti_hr_settings.json").read_text(encoding="utf-8"))
 		self.assertNotIn("hr_v2_for", {f["fieldname"] for f in d["fields"]})
 		self.assertFalse((root / "fixtures/role.json").exists())
+
+	def test_push_relay_url(self):
+		frappe = self.shell.frappe
+		frappe.db = type("DB", (), {"get_single_value": staticmethod(lambda dt, f: 0)})()
+		frappe.conf = {"push_relay_server_url": "https://erp.inkasakti.co.id/"}
+		self.assertEqual(self.shell.push_relay_url(), "")
+		frappe.db = type("DB", (), {"get_single_value": staticmethod(lambda dt, f: 1)})()
+		self.assertEqual(self.shell.push_relay_url(), "https://erp.inkasakti.co.id")
 
 
 class InjectV2Test(unittest.TestCase):

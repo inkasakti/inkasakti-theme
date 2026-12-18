@@ -19,9 +19,9 @@ def signed_in(user):
 	return user not in (None, "", "Guest")
 
 
-# app.js imports these as ./core.js and ./icons.js; /assets is cached for a year, so the import map pins each to the
-# release. Without it a phone keeps the old helpers next to a new app.js and shows a blank screen.
-MODULES = ("core", "icons")
+# app.js imports these as ./core.js, ./icons.js and ./push.js; /assets is cached for a year, so the import map pins each
+# to the release. Without it a phone keeps the old helpers next to a new app.js and shows a blank screen.
+MODULES = ("core", "icons", "push")
 
 
 def imports():
@@ -55,8 +55,22 @@ def render(boot):
 </head><body><div id="app"></div></body></html>"""
 
 
+def push_relay_url():
+	try:
+		if not frappe.db.get_single_value("Push Notification Settings", "enable_push_notification_relay"):
+			return ""
+		return str((getattr(frappe, "conf", None) or {}).get("push_relay_server_url") or "").rstrip("/")
+	except Exception:
+		return ""
+
+
 def page_for(request):
 	user = frappe.session.user
 	if not signed_in(user):
 		return None
-	return render({"user": user, "csrf_token": frappe.sessions.get_csrf_token(), "version": V})
+	return render({
+		"user": user,
+		"csrf_token": frappe.sessions.get_csrf_token(),
+		"version": V,
+		"push_relay_url": push_relay_url(),
+	})

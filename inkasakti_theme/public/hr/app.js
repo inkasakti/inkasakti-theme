@@ -4,6 +4,7 @@
 import { createApp, reactive, computed, onMounted, onUnmounted } from "vue";
 import * as C from "./core.js";
 import { ICONS } from "./icons.js";
+import * as Push from "./push.js";
 
 const M = "/api/method/inkasakti_theme.hr.";
 
@@ -622,6 +623,9 @@ const Profil = {
 			<template v-for="f in facts" :key="f[0]"><dt>{{ f[0] }}</dt><dd>{{ f[1] || "-" }}</dd></template>
 		</dl>
 		<section class="ik-hr-card ik-hr-settings">
+			<label class="ik-hr-toggle"><Icon name="bell"/>Notifikasi
+				<input type="checkbox" role="switch" :checked="pushOn" :disabled="pushBusy || !pushSupported" :aria-label="pushOn ? 'Matikan notifikasi' : 'Aktifkan notifikasi'" @change="togglePush">
+			</label>
 			<label><Icon name="moon"/>Mode gelap
 				<select v-model="theme"><option value="auto">Ikuti HP</option><option value="light">Mati</option><option value="dark">Nyala</option></select>
 			</label>
@@ -629,7 +633,7 @@ const Profil = {
 			<button type="button" @click="logout"><Icon name="logout"/>Keluar</button>
 		</section>
 	</main>`,
-	data: () => ({ p: null, error: "" }),
+	data: () => ({ p: null, error: "", pushSupported: Push.supported(), pushOn: Push.isEnabled(), pushBusy: false }),
 	computed: {
 		initials() { return C.initials(this.p && this.p.employee_name); },
 		facts() {
@@ -653,7 +657,29 @@ const Profil = {
 		}
 	},
 	methods: {
+		async togglePush(event) {
+			const want = event.target.checked;
+			this.pushBusy = true;
+			try {
+				if (want) {
+					const ok = await Push.enable();
+					this.pushOn = Boolean(ok);
+					event.target.checked = this.pushOn;
+					if (ok) toast("Notifikasi aktif.");
+				} else {
+					await Push.disable();
+					this.pushOn = false;
+					toast("Notifikasi dimatikan.");
+				}
+			} catch (e) {
+				event.target.checked = this.pushOn;
+				toast(e.message || "Gagal mengubah notifikasi.");
+			} finally {
+				this.pushBusy = false;
+			}
+		},
 		async logout() {
+			await Push.disable().catch(() => {});
 			await call("/api/method/logout", {}).catch(() => {});
 			location.href = C.BASE;
 		},
@@ -681,6 +707,12 @@ const App = {
 	</nav>`,
 	setup() {
 		loadToday();
+		Push.init((payload) => {
+			const d = (payload && payload.data) || {};
+			const text = [d.title, d.body].filter(Boolean).join(": ");
+			if (text) toast(text);
+			loadToday();
+		});
 		const name = computed(() => state.route.name);
 		return {
 			tabs: TABS, go, name, href: path,
