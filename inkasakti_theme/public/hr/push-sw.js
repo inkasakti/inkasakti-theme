@@ -18,7 +18,7 @@ self.addEventListener("push", (event) => {
 	const notif = raw.notification || {};
 	const title = notif.title || data.title || "Notifikasi";
 	const body = notif.body || data.body || "";
-	const icon = notif.icon || data.notification_icon || "/assets/inkasakti_theme/hrms/favicon-196.png";
+	const icon = notif.icon || data.notification_icon || "/assets/inkasakti_theme/hrms/icon-192.png";
 	const url = data.click_action || (raw.fcmOptions && raw.fcmOptions.link) || "/hrms/notifikasi";
 
 	event.waitUntil(

@@ -34,6 +34,17 @@ def brand_hr(html):
 	return re.sub(r'(rel="manifest" href=")[^"]*', rf"\g<1>{own}/manifest.webmanifest?v={V}", html)
 
 
+def _serve_push_sw(response):
+	from pathlib import Path
+
+	path = Path(__file__).resolve().parent / "public" / "hr" / "push-sw.js"
+	response.status_code = 200
+	response.mimetype = "application/javascript"
+	response.set_data(path.read_bytes())
+	response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+	response.headers["Service-Worker-Allowed"] = "/hrms"
+
+
 def _serve_v2(response, request):
 	"""Swap in the HR app (inkasakti_theme/hr) for a signed-in user. Never breaks /hrms."""
 	try:
@@ -49,6 +60,9 @@ def _serve_v2(response, request):
 
 def after_request(response=None, request=None):
 	try:
+		if request.path == "/hrms/push-sw.js":
+			_serve_push_sw(response)
+			return
 		app = request.path.strip("/").split("/")[0]
 		if app not in APPS:
 			return

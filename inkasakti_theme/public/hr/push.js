@@ -3,7 +3,9 @@ export const PROJECT = "hrms";
 export const TOKEN_KEY = "firebase_token_hrms";
 
 const FIREBASE_CDN = "https://www.gstatic.com/firebasejs/11.0.2";
-const SW_PATH = "/assets/inkasakti_theme/hr/push-sw.js";
+const SW_PATH = "/hrms/push-sw.js";
+const SW_SCOPE = "/hrms";
+const ICON_PATH = "/assets/inkasakti_theme/hrms/icon-192.png";
 
 let messagingPromise = null;
 let listenerBound = false;
@@ -43,6 +45,14 @@ export async function enable() {
 	const res = await callFrappe("subscribe", token);
 	if (!res.ok) throw new Error("Gagal mendaftarkan notifikasi ke server.");
 	localStorage.setItem(TOKEN_KEY, token);
+	await registration.showNotification("Notifikasi aktif", {
+		body: "Notifikasi Inkasakti HR siap muncul di sini.",
+		icon: ICON_PATH,
+		badge: ICON_PATH,
+		silent: false,
+		vibrate: [200, 100, 200],
+		data: { url: "/hrms/notifikasi" },
+	}).catch(() => {});
 	return true;
 }
 
@@ -78,9 +88,13 @@ async function loadMessaging() {
 	const data = await cfgRes.json();
 	if (!data.config || !data.vapid_public_key) throw new Error("Konfigurasi notifikasi belum lengkap.");
 
-	const v = encodeURIComponent(boot().version || "1");
-	const swUrl = `${SW_PATH}?v=${v}`;
-	const registration = await waitActive(await navigator.serviceWorker.register(swUrl, { type: "classic" }));
+	const regs = await navigator.serviceWorker.getRegistrations();
+	for (const r of regs) {
+		const url = (r.active || r.installing || r.waiting || {}).scriptURL || "";
+		if (url.includes("/assets/inkasakti_theme/hr/push-sw.js")) await r.unregister().catch(() => {});
+	}
+
+	const registration = await waitActive(await navigator.serviceWorker.register(SW_PATH, { type: "classic", scope: SW_SCOPE }));
 	registration.update().catch(() => {});
 
 	const [{ initializeApp, getApps }, mod] = await Promise.all([
