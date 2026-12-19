@@ -19,7 +19,7 @@ const QUOTE_DEBOUNCE_MS = 300;
 const EMPTY_FORM = {
   kategori: "Sofa", model: "", bahan: "", warna: "",
   sets: "", tunggal: 0, lebar: "", laci: 0, kolam: false, bongkar_pasang: false, qty: 1,
-  kain: "", twin: false, dipan: "", sandaran_kayu: false, kancing: false, single_bed_knitting: false, item: "", kelas: "",
+  kain: "", twin: false, dipan: "", sandaran_kayu: false, kancing: false, single_bed_knitting: false, item: "",
 };
 
 const errorText = (error, fallback) => getServerMessage(error) || fallback;
@@ -88,7 +88,11 @@ const CustomOrderPage = () => {
     if (quotes.length !== specs.length) return;
     setLines((prev) => [
       ...prev,
-      ...quotes.map((quote, i) => ({ id: genOfflineId(), name: quote.nama, spec: specs[i], qty: specs[i].qty, quote })),
+      ...quotes.map((quote, i) => {
+        // Dipan menyimpan springbed pasangannya (untuk produksi); server menghitung ulang dari spec.
+        const spec = specs[i].kategori === "Dipan Springbed" ? { ...specs[i], springbed: quotes[0].item_code } : specs[i];
+        return { id: genOfflineId(), name: quote.nama, spec, qty: spec.qty, quote };
+      }),
     ]);
   };
 

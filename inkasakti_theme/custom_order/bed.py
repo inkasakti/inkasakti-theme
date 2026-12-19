@@ -89,12 +89,6 @@ def catalog_kasur(cfg):
 	return {"kategori": "Kasur", "aktif": True, "kelas": kelas}
 
 
-def _text(value, label):
-	if not isinstance(value, str) or not value:
-		frappe.throw(_("{0} harus berupa teks.").format(label))
-	return value
-
-
 def compute(spec, cfg):
 	"""Hitung harga Springbed/Dipan Springbed/Kasur; kunci spec tak dikenal diabaikan."""
 	api = _api()
@@ -120,7 +114,7 @@ def _springbed(spec, cfg):
 	api = _api()
 	kain, twin = spec.get("kain"), bool(spec.get("twin"))
 	width = api._width(spec.get("lebar"))
-	if kain not in cfg.springbed_kain:
+	if not isinstance(kain, str) or kain not in cfg.springbed_kain:
 		frappe.throw(_("Jenis kain {0} tidak tersedia.").format(kain))
 	rows = _sizes(cfg, twin)
 	if not rows:
@@ -133,7 +127,7 @@ def _springbed(spec, cfg):
 	quote = rules.size_quote(by_size, width, f"Springbed {kain}" + " Twin" * twin, prorata=not twin)
 	base, factor = quote.base_size, rules.size_base(width, list(by_size))[1]
 	item_code = next(i for i, w in rows if w == base)
-	ukuran = f"{base if factor == 1 else width:g} cm" + " Twin" * twin
+	ukuran = f"{width:g} cm" + " Twin" * twin
 	dasar = {"kain": kain, "lebar": width, "twin": twin}
 	return quote, item_code, factor, {"dasar": dasar, "konfigurasi": f"Kain {kain}", "tambahan": "", "ukuran": ukuran}, f"Springbed {kain} {ukuran}"
 
@@ -154,10 +148,10 @@ def _dipan(spec, cfg):
 	if any(i == springbed and t for i, _w, t in cfg.springbed_ukuran):
 		frappe.throw(_("Dipan springbed tidak tersedia untuk Twin."))
 	sizes = _dipan_sizes(model["item_code"])
-	pl = cfg.price_list_dipan_springbed
-	prices = api._prices([pl], list(sizes.values()))
 	if not sizes:
 		frappe.throw(_("Model {0} tidak punya ukuran.").format(model["item_name"]))
+	pl = cfg.price_list_dipan_springbed
+	prices = api._prices([pl], list(sizes.values()))
 	wanted = [(cfg.item_laci, laci, f"Laci × {laci}"), (cfg.item_kolam, flags["kolam"], "Kolam"), (cfg.item_sandaran_kayu, flags["sandaran_kayu"], "Sandaran kayu"),
 		(cfg.item_kancing, flags["kancing"], "Kancing"), (cfg.item_single_bed_knitting, flags["single_bed_knitting"], "Single Bed Knitting")]
 	extra = _extra_prices(cfg)
@@ -185,4 +179,4 @@ def _kasur(spec, cfg):
 	if not price:
 		frappe.throw(_("Kasur {0} belum memiliki harga.").format(name))
 	out = {"dasar": {"item": item}, "konfigurasi": kelas, "tambahan": "", "ukuran": ukuran}
-	return rules.aksesori_quote(price, name), item, 1, out, f"{name} {ukuran}"
+	return rules.aksesori_quote(price, name), item, 1, out, f"Kasur {kelas} {ukuran} ({item})"

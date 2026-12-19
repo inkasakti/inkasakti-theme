@@ -1,7 +1,7 @@
 // Util halaman Custom di terminal (terminal/posapp/src/utils/customOrder.js). Harga tidak dihitung di klien.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseSets, bahanTabs, cartLineFromQuote, splitCart, dpMinimum, quotationOf, appendCustomLine, canMerge, isNamedCustomer, cartCustomerAction, specsFromForm, kainAvailable } from "../../terminal/posapp/src/utils/customOrder.js";
+import { parseSets, bahanTabs, cartLineFromQuote, splitCart, dpMinimum, quotationOf, appendCustomLine, canMerge, isNamedCustomer, cartCustomerAction, specsFromForm, kainAvailable, dipanAvailable } from "../../terminal/posapp/src/utils/customOrder.js";
 
 test("parseSets splits sets into seat counts", () => {
 	assert.deepEqual(parseSets("221 211"), [[2, 2, 1], [2, 1, 1]]);
@@ -141,6 +141,22 @@ test("specsFromForm springbed + dipan", () => {
 	assert.equal(specs[1].qty, 2);
 	assert.equal(specs[1].laci, 1);
 	assert.equal(specs[1].springbed, "");
+});
+
+const SB_CATALOG = { ukuran: [90, 120, 200], ukuran_twin: [90, 120], dipan: [{ item_code: "CS-DIPAN-SB-CONFY", ukuran: [120] }, { item_code: "CS-DIPAN-SB-STANDAR", ukuran: [90, 120] }] };
+
+test("dipanAvailable by base size", () => {
+	const [confy, standar] = SB_CATALOG.dipan;
+	assert.equal(dipanAvailable(confy, SB_CATALOG, "90"), false);
+	assert.equal(dipanAvailable(confy, SB_CATALOG, "100"), true);
+	assert.equal(dipanAvailable(standar, SB_CATALOG, "90"), true);
+	assert.equal(dipanAvailable(confy, SB_CATALOG, ""), true);
+	assert.equal(dipanAvailable(confy, SB_CATALOG, "250"), false);
+});
+
+test("specsFromForm drops dipan unpriced for width", () => {
+	assert.equal(specsFromForm({ ...SB_FORM, dipan: "CS-DIPAN-SB-CONFY", lebar: "90" }, SB_CATALOG).specs.length, 1);
+	assert.equal(specsFromForm({ ...SB_FORM, dipan: "CS-DIPAN-SB-CONFY", lebar: "120" }, SB_CATALOG).specs.length, 2);
 });
 
 test("specsFromForm twin drops dipan", () => {

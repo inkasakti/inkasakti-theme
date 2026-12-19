@@ -108,12 +108,13 @@ const sofaDipanSpecs = (form, catalog) => {
   }
 };
 
-const springbedSpecs = (form) => {
+const springbedSpecs = (form, catalog) => {
   const lebar = Number(form.lebar);
   if (!form.kain || !(lebar > 0)) return { specs: [] };
   const qty = qtyOf(form);
   const specs = [{ kategori: "Springbed", kain: form.kain, lebar, twin: !!form.twin, qty }];
-  if (form.dipan && !form.twin) {
+  const dipan = catalog?.dipan?.find((d) => d.item_code === form.dipan);
+  if (form.dipan && !form.twin && (!dipan || dipanAvailable(dipan, catalog, lebar))) {
     specs.push({
       kategori: "Dipan Springbed", model: form.dipan, lebar, qty,
       laci: Number(form.laci) || 0, kolam: !!form.kolam, sandaran_kayu: !!form.sandaran_kayu,
@@ -125,16 +126,28 @@ const springbedSpecs = (form) => {
 
 // Form -> spec untuk server (0-2 spec). Harga tidak dihitung di sini.
 export const specsFromForm = (form, catalog) => {
-  if (form.kategori === "Springbed") return springbedSpecs(form);
+  if (form.kategori === "Springbed") return springbedSpecs(form, catalog);
   if (form.kategori === "Kasur") return { specs: form.item ? [{ kategori: "Kasur", item: form.item, qty: qtyOf(form) }] : [] };
   return sofaDipanSpecs(form, catalog);
 };
 
-// Hanya untuk mengaktifkan/menonaktifkan tab kain (tampilan): ukuran baku terkecil >= lebar; di atas maksimum non-twin memakai maksimum, twin tidak valid. Server tetap penentu harga.
+// Hanya untuk tampilan: ukuran baku terkecil >= lebar; di atas maksimum non-twin memakai maksimum, twin tidak valid. Server tetap penentu harga.
+const baseSize = (catalog, lebar, twin) => {
+  const sizes = twin ? catalog.ukuran_twin : catalog.ukuran;
+  return sizes.find((s) => s >= lebar) ?? (twin ? null : sizes[sizes.length - 1]);
+};
+
 export const kainAvailable = (kain, catalog, lebar, twin) => {
   const width = Number(lebar);
   if (!(width > 0)) return true;
-  const sizes = twin ? catalog.ukuran_twin : catalog.ukuran;
-  const base = sizes.find((s) => s >= width) ?? (twin ? null : sizes[sizes.length - 1]);
+  const base = baseSize(catalog, width, twin);
   return base != null && (twin ? kain.ukuran_twin : kain.ukuran).includes(base);
+};
+
+// Dipan tanpa harga untuk ukuran dasar lebar ini nonaktif (non-twin).
+export const dipanAvailable = (dipan, catalog, lebar) => {
+  const width = Number(lebar);
+  if (!(width > 0)) return true;
+  const base = baseSize(catalog, width, false);
+  return base != null && dipan.ukuran.includes(base);
 };

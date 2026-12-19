@@ -1,11 +1,13 @@
 import { NumberField, CheckboxField } from "../common";
-import { kainAvailable } from "../../utils/customOrder";
+import { kainAvailable, dipanAvailable } from "../../utils/customOrder";
 import { useTranslation } from "../../translation";
 
 // Springbed: lebar/twin, kain, dipan opsional + tambahannya. Yang tak berharga untuk lebar ini nonaktif (aria-disabled).
 const SpringbedForm = ({ catalog, form, set }) => {
   const { __ } = useTranslation();
   const dipan = catalog.dipan.find((d) => d.item_code === form.dipan);
+  // Dipan terpilih yang tak berharga untuk lebar ini tidak dikirim (pilihan dinonaktifkan di bawah).
+  const dipanOk = dipan && dipanAvailable(dipan, catalog, form.lebar);
   const extra = catalog.tambahan;
   const sizes = form.twin ? catalog.ukuran_twin : catalog.ukuran;
 
@@ -46,22 +48,26 @@ const SpringbedForm = ({ catalog, form, set }) => {
         <div>
           <div className="co-label">{__("Bed frame")}</div>
           <div className="co-chips" role="radiogroup" aria-label={__("Bed frame")}>
-            {[{ item_code: "", item_name: __("No bed frame") }, ...catalog.dipan].map((d) => (
-              <label key={d.item_code} className="co-chip d-inline-flex align-items-center gap-2">
-                <input
-                  type="radio"
-                  name="co-dipan"
-                  checked={d.item_code === form.dipan}
-                  onChange={() => set({ dipan: d.item_code, single_bed_knitting: false })}
-                />
-                {d.item_name}
-              </label>
-            ))}
+            {[{ item_code: "", item_name: __("No bed frame") }, ...catalog.dipan].map((d) => {
+              const disabled = !!d.item_code && !dipanAvailable(d, catalog, form.lebar);
+              return (
+                <label key={d.item_code} className="co-chip d-inline-flex align-items-center gap-2" aria-disabled={disabled || undefined}>
+                  <input
+                    type="radio"
+                    name="co-dipan"
+                    checked={d.item_code === (dipanOk ? form.dipan : "")}
+                    disabled={disabled}
+                    onChange={() => set({ dipan: d.item_code, single_bed_knitting: false })}
+                  />
+                  {d.item_name}
+                </label>
+              );
+            })}
           </div>
         </div>
       )}
 
-      {dipan && (
+      {dipanOk && (
         <>
           {extra.laci && <NumberField label={__("Drawers")} min={0} value={form.laci} onChange={(v) => set({ laci: v })} />}
           {extra.kolam && <CheckboxField label={__("Pool")} checked={form.kolam} onChange={(v) => set({ kolam: v })} />}

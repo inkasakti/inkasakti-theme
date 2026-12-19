@@ -81,8 +81,8 @@ def kasur(**kw):
 class SpringbedTests(unittest.TestCase):
 	def test_springbed_motif_round_up(self):
 		r = setup().compute(sb(lebar=95))
-		self.assertEqual((r["item_code"], r["unit_total"], r["spesifikasi"]["ukuran"]), ("JS 2", 2400000, "100 cm"))
-		self.assertEqual(r["nama"], "Springbed Motif 100 cm")
+		self.assertEqual((r["item_code"], r["unit_total"], r["spesifikasi"]["ukuran"]), ("JS 2", 2400000, "95 cm"))
+		self.assertEqual(r["nama"], "Springbed Motif 95 cm")
 		self.assertEqual(r["spesifikasi"]["konfigurasi"], "Kain Motif")
 
 	def test_springbed_latex_unpriced_rejected(self):
@@ -97,11 +97,11 @@ class SpringbedTests(unittest.TestCase):
 		with self.assertRaisesRegex(frappe_stub.ValidationError, "Springbed Twin maksimal 120 cm."):
 			api.compute(sb(lebar=130, twin=True))
 		r = api.compute(sb(lebar=100, twin=True))
-		self.assertEqual((r["item_code"], r["spesifikasi"]["ukuran"]), ("JS 8", "120 cm Twin"))
+		self.assertEqual((r["item_code"], r["spesifikasi"]["ukuran"]), ("JS 8", "100 cm Twin"))
 
 	def test_springbed_bad_input(self):
 		api = setup()
-		for spec in (sb(kain="Nope"), sb(lebar=0), sb(lebar="x"), sb(qty=0), sb(kain=None)):
+		for spec in (sb(kain="Nope"), sb(lebar=0), sb(lebar="x"), sb(qty=0), sb(kain=None), sb(kain=["Motif"]), sb(kain={"a": 1})):
 			with self.subTest(spec=spec), self.assertRaises(frappe_stub.ValidationError):
 				api.compute(spec)
 
@@ -140,7 +140,7 @@ class KasurTests(unittest.TestCase):
 	def test_priced_and_hq_rejected(self):
 		api = setup()
 		r = api.compute(kasur())
-		self.assertEqual((r["unit_total"], r["spesifikasi"]["konfigurasi"], r["nama"]), (306000, "Biasa", "Kasur JD 03 190×90×10"))
+		self.assertEqual((r["unit_total"], r["spesifikasi"]["konfigurasi"], r["nama"]), (306000, "Biasa", "Kasur Biasa 190×90×10 (JD 03)"))
 		self.assertEqual(r["spesifikasi"]["ukuran"], "190×90×10")
 		for spec in (kasur(item="JD 73"), kasur(item="JS 1"), kasur(item=None)):
 			with self.subTest(spec=spec), self.assertRaises(frappe_stub.ValidationError):
