@@ -1,15 +1,17 @@
 import { TextField, NumberField, CheckboxField } from "../common";
 import BahanPicker from "./BahanPicker";
+import SpringbedForm from "./SpringbedForm";
+import KasurForm from "./KasurForm";
 import { useTranslation } from "../../translation";
 
 const KATEGORI = ["Sofa", "Dipan", "Springbed", "Kasur"];
-const SOON = ["Springbed", "Kasur"];
 
 // Formulir spesifikasi: kategori, model, bahan/warna, konfigurasi. `form` murni state input; harga dari server.
 const SpecForm = ({ catalog, form, setForm, onKategori, setsError }) => {
   const { __ } = useTranslation();
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
-  const model = catalog?.models.find((m) => m.item_code === form.model);
+  const model = catalog?.models?.find((m) => m.item_code === form.model);
+  const catalogReady = catalog?.kategori === form.kategori && !catalog.models;
 
   return (
     <div className="co-card">
@@ -22,18 +24,21 @@ const SpecForm = ({ catalog, form, setForm, onKategori, setsError }) => {
               type="button"
               className="co-chip"
               aria-pressed={k === form.kategori}
-              aria-disabled={SOON.includes(k) || undefined}
-              tabIndex={SOON.includes(k) ? -1 : 0}
-              onClick={() => !SOON.includes(k) && onKategori(k)}
+              onClick={() => onKategori(k)}
             >
               {k}
-              {SOON.includes(k) && <span className="co-soon">{__("Soon")}</span>}
             </button>
           ))}
         </div>
       </div>
 
-      {catalog && (
+      {catalog?.kategori === "Springbed" && form.kategori === "Springbed" && <SpringbedForm catalog={catalog} form={form} set={set} />}
+      {catalog?.kategori === "Kasur" && form.kategori === "Kasur" && <KasurForm catalog={catalog} form={form} set={set} />}
+      {catalogReady && (form.kategori === "Springbed" ? form.kain && form.lebar : form.item) && (
+        <NumberField label={__("Quantity")} min={1} value={form.qty} onChange={(v) => set({ qty: v })} />
+      )}
+
+      {catalog?.models && (
         <>
           <div>
             <div className="co-label">{__("Model")}</div>

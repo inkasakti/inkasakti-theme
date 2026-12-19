@@ -64,12 +64,13 @@ class InstallTests(unittest.TestCase):
 		install.install_item_groups()
 		install.install_item_groups()
 		by_name = {g["item_group_name"]: g for g in frappe.inserted_groups}
-		self.assertEqual(len(frappe.inserted_groups), 7)
+		self.assertEqual(len(frappe.inserted_groups), 8)
 		self.assertNotIn("Kulit", by_name)
 		self.assertEqual(by_name["Custom"]["is_group"], 1)
 		self.assertEqual(by_name["Custom"]["parent_item_group"], "All Item Groups")
 		subs = [n for n in by_name if n.startswith("Custom | ")]
-		self.assertEqual(len(subs), 6)
+		self.assertEqual(len(subs), 7)
+		self.assertIn("Custom | Dipan Springbed", subs)
 		self.assertTrue(all(by_name[n]["parent_item_group"] == "Custom" for n in subs))
 
 
@@ -77,7 +78,7 @@ class InstallTests(unittest.TestCase):
 		frappe = setup(parents=())
 		load("install").install_item_groups()  # tidak boleh melempar
 		self.assertEqual(frappe.inserted_groups, [])
-		self.assertEqual(len(frappe.errors), 7)  # Custom + 6 subgrup, masing-masing dilewati
+		self.assertEqual(len(frappe.errors), 8)  # Custom + 7 subgrup, masing-masing dilewati
 
 	def test_client_key_field_hidden_readonly_nocopy(self):
 		frappe = setup()

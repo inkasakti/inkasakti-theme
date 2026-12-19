@@ -1,0 +1,30 @@
+item_code,item_name,item_group,stock_uom,is_stock_item,has_variants,variant_of,attributes.attribute,attributes.attribute_value
+CS-DIPAN-SB-SINGLE-BED-MOTIF,Dipan Springbed Single Bed Motif,Custom | Dipan Springbed,Pcs,0,1,,Size,
+CS-DIPAN-SB-SINGLE-BED-MOTIF-90,Dipan Springbed Single Bed Motif (90),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-SINGLE-BED-MOTIF,Size,90
+CS-DIPAN-SB-SINGLE-BED-MOTIF-100,Dipan Springbed Single Bed Motif (100),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-SINGLE-BED-MOTIF,Size,100
+CS-DIPAN-SB-SINGLE-BED-MOTIF-120,Dipan Springbed Single Bed Motif (120),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-SINGLE-BED-MOTIF,Size,120
+CS-DIPAN-SB-SINGLE-BED-MOTIF-160,Dipan Springbed Single Bed Motif (160),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-SINGLE-BED-MOTIF,Size,160
+CS-DIPAN-SB-SINGLE-BED-MOTIF-180,Dipan Springbed Single Bed Motif (180),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-SINGLE-BED-MOTIF,Size,180
+CS-DIPAN-SB-SINGLE-BED-MOTIF-200,Dipan Springbed Single Bed Motif (200),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-SINGLE-BED-MOTIF,Size,200
+CS-DIPAN-SB-CONFY,Dipan Springbed Confy,Custom | Dipan Springbed,Pcs,0,1,,Size,
+CS-DIPAN-SB-CONFY-120,Dipan Springbed Confy (120),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-CONFY,Size,120
+CS-DIPAN-SB-CONFY-160,Dipan Springbed Confy (160),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-CONFY,Size,160
+CS-DIPAN-SB-CONFY-180,Dipan Springbed Confy (180),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-CONFY,Size,180
+CS-DIPAN-SB-CONFY-200,Dipan Springbed Confy (200),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-CONFY,Size,200
+CS-DIPAN-SB-STANDAR,Dipan Springbed Standar,Custom | Dipan Springbed,Pcs,0,1,,Size,
+CS-DIPAN-SB-STANDAR-90,Dipan Springbed Standar (90),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-STANDAR,Size,90
+CS-DIPAN-SB-STANDAR-100,Dipan Springbed Standar (100),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-STANDAR,Size,100
+CS-DIPAN-SB-STANDAR-120,Dipan Springbed Standar (120),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-STANDAR,Size,120
+CS-DIPAN-SB-STANDAR-160,Dipan Springbed Standar (160),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-STANDAR,Size,160
+CS-DIPAN-SB-STANDAR-180,Dipan Springbed Standar (180),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-STANDAR,Size,180
+CS-DIPAN-SB-STANDAR-200,Dipan Springbed Standar (200),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-STANDAR,Size,200
+CS-DIPAN-SB-STANDAR-TANPA-SANDARAN,Dipan Springbed Standar Tanpa Sandaran,Custom | Dipan Springbed,Pcs,0,1,,Size,
+CS-DIPAN-SB-STANDAR-TANPA-SANDARAN-90,Dipan Springbed Standar Tanpa Sandaran (90),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-STANDAR-TANPA-SANDARAN,Size,90
+CS-DIPAN-SB-STANDAR-TANPA-SANDARAN-100,Dipan Springbed Standar Tanpa Sandaran (100),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-STANDAR-TANPA-SANDARAN,Size,100
+CS-DIPAN-SB-STANDAR-TANPA-SANDARAN-120,Dipan Springbed Standar Tanpa Sandaran (120),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-STANDAR-TANPA-SANDARAN,Size,120
+CS-DIPAN-SB-STANDAR-TANPA-SANDARAN-160,Dipan Springbed Standar Tanpa Sandaran (160),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-STANDAR-TANPA-SANDARAN,Size,160
+CS-DIPAN-SB-STANDAR-TANPA-SANDARAN-180,Dipan Springbed Standar Tanpa Sandaran (180),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-STANDAR-TANPA-SANDARAN,Size,180
+CS-DIPAN-SB-STANDAR-TANPA-SANDARAN-200,Dipan Springbed Standar Tanpa Sandaran (200),Custom | Dipan Springbed,Pcs,0,0,CS-DIPAN-SB-STANDAR-TANPA-SANDARAN,Size,200
+CS-TAMBAH-SANDARAN-KAYU,Tambahan Sandaran Kayu,Custom | Tambahan,Pcs,0,0,,,
+CS-TAMBAH-KANCING,Tambahan Kancing Dipan Springbed,Custom | Tambahan,Pcs,0,0,,,
+CS-TAMBAH-SINGLE-BED-KNITTING,Tambahan Single Bed Knitting,Custom | Tambahan,Pcs,0,0,,,

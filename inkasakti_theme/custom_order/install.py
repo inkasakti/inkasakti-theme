@@ -5,7 +5,7 @@ import frappe
 from inkasakti_theme.custom_order.settings import DOCTYPE
 from inkasakti_theme.pos_payment.install import add_workspace_link
 
-SUB_GROUPS = ("Sofa", "Sofa Aksesori", "Dipan", "Springbed", "Kasur", "Tambahan")
+SUB_GROUPS = ("Sofa", "Sofa Aksesori", "Dipan", "Dipan Springbed", "Springbed", "Kasur", "Tambahan")
 
 
 def run():

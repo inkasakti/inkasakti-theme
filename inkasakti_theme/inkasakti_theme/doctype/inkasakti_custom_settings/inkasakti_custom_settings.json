@@ -5,7 +5,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "links": [],
- "modified": "2026-12-17 09:00:00.000000",
+ "modified": "2026-12-19 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Inkasakti Theme",
  "owner": "Administrator",
@@ -26,6 +26,17 @@
   "dipan_tanpa_kolam",
   "bongkar_section",
   "bongkar_pasang",
+  "springbed_section",
+  "springbed_ukuran",
+  "springbed_kain",
+  "price_list_dipan_springbed",
+  "item_sandaran_kayu",
+  "item_kancing",
+  "item_single_bed_knitting",
+  "model_single_bed",
+  "kasur_section",
+  "kasur",
+  "price_list_kasur",
   "pl_section",
   "price_list_tambahan",
   "price_list_modal",
@@ -200,6 +211,79 @@
    "label": "Akun cancellation fee",
    "options": "Account",
    "default": "4480.000 - Pendapatan Lain lain - IKS"
+  },
+  {
+   "fieldname": "springbed_section",
+   "fieldtype": "Section Break",
+   "label": "Springbed"
+  },
+  {
+   "fieldname": "springbed_ukuran",
+   "fieldtype": "Table",
+   "label": "Ukuran springbed",
+   "options": "Inkasakti Custom Springbed Ukuran",
+   "description": "Satu baris per ukuran: item (JS 1-JS 9, JD), lebar, dan apakah ukuran twin."
+  },
+  {
+   "fieldname": "springbed_kain",
+   "fieldtype": "Table",
+   "label": "Jenis kain springbed",
+   "options": "Inkasakti Custom Springbed Kain",
+   "description": "Satu baris per jenis kain: Price List yang dipakai."
+  },
+  {
+   "fieldname": "price_list_dipan_springbed",
+   "fieldtype": "Link",
+   "label": "Price List dipan springbed",
+   "options": "Price List",
+   "default": "Custom Dipan Springbed"
+  },
+  {
+   "fieldname": "item_sandaran_kayu",
+   "fieldtype": "Link",
+   "label": "Item tambahan sandaran kayu",
+   "options": "Item",
+   "default": "CS-TAMBAH-SANDARAN-KAYU"
+  },
+  {
+   "fieldname": "item_kancing",
+   "fieldtype": "Link",
+   "label": "Item tambahan kancing",
+   "options": "Item",
+   "default": "CS-TAMBAH-KANCING"
+  },
+  {
+   "fieldname": "item_single_bed_knitting",
+   "fieldtype": "Link",
+   "label": "Item tambahan single bed knitting",
+   "options": "Item",
+   "default": "CS-TAMBAH-SINGLE-BED-KNITTING"
+  },
+  {
+   "fieldname": "model_single_bed",
+   "fieldtype": "Link",
+   "label": "Model dipan Single Bed",
+   "options": "Item",
+   "default": "CS-DIPAN-SB-SINGLE-BED-MOTIF"
+  },
+  {
+   "fieldname": "kasur_section",
+   "fieldtype": "Section Break",
+   "label": "Kasur"
+  },
+  {
+   "fieldname": "kasur",
+   "fieldtype": "Table",
+   "label": "Kasur",
+   "options": "Inkasakti Custom Kasur",
+   "description": "Satu baris per item kasur: kelas dan ukuran."
+  },
+  {
+   "fieldname": "price_list_kasur",
+   "fieldtype": "Link",
+   "label": "Price List kasur",
+   "options": "Price List",
+   "default": "Custom Kasur"
   }
  ],
  "permissions": [

@@ -85,3 +85,69 @@ export const cartCustomerAction = (cartCustomer, pageCustomer, walkIn) => {
   if (!pageCustomer || pageCustomer === cartCustomer) return "keep";
   return isNamedCustomer(cartCustomer, walkIn) ? "conflict" : "set";
 };
+
+const qtyOf = (form) => Math.max(1, Number(form.qty) || 1);
+
+const sofaDipanSpecs = (form, catalog) => {
+  const model = catalog?.models?.find((m) => m.item_code === form.model);
+  if (!model || !form.bahan) return { specs: [] };
+  const bahan = catalog.bahan.find((b) => b.item_code === form.bahan);
+  if (bahan?.warna.length && !form.warna) return { specs: [] };
+  const base = { kategori: form.kategori, model: form.model, bahan: form.bahan, warna: form.warna, qty: qtyOf(form) };
+  if (model.jenis === "dipan") {
+    if (!(Number(form.lebar) > 0)) return { specs: [] };
+    return { specs: [{ ...base, lebar: Number(form.lebar), laci: Number(form.laci) || 0, kolam: form.kolam, bongkar_pasang: form.bongkar_pasang }] };
+  }
+  if (model.jenis === "aksesori") return { specs: [base] };
+  try {
+    const sets = parseSets(form.sets);
+    const tunggal = Number(form.tunggal) || 0;
+    return { specs: sets.length || tunggal ? [{ ...base, sets, tunggal }] : [] };
+  } catch (e) {
+    return { specs: [], setsError: e.message };
+  }
+};
+
+const springbedSpecs = (form, catalog) => {
+  const lebar = Number(form.lebar);
+  if (!form.kain || !(lebar > 0)) return { specs: [] };
+  const qty = qtyOf(form);
+  const specs = [{ kategori: "Springbed", kain: form.kain, lebar, twin: !!form.twin, qty }];
+  const dipan = catalog?.dipan?.find((d) => d.item_code === form.dipan);
+  if (form.dipan && !form.twin && (!dipan || dipanAvailable(dipan, catalog, lebar))) {
+    specs.push({
+      kategori: "Dipan Springbed", model: form.dipan, lebar, qty,
+      laci: Number(form.laci) || 0, kolam: !!form.kolam, sandaran_kayu: !!form.sandaran_kayu,
+      kancing: !!form.kancing, single_bed_knitting: !!form.single_bed_knitting, springbed: "",
+    });
+  }
+  return { specs };
+};
+
+// Form -> spec untuk server (0-2 spec). Harga tidak dihitung di sini.
+export const specsFromForm = (form, catalog) => {
+  if (form.kategori === "Springbed") return springbedSpecs(form, catalog);
+  if (form.kategori === "Kasur") return { specs: form.item ? [{ kategori: "Kasur", item: form.item, qty: qtyOf(form) }] : [] };
+  return sofaDipanSpecs(form, catalog);
+};
+
+// Hanya untuk tampilan: ukuran baku terkecil >= lebar; di atas maksimum non-twin memakai maksimum, twin tidak valid. Server tetap penentu harga.
+const baseSize = (catalog, lebar, twin) => {
+  const sizes = twin ? catalog.ukuran_twin : catalog.ukuran;
+  return sizes.find((s) => s >= lebar) ?? (twin ? null : sizes[sizes.length - 1]);
+};
+
+export const kainAvailable = (kain, catalog, lebar, twin) => {
+  const width = Number(lebar);
+  if (!(width > 0)) return true;
+  const base = baseSize(catalog, width, twin);
+  return base != null && (twin ? kain.ukuran_twin : kain.ukuran).includes(base);
+};
+
+// Dipan tanpa harga untuk ukuran dasar lebar ini nonaktif (non-twin).
+export const dipanAvailable = (dipan, catalog, lebar) => {
+  const width = Number(lebar);
+  if (!(width > 0)) return true;
+  const base = baseSize(catalog, width, false);
+  return base != null && dipan.ukuran.includes(base);
+};

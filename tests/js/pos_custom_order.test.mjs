@@ -1,7 +1,7 @@
 // Util halaman Custom di terminal (terminal/posapp/src/utils/customOrder.js). Harga tidak dihitung di klien.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseSets, bahanTabs, cartLineFromQuote, splitCart, dpMinimum, quotationOf, appendCustomLine, canMerge, isNamedCustomer, cartCustomerAction } from "../../terminal/posapp/src/utils/customOrder.js";
+import { parseSets, bahanTabs, cartLineFromQuote, splitCart, dpMinimum, quotationOf, appendCustomLine, canMerge, isNamedCustomer, cartCustomerAction, specsFromForm, kainAvailable, dipanAvailable } from "../../terminal/posapp/src/utils/customOrder.js";
 
 test("parseSets splits sets into seat counts", () => {
 	assert.deepEqual(parseSets("221 211"), [[2, 2, 1], [2, 1, 1]]);
@@ -111,4 +111,84 @@ test("cartCustomerAction hands page customer to cart unless cart has another nam
 	assert.equal(cartCustomerAction("Ani", "Budi", "WALK"), "conflict");
 	assert.equal(cartCustomerAction("Ani", "", "WALK"), "keep");
 	assert.equal(cartCustomerAction("", "", "WALK"), "keep");
+});
+
+const SOFA_CATALOG = {
+	models: [{ item_code: "JS-A", jenis: "dudukan" }, { item_code: "DP-A", jenis: "dipan" }, { item_code: "AK-A", jenis: "aksesori" }],
+	bahan: [{ item_code: "KAIN-X", warna: [{ colour: "Merah" }] }, { item_code: "KAIN-Y", warna: [] }],
+};
+const SOFA_FORM = { kategori: "Sofa", model: "JS-A", bahan: "KAIN-Y", warna: "", sets: "221", tunggal: 0, qty: 1 };
+
+test("specsFromForm sofa unchanged", () => {
+	const { specs } = specsFromForm(SOFA_FORM, SOFA_CATALOG);
+	assert.deepEqual(specs, [{ kategori: "Sofa", model: "JS-A", bahan: "KAIN-Y", warna: "", qty: 1, sets: [[2, 2, 1]], tunggal: 0 }]);
+	assert.deepEqual(specsFromForm({ ...SOFA_FORM, sets: "22a" }, SOFA_CATALOG).specs, []);
+	assert.ok(specsFromForm({ ...SOFA_FORM, sets: "22a" }, SOFA_CATALOG).setsError);
+	assert.deepEqual(specsFromForm({ ...SOFA_FORM, bahan: "KAIN-X" }, SOFA_CATALOG).specs, []);
+	assert.deepEqual(specsFromForm({ ...SOFA_FORM, sets: "" }, SOFA_CATALOG).specs, []);
+	assert.deepEqual(specsFromForm({ ...SOFA_FORM, kategori: "Sofa" }, null).specs, []);
+});
+
+const SB_FORM = { kategori: "Springbed", kain: "Motif", lebar: "120", twin: false, dipan: "CS-DIPAN-SB-STANDAR", laci: 1, kolam: false, sandaran_kayu: false, kancing: false, single_bed_knitting: false, qty: 2 };
+
+test("specsFromForm springbed + dipan", () => {
+	const { specs } = specsFromForm(SB_FORM, {});
+	assert.equal(specs.length, 2);
+	assert.deepEqual(specs[0], { kategori: "Springbed", kain: "Motif", lebar: 120, twin: false, qty: 2 });
+	assert.equal(specs[1].kategori, "Dipan Springbed");
+	assert.equal(specs[1].model, "CS-DIPAN-SB-STANDAR");
+	assert.equal(specs[1].lebar, 120);
+	assert.equal(specs[1].qty, 2);
+	assert.equal(specs[1].laci, 1);
+	assert.equal(specs[1].springbed, "");
+});
+
+const SB_CATALOG = { ukuran: [90, 120, 200], ukuran_twin: [90, 120], dipan: [{ item_code: "CS-DIPAN-SB-CONFY", ukuran: [120] }, { item_code: "CS-DIPAN-SB-STANDAR", ukuran: [90, 120] }] };
+
+test("dipanAvailable by base size", () => {
+	const [confy, standar] = SB_CATALOG.dipan;
+	assert.equal(dipanAvailable(confy, SB_CATALOG, "90"), false);
+	assert.equal(dipanAvailable(confy, SB_CATALOG, "100"), true);
+	assert.equal(dipanAvailable(standar, SB_CATALOG, "90"), true);
+	assert.equal(dipanAvailable(confy, SB_CATALOG, ""), true);
+	assert.equal(dipanAvailable(confy, SB_CATALOG, "250"), false);
+});
+
+test("specsFromForm drops dipan unpriced for width", () => {
+	assert.equal(specsFromForm({ ...SB_FORM, dipan: "CS-DIPAN-SB-CONFY", lebar: "90" }, SB_CATALOG).specs.length, 1);
+	assert.equal(specsFromForm({ ...SB_FORM, dipan: "CS-DIPAN-SB-CONFY", lebar: "120" }, SB_CATALOG).specs.length, 2);
+});
+
+test("specsFromForm twin drops dipan", () => {
+	assert.equal(specsFromForm({ ...SB_FORM, twin: true }, {}).specs.length, 1);
+});
+
+test("specsFromForm springbed needs kain and width", () => {
+	assert.deepEqual(specsFromForm({ ...SB_FORM, kain: "" }, {}).specs, []);
+	assert.deepEqual(specsFromForm({ ...SB_FORM, lebar: "" }, {}).specs, []);
+	assert.equal(specsFromForm({ ...SB_FORM, dipan: "" }, {}).specs.length, 1);
+});
+
+test("specsFromForm kasur", () => {
+	assert.deepEqual(specsFromForm({ kategori: "Kasur", item: "JD 03", qty: 1 }, {}).specs, [{ kategori: "Kasur", item: "JD 03", qty: 1 }]);
+	assert.deepEqual(specsFromForm({ kategori: "Kasur", item: "", qty: 1 }, {}).specs, []);
+});
+
+const SB_CAT = { ukuran: [90, 100, 120, 160, 200], ukuran_twin: [90, 100, 120] };
+const LATEX = { nama: "Latex 1.5", ukuran: [120, 160, 200], ukuran_twin: [] };
+
+test("kainAvailable rounds width up to the standard size", () => {
+	assert.equal(kainAvailable(LATEX, SB_CAT, "", false), true);
+	assert.equal(kainAvailable(LATEX, SB_CAT, 95, false), false);
+	assert.equal(kainAvailable(LATEX, SB_CAT, 110, false), true);
+	assert.equal(kainAvailable(LATEX, SB_CAT, 120, false), true);
+	assert.equal(kainAvailable(LATEX, SB_CAT, 250, false), true);
+});
+
+test("kainAvailable twin", () => {
+	const motif = { nama: "Motif", ukuran: [90], ukuran_twin: [100, 120] };
+	assert.equal(kainAvailable(motif, SB_CAT, 100, true), true);
+	assert.equal(kainAvailable(motif, SB_CAT, 90, true), false);
+	assert.equal(kainAvailable(motif, SB_CAT, 130, true), false);
+	assert.equal(kainAvailable(LATEX, SB_CAT, 100, true), false);
 });

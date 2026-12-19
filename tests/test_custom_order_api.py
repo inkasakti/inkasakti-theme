@@ -112,10 +112,8 @@ class CatalogTests(unittest.TestCase):
 		self.assertTrue(models["CS-DIPAN-QUEEN-CROWN"]["kolam"])
 		self.assertFalse(models["CS-DIPAN-MOLISS"]["kolam"])
 
-	def test_catalog_inactive_categories(self):
-		api = setup()
-		self.assertIs(api.get_catalog("Kasur")["aktif"], False)
-		self.assertEqual(api.get_catalog("Springbed")["models"], [])
+	def test_catalog_kasur_active(self):
+		self.assertIs(setup().get_catalog("Kasur")["aktif"], True)
 
 	def test_catalog_unknown_kategori(self):
 		with self.assertRaises(frappe_stub.ValidationError):
@@ -128,6 +126,7 @@ class QuoteTests(unittest.TestCase):
 		self.assertEqual(q["unit_total"], 9723000)
 		self.assertEqual(q["spesifikasi"]["konfigurasi"], "2-2-1 + 2 tunggal")
 		self.assertEqual(q["item_code"], "CS-SOFA-PREMIUM")
+		self.assertEqual(q["nama"], "Premium / Kimmy Merah")
 
 	def test_quote_accepts_json_string(self):
 		import json

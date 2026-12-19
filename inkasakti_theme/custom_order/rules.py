@@ -49,9 +49,9 @@ def sofa_quote(per_seat: float, sets: list, tunggal: int, tunggal_fee: float) ->
 	return Quote(_rp(sum(l.amount for l in lines)), tuple(lines))
 
 
-def aksesori_quote(price: float) -> Quote:
+def aksesori_quote(price: float, label: str = "Aksesori") -> Quote:
 	amount = _rp(price)
-	return Quote(amount, (Line("Aksesori", amount),))
+	return Quote(amount, (Line(label, amount),))
 
 
 def size_base(width: float, sizes: list) -> tuple:
@@ -92,6 +92,19 @@ def dipan_quote(
 		bp = {int(k): v for k, v in bongkar_pasang_by_size.items()}
 		bp_base, _ = size_base(width, list(bp))
 		lines.append(Line(f"Bongkar pasang ({bp_base})", _rp(bp[bp_base])))
+	return Quote(_rp(sum(l.amount for l in lines)), tuple(lines), base)
+
+
+def size_quote(prices_by_size: dict, width: float, label: str, prorata: bool = True, extras: tuple = ()) -> Quote:
+	"""Harga per ukuran baku (kunci = semua ukuran baku, nilai None = tanpa harga); extras apa adanya."""
+	prices = {int(k): v for k, v in prices_by_size.items()}
+	base, factor = size_base(width, list(prices))
+	if factor > 1 and not prorata:
+		raise RuleError(f"{label} maksimal {base} cm.")
+	if prices[base] is None:
+		raise RuleError(f"{label} tidak tersedia untuk ukuran {base}.")
+	lines = [Line(f"{label} lebar {float(width):g} cm (acuan {base})", _rp(prices[base] * factor))]
+	lines += [Line(name, _rp(amount)) for name, amount in extras]
 	return Quote(_rp(sum(l.amount for l in lines)), tuple(lines), base)
 
 

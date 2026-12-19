@@ -27,6 +27,15 @@ class Settings:
 	estimasi_selesai_hari: int
 	akun_dp: str
 	akun_cancellation_fee: str
+	springbed_ukuran: tuple  # (item, lebar, twin) urut tabel
+	springbed_kain: dict  # nama jenis kain -> price list
+	price_list_dipan_springbed: str
+	item_sandaran_kayu: str
+	item_kancing: str
+	item_single_bed_knitting: str
+	model_single_bed: str
+	kasur: tuple  # (item, kelas, ukuran) urut tabel
+	price_list_kasur: str
 
 
 def load():
@@ -51,6 +60,15 @@ def load():
 		estimasi_selesai_hari=int(g("estimasi_selesai_hari") or 0),
 		akun_dp=g("akun_dp"),
 		akun_cancellation_fee=g("akun_cancellation_fee"),
+		springbed_ukuran=tuple((r.item, int(r.lebar), bool(r.twin)) for r in g("springbed_ukuran") or []),
+		springbed_kain={r.nama: r.price_list for r in g("springbed_kain") or []},
+		price_list_dipan_springbed=g("price_list_dipan_springbed"),
+		item_sandaran_kayu=g("item_sandaran_kayu"),
+		item_kancing=g("item_kancing"),
+		item_single_bed_knitting=g("item_single_bed_knitting"),
+		model_single_bed=g("model_single_bed"),
+		kasur=tuple((r.item, r.kelas, r.ukuran) for r in g("kasur") or []),
+		price_list_kasur=g("price_list_kasur"),
 	)
 
 
