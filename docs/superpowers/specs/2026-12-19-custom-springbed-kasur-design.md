@@ -105,7 +105,7 @@ Bantal, guling, dan bantal kursi juga ada di daftar ini, tetapi tidak masuk Kasu
 
 - Springbed: item JS 1–JS 9 yang ada (grup `RS | Springbed`) dipakai sebagai item baris Sales Order.
 - Kasur: item JD yang ada (grup `RS | Kasur`) dipakai sebagai item baris.
-- Price List jual baru (selling, IDR): `Springbed Motif 2026`, `Springbed Knitting 2026`, `Springbed Latex 1.5 2026`, `Springbed Latex 2.5 2026`, `Dipan Springbed 2026`, `Kasur 2026`. Price List terpisah supaya tidak bentrok dengan harga ready stock di Standard Selling. Kombinasi "-" = tidak ada baris Item Price.
+- Price List jual baru (selling, IDR): `Custom Springbed | Motif`, `Custom Springbed | Knitting`, `Custom Springbed | Latex 1.5`, `Custom Springbed | Latex 2.5`, `Custom Dipan Springbed`, `Custom Kasur` (pola nama sama dengan `Custom Sofa | …`). Price List terpisah supaya tidak bentrok dengan harga ready stock di Standard Selling. Kombinasi "-" = tidak ada baris Item Price.
 - Dipan springbed: 4 item template baru di grup baru `Custom | Dipan Springbed` (anak `Custom`), varian atribut `Size` 90/100/120/160/180/200 (Confy tanpa 90/100). Non-stock, seperti dipan custom.
 - Item tambahan baru (non-stock, grup `Custom | Tambahan`): Sandaran Kayu, Kancing, Single Bed Knitting; harga di `price_list_tambahan` yang sudah ada. Kolam dan laci memakai item tambahan yang sudah ada (harga sama: 636.000, 952.000).
 - `Inkasakti Custom Settings`, tambahan field:
@@ -191,7 +191,7 @@ Kasur
 ## 10. Hasil pemeriksaan pembangun (call saya)
 
 - **[CALL SAYA]** Bantal, guling, bantal kursi tidak masuk Kasur custom: barang ready stock biasa, tanpa kelas/tebal.
-- **[CALL SAYA]** Field baris untuk produksi (`custom_ik_*`): springbed → kain = jenis kain, ukuran = "120 cm" atau "120 cm Twin"; dipan springbed → ukuran = lebar, tambahan = daftar tambahan; kasur → ukuran = "190×90×10", konfigurasi = kelas. Warna kosong.
+- **[CALL SAYA]** Field baris untuk produksi (`custom_ik_*`): springbed → kain kosong (field Link ke Item), jenis kain di konfigurasi, ukuran = "120 cm" atau "120 cm Twin"; dipan springbed → ukuran = lebar, tambahan = daftar tambahan; kasur → ukuran = "190×90×10", konfigurasi = kelas. Warna kosong.
 - **[CALL SAYA]** Dipan springbed menolak ukuran acuan tanpa harga (Confy 90/100). Daftar ukuran baku dipan springbed = semua varian `Size` template itu, bukan hanya yang berharga, supaya `size_base` tidak diam-diam naik ke 120. Kode tidak boleh memakai ulang `dipan_quote` apa adanya untuk perilaku ini.
 - **[CALL SAYA]** Jumlah (qty) dipan = jumlah springbed; tambahan dihitung per unit. Satu input Jumlah di form.
 - **[CALL SAYA]** Muat draft: tiap baris dipulihkan sendiri dari `spesifikasi`. Baris dipan springbed tanpa baris springbed tetap sah (lebarnya tersimpan di spesifikasi) dan dimuat sebagai baris tunggal.
