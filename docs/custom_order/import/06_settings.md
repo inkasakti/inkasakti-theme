@@ -4,7 +4,7 @@ Berkas di folder ini adalah data awal untuk ditinjau pengguna. Jangan impor ke `
 
 Sumber:
 - Foto "Daftar Harga Sofa Update 2026" (41 baris, 7 kolom bahan).
-- Foto daftar dipan (berlaku 24 Agustus 2026) dan tabel PRD §1.2.
+- Foto daftar dipan (berlaku 24 Agustus 2026). Foto jelas diterima 17 Desember 2026; semua harga dipan dan bongkar pasang sudah dicocokkan dengannya.
 - Whimsical "Sitemap Inkasa", mindmap "Kain Pilihan Inkasa" (475 baris).
 - Spec `docs/superpowers/specs/2026-12-17-produk-custom-design.md`.
 
@@ -112,19 +112,24 @@ Foto tidak memuat bongkar pasang ukuran 100. Dengan tabel ini, lebar 91–120 me
 
 ## Perlu verifikasi
 
-Angka berikut sudah masuk berkas, tetapi perlu dicocokkan dengan berkas asli. Baris harganya diberi `catatan` di `05_item_price.csv`.
-1. Dipan Throne Upgrade 120: 6.410.000 (PRD memberi tanda ?). Angka ini jauh di atas pola: Kimmy 120 = 5.130.000. Mungkin 5.410.000.
-2. Dipan Throne Kimmy 200: 8.972.000 (PRD); foto bisa terbaca 8.932.000.
-3. Dipan Crown Slim, Throne, dan Flat: kolom kanan foto dipan buram. Angka diambil dari tabel PRD §1.2.
-4. Bongkar pasang 160: foto 636.000; PRD dan spec menulis 634.000. Berkas memakai 636.000 sesuai brief.
-5. Bongkar pasang 120: foto bisa terbaca 510.000 atau 516.000. Berkas memakai 510.000 (PRD).
-6. Bongkar pasang ukuran 100 tidak ada di foto.
-7. Kolam untuk Dipan Flat: keterangan Flat di foto tidak menyebut kolam ("Dipan datar"). Saat ini hanya Moliss yang ditolak kolamnya. Bila Flat juga tanpa kolam, tambahkan `CS-DIPAN-FLAT` ke `dipan_tanpa_kolam`.
-8. Sofa Tangan Bantal, kolom Hummer/Brentwood/Hylos: terbaca jelas 1.759.000. Polanya janggal (model sejenis 1.721.000), tetapi angka tidak diubah.
-9. Nama baris 23 di foto tertulis "sofa Reclining Lama & Baru" (huruf kecil). Di berkas ditulis "Sofa Reclining Lama & Baru".
-10. Ejaan warna dari Whimsical dipakai apa adanya, termasuk kemungkinan salah ketik: Marron, Dep Purple, Cappucino, Megic Purple, Mind, Gianoly, Flaminggo, Coffe, Inova, Pistacchio, Strom.
-11. Retro hanya punya 10 warna di Whimsical, bukan 11.
-12. Daftar warna Kimmy dan Legacy belum ada.
+Semua harga sofa, dipan, dan bongkar pasang sudah dicocokkan dengan foto jelas (17 Desember 2026). Hasilnya:
+- Dipan Throne Kimmy 200 diubah dari 8.972.000 (PRD) menjadi 8.932.000 (foto).
+- Dipan Throne Upgrade 120 tertulis jelas 6.410.000 di foto. Angka ini jauh di atas pola (Kimmy 120 = 5.130.000), tetapi tidak diubah.
+- Bongkar pasang 160 tertulis jelas 636.000 di foto; PRD dan spec menulis 634.000. Berkas memakai 636.000.
+- Bongkar pasang 120 tertulis jelas 510.000.
+- Angka lain sama dengan foto.
+
+Yang masih perlu dicek:
+1. Bongkar pasang ukuran 100 tidak ada di foto.
+2. Kolam untuk Dipan Flat: keterangan Flat di foto tidak menyebut kolam ("Dipan datar"). Keterangan Moliss menulis "Dipan kolam" tanpa harga tambahan, jadi Moliss sudah berkolam dan tambahan kolamnya ditolak. Bila Flat juga tanpa kolam, tambahkan `CS-DIPAN-FLAT` ke `dipan_tanpa_kolam`.
+3. Catatan foto dipan: "Dipan laci kulit hanya bisa Austin/Hammer". Aturan ini belum ditegakkan aplikasi.
+4. Catatan kanan foto sofa terpotong. Yang terbaca: kaki kayu 24.000/bh, kaki retro besi 42.000/bh, sofa promo (kain Mulan, Milena, Hope) 4.500.000, dan sofa promo pakai kaki stainless. Item kaki dan promo belum ada di berkas. Harga dudukan tunggal 112.000 sudah dikonfirmasi pengguna (19 Desember 2026) dan dihitung oleh rule `sofa_quote`.
+5. Sofa Tangan Bantal, kolom Hummer/Brentwood/Hylos: terbaca jelas 1.759.000. Polanya janggal (model sejenis 1.721.000), tetapi angka tidak diubah.
+6. Nama baris 23 di foto tertulis "sofa Reclining Lama & Baru" (huruf kecil). Di berkas ditulis "Sofa Reclining Lama & Baru".
+7. Ejaan warna dari Whimsical dipakai apa adanya, termasuk kemungkinan salah ketik: Marron, Dep Purple, Cappucino, Megic Purple, Mind, Gianoly, Flaminggo, Coffe, Inova, Pistacchio, Strom.
+8. Retro hanya punya 10 warna di Whimsical, bukan 11.
+9. Daftar warna Kimmy dan Legacy belum ada.
+10. Daftar harga springbed (JS 1 sampai JS 9), dipan standar/confy/single bed, dan kasur partai (JD) kini ada di foto. Spec masih menandai springbed dan kasur sebagai placeholder nonaktif, jadi harganya belum masuk berkas.
 
 ## Pertanyaan untuk pengguna
 
