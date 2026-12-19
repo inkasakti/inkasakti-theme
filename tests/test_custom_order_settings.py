@@ -79,7 +79,9 @@ class SettingsTests(unittest.TestCase):
 		f = {x["fieldname"]: x for x in doctype_json("inkasakti_custom_settings")["fields"]}
 		for name, opt in (("springbed_ukuran", "Inkasakti Custom Springbed Ukuran"), ("springbed_kain", "Inkasakti Custom Springbed Kain"), ("kasur", "Inkasakti Custom Kasur")):
 			self.assertEqual((f[name]["fieldtype"], f[name]["options"]), ("Table", opt))
-			self.assertEqual(doctype_json(opt.lower().replace(" ", "_"))["istable"], 1)
+			child = doctype_json(opt.lower().replace(" ", "_"))
+			self.assertEqual((child["istable"], child["name"]), (1, opt))
+		self.assertEqual((f["model_single_bed"]["fieldtype"], f["model_single_bed"]["options"]), ("Link", "Item"))
 		order = doctype_json("inkasakti_custom_settings")["field_order"]
 		self.assertEqual(sorted(order), sorted(f))
 		k = {x["fieldname"]: x for x in doctype_json("inkasakti_custom_kasur")["fields"]}

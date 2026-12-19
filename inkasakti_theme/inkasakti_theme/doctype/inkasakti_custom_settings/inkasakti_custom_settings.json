@@ -261,8 +261,10 @@
   },
   {
    "fieldname": "model_single_bed",
-   "fieldtype": "Data",
-   "label": "Model dipan Single Bed"
+   "fieldtype": "Link",
+   "label": "Model dipan Single Bed",
+   "options": "Item",
+   "default": "CS-DIPAN-SB-SINGLE-BED-MOTIF"
   },
   {
    "fieldname": "kasur_section",
