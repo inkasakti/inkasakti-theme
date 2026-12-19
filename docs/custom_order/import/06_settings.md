@@ -14,8 +14,7 @@ Periksa hal berikut sebelum impor. Pembacaan ERP (hanya baca) dilakukan 17 Desem
 
 | Prasyarat | Status 17 Des 2026 | Tindakan |
 | --- | --- | --- |
-| Item Group `Kain` di bawah `Raw Material` | Ada | Tidak ada |
-| Item Group `Kulit` di bawah `Raw Material` | Belum ada | Dibuat `custom_order/install.py` saat `bench migrate` |
+| Item Group `Kain & Kulit` di bawah `Raw Material` | Ada (19 Des 2026) | Semua item bahan masuk grup ini. Kain atau kulit ditentukan dari kode (`KAIN-`/`KULIT-`), bukan dari grup |
 | Item Group `Custom` dan anaknya (`Custom \| Sofa`, `Custom \| Sofa Aksesori`, `Custom \| Dipan`, `Custom \| Springbed`, `Custom \| Kasur`, `Custom \| Tambahan`) | Belum ada | Dibuat `install.py` saat `bench migrate` |
 | UOM `Meter` dan `Pcs` | Ada dan aktif | Tidak ada. `Nos` tidak aktif di ERP, jadi item model dan tambahan memakai `Pcs`, sama dengan item lain |
 | Item Attribute `Colour` dan `Size` | Ada, masing-masing 5 nilai (Colour: Red, Green, Blue, Black, White; Size: Extra Small sampai Extra Large). Belum ada nilai 90 sampai 200 | Lihat langkah 1 |

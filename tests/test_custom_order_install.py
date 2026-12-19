@@ -64,8 +64,8 @@ class InstallTests(unittest.TestCase):
 		install.install_item_groups()
 		install.install_item_groups()
 		by_name = {g["item_group_name"]: g for g in frappe.inserted_groups}
-		self.assertEqual(len(frappe.inserted_groups), 8)
-		self.assertEqual(by_name["Kulit"]["parent_item_group"], "Raw Material")
+		self.assertEqual(len(frappe.inserted_groups), 7)
+		self.assertNotIn("Kulit", by_name)
 		self.assertEqual(by_name["Custom"]["is_group"], 1)
 		self.assertEqual(by_name["Custom"]["parent_item_group"], "All Item Groups")
 		subs = [n for n in by_name if n.startswith("Custom | ")]
@@ -74,12 +74,10 @@ class InstallTests(unittest.TestCase):
 
 
 	def test_missing_parent_group_skipped_without_failing(self):
-		frappe = setup(parents=("All Item Groups",))
+		frappe = setup(parents=())
 		load("install").install_item_groups()  # tidak boleh melempar
-		names = {g["item_group_name"] for g in frappe.inserted_groups}
-		self.assertNotIn("Kulit", names)
-		self.assertIn("Custom", names)
-		self.assertEqual(len(frappe.errors), 1)
+		self.assertEqual(frappe.inserted_groups, [])
+		self.assertEqual(len(frappe.errors), 7)  # Custom + 6 subgrup, masing-masing dilewati
 
 	def test_client_key_field_hidden_readonly_nocopy(self):
 		frappe = setup()
