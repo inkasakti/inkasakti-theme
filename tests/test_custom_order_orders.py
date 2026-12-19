@@ -151,6 +151,12 @@ class BuilderTests(unittest.TestCase):
 		self.assertEqual(so["custom_ik_jenis_pesanan"], "Custom")
 		self.assertEqual(so["custom_ik_perjanjian_tertulis"], 1)
 
+	def test_build_lines_springbed_no_kain_link(self):
+		api, orders, frappe = setup()
+		spec = {"kategori": "Springbed", "kain": "Latex 1.5", "ukuran": "120 cm", "konfigurasi": "Kain Latex 1.5", "tambahan": ""}
+		line = orders.build_lines([{"item_code": "JS 3", "unit_total": 1, "spesifikasi": spec}], [1])[0]
+		self.assertEqual((line["custom_ik_kain"], line["custom_ik_ukuran"]), ("", "120 cm"))
+
 	def test_create_order_delivery_date(self):
 		api, orders, frappe = setup()
 		so = frappe.store[("Sales Order", orders.create_order(payload())["sales_order"])]

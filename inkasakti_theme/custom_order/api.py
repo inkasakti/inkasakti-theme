@@ -6,15 +6,14 @@ import math
 import frappe
 from frappe import _
 
-from inkasakti_theme.custom_order import orders, rules, settings
+from inkasakti_theme.custom_order import bed, orders, rules, settings
 
 GRUP_JENIS = {"Custom | Sofa": "dudukan", "Custom | Sofa Aksesori": "aksesori", "Custom | Dipan": "dipan"}
 KATEGORI_GRUP = {"Sofa": ("Custom | Sofa", "Custom | Sofa Aksesori"), "Dipan": ("Custom | Dipan",)}
-KATEGORI_NONAKTIF = ("Springbed", "Kasur")
 
 
 def _kategori(kategori):
-	if kategori in KATEGORI_GRUP or kategori in KATEGORI_NONAKTIF:
+	if kategori in KATEGORI_GRUP or kategori in bed.KATEGORI:
 		return kategori
 	frappe.throw(_("Kategori custom tidak dikenal."))
 
@@ -75,10 +74,14 @@ def _grup(item_code):
 @frappe.whitelist()
 def get_catalog(kategori):
 	kategori = _kategori(kategori)
-	out = {"kategori": kategori, "aktif": kategori in KATEGORI_GRUP, "models": [], "bahan": [], "laci_kulit_bahan": sorted(rules.LACI_KULIT_BAHAN)}
-	if not out["aktif"]:
-		return out
 	cfg = settings.load()
+	if kategori == "Springbed":
+		return bed.catalog_springbed(cfg)
+	if kategori == "Kasur":
+		return bed.catalog_kasur(cfg)
+	if kategori not in KATEGORI_GRUP:
+		frappe.throw(_("Kategori custom tidak dikenal."))
+	out = {"kategori": kategori, "aktif": True, "models": [], "bahan": [], "laci_kulit_bahan": sorted(rules.LACI_KULIT_BAHAN)}
 	bahan = _bahan(cfg)
 	models = _models(kategori)
 	dipan = kategori == "Dipan"
@@ -119,8 +122,7 @@ def _int(value, label, minimum=0):
 	return value
 
 
-def _spec(spec):
-	"""Parse dan validasi spec dari klien; kembalikan salinan ternormalisasi."""
+def _load(spec):
 	if isinstance(spec, str):
 		try:
 			spec = json.loads(spec)
@@ -128,6 +130,11 @@ def _spec(spec):
 			frappe.throw(_("Spesifikasi custom tidak valid."))
 	if not isinstance(spec, dict):
 		frappe.throw(_("Spesifikasi custom tidak valid."))
+	return spec
+
+
+def _spec(spec):
+	"""Validasi spec Sofa/Dipan; kembalikan salinan ternormalisasi."""
 	out = {
 		"kategori": _kategori(spec.get("kategori")),
 		"model": spec.get("model"),
@@ -141,8 +148,6 @@ def _spec(spec):
 		"lebar": spec.get("lebar"),
 		"sets": spec.get("sets") or [],
 	}
-	if out["kategori"] in KATEGORI_NONAKTIF:
-		frappe.throw(_("Kategori {0} belum tersedia.").format(out["kategori"]))
 	if not isinstance(out["model"], str) or not isinstance(out["bahan"], str) or not isinstance(out["warna"], str):
 		frappe.throw(_("Model, bahan, dan warna harus berupa teks."))
 	if not isinstance(out["sets"], list) or any(
@@ -166,8 +171,11 @@ def _width(value):
 
 def compute(spec):
 	"""Satu-satunya sumber harga: hitung dari Item Price. Dipakai quote dan pembuatan pesanan."""
-	spec = _spec(spec)
+	spec = _load(spec)
 	cfg = settings.load()
+	if _kategori(spec.get("kategori")) in bed.KATEGORI:
+		return bed.compute(spec, cfg)
+	spec = _spec(spec)
 	kategori = spec["kategori"]
 	model = next((m for m in _models(kategori) if m["item_code"] == spec["model"]), None)
 	if not model:
@@ -199,6 +207,7 @@ def compute(spec):
 		"base_size": quote.base_size,
 		"spesifikasi": {**spec, "konfigurasi": konfigurasi, "tambahan": tambahan},
 		"modal": rules._rp(modal * multiplier) if modal else None,
+		"nama": f"{model['item_name']} / {bahan['item_name']}" + (f" {spec['warna']}" if spec["warna"] else ""),
 	}
 
 
