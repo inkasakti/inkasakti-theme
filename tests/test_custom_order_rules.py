@@ -64,6 +64,32 @@ class CustomRulesTests(unittest.TestCase):
 		quote = self.rules.dipan_quote({"100": 4470000, "120": 5365000}, 100, bongkar_pasang_by_size={"120": 250000})
 		self.assertEqual(quote.unit_total, 4470000 + 250000)
 
+	def test_size_quote_rounds_up(self):
+		quote = self.rules.size_quote({90: 2198000, 120: 2798000}, 95, "Springbed Motif")
+		self.assertEqual((quote.unit_total, quote.base_size), (2798000, 120))
+		self.assertIn("acuan 120", quote.lines[0].label)
+
+	def test_size_quote_unpriced_base_rejected(self):
+		with self.assertRaises(self.rules.RuleError) as ctx:
+			self.rules.size_quote({90: None, 100: None, 120: 4384000}, 95, "Latex 1.5")
+		self.assertEqual(str(ctx.exception), "Latex 1.5 tidak tersedia untuk ukuran 100.")
+
+	def test_size_quote_prorata(self):
+		self.assertEqual(self.rules.size_quote({200: 5155000}, 220, "Kasur").unit_total, 5670500)
+
+	def test_size_quote_no_prorata_rejects(self):
+		with self.assertRaises(self.rules.RuleError) as ctx:
+			self.rules.size_quote({90: 1, 120: 2}, 130, "Springbed Twin", prorata=False)
+		self.assertEqual(str(ctx.exception), "Springbed Twin maksimal 120 cm.")
+
+	def test_size_quote_extras(self):
+		quote = self.rules.size_quote({120: 2714000}, 120, "Dipan", extras=(("Kolam", 636000), ("Laci × 2", 1904000)))
+		self.assertEqual((quote.unit_total, len(quote.lines)), (5254000, 3))
+
+	def test_aksesori_quote_label(self):
+		quote = self.rules.aksesori_quote(306000, "Kasur")
+		self.assertEqual((quote.lines[0].label, quote.unit_total), ("Kasur", 306000))
+
 
 if __name__ == "__main__":
 	unittest.main()
