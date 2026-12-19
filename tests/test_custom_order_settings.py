@@ -47,6 +47,44 @@ class SettingsTests(unittest.TestCase):
 		self.assertEqual(s.peran_dp_kurang, ())
 		self.assertEqual((s.dp_persen, s.batas_perjanjian, s.estimasi_selesai_hari), (50.0, 5000000.0, 14))
 
+	def test_load_maps_springbed_and_kasur(self):
+		doc = D(
+			springbed_ukuran=[D(item="JS 1", lebar=90, twin=1), D(item="JS 2", lebar="100", twin=0)],
+			springbed_kain=[D(nama="Motif", price_list="Custom Springbed | Motif"), D(nama="Knitting", price_list="Custom Springbed | Knitting")],
+			price_list_dipan_springbed="Custom Dipan Springbed",
+			item_sandaran_kayu="CS-TAMBAH-SANDARAN-KAYU", item_kancing="CS-TAMBAH-KANCING",
+			item_single_bed_knitting="CS-TAMBAH-SINGLE-BED-KNITTING", model_single_bed="Single Bed",
+			kasur=[D(item="K-1", kelas="Super", ukuran="160x200")],
+			price_list_kasur="Custom Kasur",
+		)
+		s = setup(doc).load()
+		self.assertEqual(s.springbed_ukuran, (("JS 1", 90, True), ("JS 2", 100, False)))
+		self.assertIs(s.springbed_ukuran[0][2], True)
+		self.assertEqual(list(s.springbed_kain), ["Motif", "Knitting"])
+		self.assertEqual(s.springbed_kain["Knitting"], "Custom Springbed | Knitting")
+		self.assertEqual(s.price_list_dipan_springbed, "Custom Dipan Springbed")
+		self.assertEqual((s.item_sandaran_kayu, s.item_kancing), ("CS-TAMBAH-SANDARAN-KAYU", "CS-TAMBAH-KANCING"))
+		self.assertEqual((s.item_single_bed_knitting, s.model_single_bed), ("CS-TAMBAH-SINGLE-BED-KNITTING", "Single Bed"))
+		self.assertEqual(s.kasur, (("K-1", "Super", "160x200"),))
+		self.assertEqual(s.price_list_kasur, "Custom Kasur")
+
+	def test_empty_springbed_and_kasur(self):
+		s = setup(D()).load()
+		self.assertEqual((s.springbed_ukuran, s.kasur), ((), ()))
+		self.assertEqual(s.springbed_kain, {})
+		for f in ("price_list_dipan_springbed", "item_sandaran_kayu", "item_kancing", "item_single_bed_knitting", "model_single_bed", "price_list_kasur"):
+			self.assertIsNone(getattr(s, f), f)
+
+	def test_new_doctype_json(self):
+		f = {x["fieldname"]: x for x in doctype_json("inkasakti_custom_settings")["fields"]}
+		for name, opt in (("springbed_ukuran", "Inkasakti Custom Springbed Ukuran"), ("springbed_kain", "Inkasakti Custom Springbed Kain"), ("kasur", "Inkasakti Custom Kasur")):
+			self.assertEqual((f[name]["fieldtype"], f[name]["options"]), ("Table", opt))
+			self.assertEqual(doctype_json(opt.lower().replace(" ", "_"))["istable"], 1)
+		order = doctype_json("inkasakti_custom_settings")["field_order"]
+		self.assertEqual(sorted(order), sorted(f))
+		k = {x["fieldname"]: x for x in doctype_json("inkasakti_custom_kasur")["fields"]}
+		self.assertEqual(k["kelas"]["options"], "Biasa\nSuper\nHQ")
+
 	def test_empty_and_blank_lines(self):
 		s = setup(D(dipan_tanpa_kolam=" A \n\n  \nB")).load()
 		self.assertEqual(s.dipan_tanpa_kolam, frozenset({"A", "B"}))
