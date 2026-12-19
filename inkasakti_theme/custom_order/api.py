@@ -67,8 +67,9 @@ def _bahan(cfg):
 	return {code: rows[code] for code in cfg.tingkat if code in rows}
 
 
-def _grup(item_group):
-	return "Kulit" if item_group == "Kulit" else "Kain"
+def _grup(item_code):
+	# grup dari kode, bukan item group: ERP menaruh kain dan kulit di satu grup "Kain & Kulit"
+	return "Kulit" if item_code.startswith("KULIT-") else "Kain"
 
 
 @frappe.whitelist()
@@ -106,7 +107,7 @@ def get_catalog(kategori):
 		out["bahan"].append({
 			"item_code": code,
 			"item_name": row["item_name"],
-			"grup": _grup(row["item_group"]),
+			"grup": _grup(code),
 			"warna": [{"item_code": c, "colour": colour_of[c]} for c in colours.get(code, []) if c in colour_of],
 		})
 	return out
@@ -174,7 +175,7 @@ def compute(spec):
 	bahan = _bahan(cfg).get(spec["bahan"])
 	if not bahan:
 		frappe.throw(_("Bahan {0} tidak ditemukan.").format(spec["bahan"]))
-	grup = _grup(bahan["item_group"])
+	grup = _grup(bahan["item_code"])
 	colours = _attribute_map(_variants([bahan["item_code"]]).get(bahan["item_code"], []), "Colour")
 	if colours and spec["warna"] not in colours.values():
 		frappe.throw(_("Warna {0} tidak tersedia untuk bahan {1}.").format(spec["warna"], spec["bahan"]))

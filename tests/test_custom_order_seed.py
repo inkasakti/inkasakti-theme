@@ -123,7 +123,7 @@ class SeedTest(unittest.TestCase):
 		self.assertEqual(len(templates), 11)
 		for t in templates:
 			self.assertEqual((t["has_variants"], t["attributes.attribute"], t["is_stock_item"]), ("1", "Colour", "1"))
-			self.assertEqual(t["item_group"], "Kulit" if t["item_code"].startswith("KULIT-") else "Kain")
+			self.assertEqual(t["item_group"], "Kain & Kulit")
 		colours = {r["attribute_value"] for r in self.attribute_values("Colour")}
 		counts = {}
 		for v in (r for r in self.bahan if r["variant_of"]):

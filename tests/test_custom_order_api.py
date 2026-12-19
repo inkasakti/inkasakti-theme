@@ -23,7 +23,7 @@ ITEMS = [
 	D(item_code="CS-DIPAN-MOLISS", item_name="Moliss", image=None, item_group="Custom | Dipan", variant_of=None),
 	D(item_code="KAIN-KIMMY", item_name="Kimmy", item_group="Kain", variant_of=None),
 	D(item_code="KULIT-CLIO", item_name="Clio", item_group="Kulit", variant_of=None),
-	D(item_code="KULIT-HUMMER", item_name="Hummer", item_group="Kulit", variant_of=None),
+	D(item_code="KULIT-HUMMER", item_name="Hummer", item_group="Kain & Kulit", variant_of=None),
 	D(item_code="KAIN-LEGACY", item_name="Legacy", item_group="Kain", variant_of=None),
 	D(item_code="KAIN-KIMMY-MERAH", item_name="Kimmy Merah", item_group="Kain", variant_of="KAIN-KIMMY"),
 ]
@@ -103,6 +103,7 @@ class CatalogTests(unittest.TestCase):
 		self.assertEqual(list(bahan), ["KAIN-KIMMY", "KULIT-CLIO", "KULIT-HUMMER", "KAIN-LEGACY"])
 		self.assertEqual(bahan["KAIN-KIMMY"]["warna"], [{"item_code": "KAIN-KIMMY-MERAH", "colour": "Merah"}])
 		self.assertEqual((bahan["KULIT-CLIO"]["grup"], bahan["KULIT-CLIO"]["warna"]), ("Kulit", []))
+		self.assertEqual(bahan["KULIT-HUMMER"]["grup"], "Kulit")  # grup ERP "Kain & Kulit"
 		self.assertEqual(cat["laci_kulit_bahan"], ["KULIT-AUSTIN", "KULIT-HUMMER"])
 
 	def test_catalog_dipan(self):

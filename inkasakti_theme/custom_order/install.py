@@ -49,7 +49,7 @@ def install_fields():
 
 
 def install_item_groups():
-	groups = [("Kulit", "Raw Material", 0), ("Custom", "All Item Groups", 1)]
+	groups = [("Custom", "All Item Groups", 1)]
 	groups += [(f"Custom | {n}", "Custom", 0) for n in SUB_GROUPS]
 	for name, parent, is_group in groups:
 		if frappe.db.exists("Item Group", name):
