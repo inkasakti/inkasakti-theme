@@ -7,7 +7,7 @@ const QuoteSummary = ({ quote, qty, loading, error }) => {
   const money = useCurrencyFormatter();
   return (
     <div className="co-card" aria-live="polite" aria-busy={loading}>
-      <h6>{__("Price breakdown")}</h6>
+      <h6>{quote?.nama ?? __("Price breakdown")}</h6>
       {error && <div className="alert alert-danger py-2 mb-0">{error}</div>}
       {!quote && !error && <div className="text-muted">{loading ? __("Calculating...") : __("Complete the form to see the price.")}</div>}
       {quote && (

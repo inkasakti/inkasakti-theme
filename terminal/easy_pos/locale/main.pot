@@ -3847,3 +3847,35 @@ msgstr ""
 #: posapp/src/components/Cart/CustomCheckoutModal.jsx
 msgid "Select a named customer in the cart first."
 msgstr ""
+
+#: posapp/src/components/CustomOrder/SpringbedForm.jsx
+msgid "Twin"
+msgstr ""
+
+#: posapp/src/components/CustomOrder/SpringbedForm.jsx
+msgid "Bed frame"
+msgstr ""
+
+#: posapp/src/components/CustomOrder/SpringbedForm.jsx
+msgid "No bed frame"
+msgstr ""
+
+#: posapp/src/components/CustomOrder/SpringbedForm.jsx
+msgid "Wooden backrest"
+msgstr ""
+
+#: posapp/src/components/CustomOrder/SpringbedForm.jsx
+msgid "Buttons"
+msgstr ""
+
+#: posapp/src/components/CustomOrder/SpringbedForm.jsx
+msgid "Single bed knitting"
+msgstr ""
+
+#: posapp/src/components/CustomOrder/KasurForm.jsx
+msgid "Class"
+msgstr ""
+
+#: posapp/src/components/CustomOrder/KasurForm.jsx
+msgid "Size"
+msgstr ""

@@ -3847,3 +3847,35 @@ msgstr "Keranjang sudah memiliki pelanggan lain. Hapus pelanggan keranjang dulu.
 #: posapp/src/components/Cart/CustomCheckoutModal.jsx
 msgid "Select a named customer in the cart first."
 msgstr "Pilih pelanggan bernama di keranjang dulu."
+
+#: posapp/src/components/CustomOrder/SpringbedForm.jsx
+msgid "Twin"
+msgstr "Twin"
+
+#: posapp/src/components/CustomOrder/SpringbedForm.jsx
+msgid "Bed frame"
+msgstr "Dipan"
+
+#: posapp/src/components/CustomOrder/SpringbedForm.jsx
+msgid "No bed frame"
+msgstr "Tanpa dipan"
+
+#: posapp/src/components/CustomOrder/SpringbedForm.jsx
+msgid "Wooden backrest"
+msgstr "Sandaran kayu"
+
+#: posapp/src/components/CustomOrder/SpringbedForm.jsx
+msgid "Buttons"
+msgstr "Kancing"
+
+#: posapp/src/components/CustomOrder/SpringbedForm.jsx
+msgid "Single bed knitting"
+msgstr "Single Bed Knitting"
+
+#: posapp/src/components/CustomOrder/KasurForm.jsx
+msgid "Class"
+msgstr "Kelas"
+
+#: posapp/src/components/CustomOrder/KasurForm.jsx
+msgid "Size"
+msgstr "Ukuran"
