@@ -1,0 +1,181 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"ik-h-shortcuts\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Pintasan</b></span>\", \"col\": 12}}, {\"id\": \"ik-s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Produk Custom Setting\", \"col\": 3}}, {\"id\": \"ik-s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Inkasakti POS Settings\", \"col\": 3}}, {\"id\": \"ik-s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Inkasakti HR Settings\", \"col\": 3}}, {\"id\": \"ik-s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Open POS\", \"col\": 3}}, {\"id\": \"ik-h-menu\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Menu</b></span>\", \"col\": 12}}, {\"id\": \"ik-c0\", \"type\": \"card\", \"data\": {\"card_name\": \"Produk Custom Setting\", \"col\": 6}}, {\"id\": \"ik-c1\", \"type\": \"card\", \"data\": {\"card_name\": \"Pengaturan Inkasakti Theme\", \"col\": 6}}]",
+ "creation": "2026-12-21 09:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "setting-gear",
+ "idx": 0,
+ "indicator_color": "",
+ "is_hidden": 0,
+ "label": "Inkasakti Theme",
+ "links": [
+  {
+   "type": "Card Break",
+   "label": "Produk Custom Setting",
+   "link_count": 8,
+   "hidden": 0,
+   "onboard": 0
+  },
+  {
+   "type": "Link",
+   "label": "Produk Custom Setting",
+   "link_type": "DocType",
+   "link_to": "Inkasakti Custom Settings",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Model & Bahan",
+   "link_type": "DocType",
+   "link_to": "Item",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Daftar Harga (Price List)",
+   "link_type": "DocType",
+   "link_to": "Price List",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Harga Custom (Item Price)",
+   "link_type": "DocType",
+   "link_to": "Item Price",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Atribut Warna & Ukuran",
+   "link_type": "DocType",
+   "link_to": "Item Attribute",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Grup Item",
+   "link_type": "DocType",
+   "link_to": "Item Group",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Draft Custom",
+   "link_type": "DocType",
+   "link_to": "Quotation",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Pesanan Custom",
+   "link_type": "DocType",
+   "link_to": "Sales Order",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Pengaturan Inkasakti Theme",
+   "link_count": 3,
+   "hidden": 0,
+   "onboard": 0
+  },
+  {
+   "type": "Link",
+   "label": "Inkasakti POS Settings",
+   "link_type": "DocType",
+   "link_to": "Inkasakti POS Settings",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Inkasakti HR Settings",
+   "link_type": "DocType",
+   "link_to": "Inkasakti HR Settings",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Kasbon",
+   "link_type": "DocType",
+   "link_to": "Kasbon",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  }
+ ],
+ "modified": "2026-12-21 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inkasakti Theme",
+ "name": "Inkasakti Theme",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 1,
+ "shortcuts": [
+  {
+   "type": "DocType",
+   "link_to": "Inkasakti Custom Settings",
+   "label": "Produk Custom Setting",
+   "color": "Grey"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Inkasakti POS Settings",
+   "label": "Inkasakti POS Settings",
+   "color": "Grey"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Inkasakti HR Settings",
+   "label": "Inkasakti HR Settings",
+   "color": "Grey"
+  },
+  {
+   "type": "URL",
+   "url": "/posapp",
+   "label": "Open POS",
+   "color": "Grey"
+  }
+ ],
+ "standard": 1,
+ "title": "Inkasakti Theme",
+ "type": "Workspace"
+}

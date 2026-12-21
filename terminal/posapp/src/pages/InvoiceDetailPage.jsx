@@ -8,10 +8,12 @@ import { getPendingInvoices, retryOfflineInvoice } from "../engine/outbox";
 import usePOSSessionStore from "../store/posSessionStore";
 import { FormView, ConfirmModal, ErrorAlert } from "../components/common";
 import CreditNoteModal from "../components/Invoice/CreditNoteModal";
+import SettleModal from "../components/Receipt/SettleModal";
 import { chargeTypeLabel, formatDate, invoiceStatusBadgeClass, invoiceStatusLabel } from "../utils/format";
 import useEngineSettingsStore from "../engine/settingsStore";
 import useConnectivityStore from "../engine/connectivity";
 import useCurrencyFormatter from "../hooks/useCurrencyFormatter";
+import { toastSuccess, toastWarning } from "../store/toastStore";
 
 // Cashier-facing IDs minted by engine/outbox.js for an invoice queued offline
 // (see queueOfflineInvoice's genDisplayId) — never a real ERPNext Sales
@@ -52,6 +54,9 @@ const InvoiceDetailPage = () => {
   const [cancelError, setCancelError] = useState("");
 
   const [creditNoteOpen, setCreditNoteOpen] = useState(false);
+  const [settleOpen, setSettleOpen] = useState(false);
+  const hasOpeningEntry = usePOSSessionStore((s) => s.hasOpeningEntry);
+  const openOpeningModal = usePOSSessionStore((s) => s.openOpeningModal);
 
   const offlineModeEnabled = useEngineSettingsStore((s) => s.offlineModeEnabled);
   const isOnline = useConnectivityStore((s) => s.isOnline);
@@ -121,6 +126,23 @@ const InvoiceDetailPage = () => {
     } finally {
       setCancelling(false);
     }
+  };
+
+  // Pelunasan butuh shift terbuka; dialog shift ada di halaman Terminal (sama seperti tombol "Open till").
+  const startSettle = () => {
+    if (!hasOpeningEntry) {
+      toastWarning(__("Open a shift first to take payments."));
+      navigate("/posapp/terminal");
+      openOpeningModal();
+      return;
+    }
+    setSettleOpen(true);
+  };
+
+  const handleSettled = ({ change }) => {
+    setSettleOpen(false);
+    toastSuccess(change > 0 ? __("Settlement saved. Change {amount}.", { amount: money(change) }) : __("Settlement saved."));
+    loadInvoice();
   };
 
   const handleCreditNoteCreated = (creditNote) => {
@@ -202,6 +224,7 @@ const InvoiceDetailPage = () => {
 
   const canCancel = invoice?.docstatus === 1;
   const canReturn = invoice?.docstatus === 1 && !invoice?.is_return;
+  const canSettle = canReturn && invoice?.outstanding_amount > 0;
 
   return (
     <>
@@ -214,6 +237,17 @@ const InvoiceDetailPage = () => {
         badge={invoice && <span className={invoiceStatusBadgeClass(invoice.status)}>{invoiceStatusLabel(invoice.status)}</span>}
         actions={
           <>
+            {canSettle && (
+              <button
+                type="button"
+                className="pos-btn pos-btn-primary"
+                disabled={!isOnline}
+                title={!isOnline ? __("Reconnect to settle this invoice") : undefined}
+                onClick={startSettle}
+              >
+                <Icon name="wallet2" style={{ fontSize: 14 }} /> {__("Settle Receivable")}
+              </button>
+            )}
             {canReturn && (
               <button type="button" className="pos-btn pos-btn-secondary" onClick={() => setCreditNoteOpen(true)}>
                 <Icon name="arrow-return-left" style={{ fontSize: 14 }} /> {__("Create Credit Note")}
@@ -431,6 +465,8 @@ const InvoiceDetailPage = () => {
         loading={cancelling}
         error={cancelError}
       />
+
+      {settleOpen && <SettleModal name={invoice.name} onClose={() => setSettleOpen(false)} onDone={handleSettled} />}
 
       <CreditNoteModal
         open={creditNoteOpen}

@@ -17,7 +17,7 @@ import useEngineSettingsStore from "../../engine/settingsStore";
 import { computeCartPricingLocally } from "../../utils/pricingEngine";
 import db from "../../engine/db";
 import InvoicePay from "../InvoicePay";
-import NewCustomerModal from "../Customer/NewCustomerModal";
+import CustomerPicker from "../Customer/CustomerPicker";
 import DraftPickerModal from "./DraftPickerModal";
 import CustomCheckoutModal from "./CustomCheckoutModal";
 import { splitCart } from "../../utils/customOrder";
@@ -67,7 +67,6 @@ const Cart = ({ onSaleComplete }) => {
   const warehouse = usePOSSessionStore((s) => s.warehouse);
   const allowRateChange = usePOSSessionStore((s) => s.allowRateChange);
   const allowDiscountChange = usePOSSessionStore((s) => s.allowDiscountChange);
-  const customerGroups = usePOSSessionStore((s) => s.customerGroups);
 
   const { sendPaymentStatus, sendInvoiceComplete, customerDisplayEnabled } = useCustomerDisplayBroadcaster();
   const openCustomerDisplay = () => {
@@ -111,7 +110,6 @@ const Cart = ({ onSaleComplete }) => {
   const [customCheckout, setCustomCheckout] = useState(false);
   const [expandedIndex, setExpandedIndex] = useState(null);
   const [showDraftPicker, setShowDraftPicker] = useState(false);
-  const [showNewCustomer, setShowNewCustomer] = useState(false);
   const [validationError, setValidationError] = useState("");
   const [couponInput, setCouponInput] = useState("");
   const [couponError, setCouponError] = useState("");
@@ -130,12 +128,6 @@ const Cart = ({ onSaleComplete }) => {
   // Read-only Product Bundle component preview, fetched lazily per item_code
   // the first time its cart line is expanded (see easy_pos.api.item.get_product_bundle_contents).
   const [bundleContents, setBundleContents] = useState({});
-
-  // POS Profile customer_groups restriction (PP-05) — empty = unrestricted,
-  // same convention as item_groups (see easy_pos.api.item._allowed_item_groups).
-  const customerFilters = customerGroups.length
-    ? { customer_group: ["in", customerGroups] }
-    : undefined;
 
   // Re-resolve Pricing Rule discounts (rate/discount_amount/free items)
   // whenever cart contents, the selected customer, or the coupon code change —
@@ -488,32 +480,16 @@ const Cart = ({ onSaleComplete }) => {
               mobile={customerMobile}
               walkIn={!!walkInCustomer && customer === walkInCustomer}
             />
-            <LinkField
-              label={__("Customer")}
-              doctype="Customer"
+            <CustomerPicker
               value={customer}
-              displayValue={customer ? customerName : ""}
-              filters={customerFilters}
-              placeholder={__("Search customer...")}
-              actionIcon="bi-person-plus"
-              actionTitle={__("New customer")}
-              onAction={() => setShowNewCustomer(true)}
-              onChange={(value, option) => {
-                setCustomer(value ?? "", option?.description || option?.value || "");
+              label={customerName}
+              delivery={fulfillment.custom_ik_pos_fulfillment === "Dikirim"}
+              onChange={setCustomer}
+              onCreated={(doc, address) => {
+                if (address) {
+                  useCartStore.setState(({ fulfillment }) => ({ fulfillment: { ...fulfillment, shipping_address_name: address.name } }));
+                }
               }}
-              renderOption={(option) => (
-                <div className="d-flex align-items-center gap-2">
-                  <div className="pos-avatar" style={{ width: 28, height: 28 }}>
-                    {(option.description || option.value)?.slice(0, 2).toUpperCase()}
-                  </div>
-                  <div>
-                    <div className="pos-link-option-label">{option.description || option.value}</div>
-                    {option.description && (
-                      <div className="pos-link-option-desc">{option.value}</div>
-                    )}
-                  </div>
-                </div>
-              )}
             />
             {customer && loyaltyProgram && (
               <div className="mt-1" style={{ fontSize: 11, color: "var(--color-text-muted)" }}>
@@ -1010,20 +986,6 @@ const Cart = ({ onSaleComplete }) => {
 
       {showDraftPicker && (
         <DraftPickerModal onClose={() => setShowDraftPicker(false)} onSelect={selectDraft} />
-      )}
-
-      {showNewCustomer && (
-        <NewCustomerModal
-          delivery={fulfillment.custom_ik_pos_fulfillment === "Dikirim"}
-          onClose={() => setShowNewCustomer(false)}
-          onCreated={(doc, address) => {
-            setCustomer(doc.name, doc.customer_name || doc.name);
-            if (address) {
-              useCartStore.setState(({ fulfillment }) => ({ fulfillment: { ...fulfillment, shipping_address_name: address.name } }));
-            }
-            setShowNewCustomer(false);
-          }}
-        />
       )}
 
       <AlertModal

@@ -5,7 +5,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "links": [],
- "modified": "2026-12-17 09:00:00.000000",
+ "modified": "2026-12-21 15:30:00.000000",
  "modified_by": "Administrator",
  "module": "Inkasakti Theme",
  "owner": "Administrator",
@@ -19,13 +19,30 @@
  "field_order": [
   "tarif_section",
   "tingkat_bahan",
+  "gudang_bahan",
+  "cek_stok_bahan",
+  "stok_minimal_bahan",
   "tambahan_section",
   "item_dudukan_tunggal",
   "item_laci",
   "item_kolam",
   "dipan_tanpa_kolam",
+  "sofa_tanpa_dudukan_tunggal",
+  "bahan_laci_kulit",
+  "produk_tambahan",
   "bongkar_section",
   "bongkar_pasang",
+  "springbed_section",
+  "springbed_ukuran",
+  "springbed_kain",
+  "price_list_dipan_springbed",
+  "item_sandaran_kayu",
+  "item_kancing",
+  "item_single_bed_knitting",
+  "model_single_bed",
+  "kasur_section",
+  "kasur",
+  "price_list_kasur",
   "pl_section",
   "price_list_tambahan",
   "price_list_modal",
@@ -56,6 +73,28 @@
    "label": "Tingkat bahan",
    "options": "Inkasakti Custom Tingkat Bahan",
    "description": "Satu baris per bahan (template Item): Price List sofa dan dipan yang dipakai."
+  },
+  {
+   "fieldname": "gudang_bahan",
+   "fieldtype": "Link",
+   "label": "Gudang stok bahan",
+   "options": "Warehouse",
+   "default": "Gudang Bahan Baku - IKS",
+   "description": "Gudang untuk membaca stok real kain/kulit. Kosongkan untuk menjumlahkan stok dari semua gudang."
+  },
+  {
+   "fieldname": "cek_stok_bahan",
+   "fieldtype": "Check",
+   "label": "Batasi pilihan bahan berdasarkan stok",
+   "default": "1",
+   "description": "Jika aktif, warna dan bahan dengan stok <= stok minimal dinonaktifkan di POS dan ditolak saat simpan/buat pesanan."
+  },
+  {
+   "fieldname": "stok_minimal_bahan",
+   "fieldtype": "Float",
+   "label": "Stok minimal bahan",
+   "default": "0",
+   "description": "Warna bahan dianggap tersedia jika stok real lebih besar dari angka ini."
   },
   {
    "fieldname": "tambahan_section",
@@ -89,6 +128,27 @@
    "label": "Dipan tanpa kolam",
    "default": "CS-DIPAN-MOLISS",
    "description": "Satu kode template dipan per baris."
+  },
+  {
+   "fieldname": "sofa_tanpa_dudukan_tunggal",
+   "fieldtype": "Small Text",
+   "label": "Sofa tanpa dudukan tunggal",
+   "default": "CS-SOFA-KERANG\nCS-SOFA-PRINCESS",
+   "description": "Satu kode template sofa per baris. Kosongkan agar semua model sofa boleh memakai dudukan tunggal."
+  },
+  {
+   "fieldname": "bahan_laci_kulit",
+   "fieldtype": "Small Text",
+   "label": "Bahan kulit untuk dipan dengan laci",
+   "default": "KULIT-AUSTIN\nKULIT-HUMMER",
+   "description": "Satu kode template kulit per baris. Kosongkan untuk melarang laci pada semua bahan kulit."
+  },
+  {
+   "fieldname": "produk_tambahan",
+   "fieldtype": "Table",
+   "label": "Produk tambahan",
+   "options": "Inkasakti Custom Produk Tambahan",
+   "description": "Harga mengikuti Price List sofa per bahan. Jika tabel kosong, katalog memakai bantal dan meja dari grup Custom | Sofa Aksesori."
   },
   {
    "fieldname": "bongkar_section",
@@ -200,6 +260,79 @@
    "label": "Akun cancellation fee",
    "options": "Account",
    "default": "4480.000 - Pendapatan Lain lain - IKS"
+  },
+  {
+   "fieldname": "springbed_section",
+   "fieldtype": "Section Break",
+   "label": "Springbed"
+  },
+  {
+   "fieldname": "springbed_ukuran",
+   "fieldtype": "Table",
+   "label": "Ukuran springbed",
+   "options": "Inkasakti Custom Springbed Ukuran",
+   "description": "Satu baris per ukuran: item (JS 1-JS 9, JD), lebar, dan apakah ukuran twin."
+  },
+  {
+   "fieldname": "springbed_kain",
+   "fieldtype": "Table",
+   "label": "Jenis kain springbed",
+   "options": "Inkasakti Custom Springbed Kain",
+   "description": "Satu baris per jenis kain: Price List yang dipakai."
+  },
+  {
+   "fieldname": "price_list_dipan_springbed",
+   "fieldtype": "Link",
+   "label": "Price List dipan springbed",
+   "options": "Price List",
+   "default": "Custom Dipan Springbed"
+  },
+  {
+   "fieldname": "item_sandaran_kayu",
+   "fieldtype": "Link",
+   "label": "Item tambahan sandaran kayu",
+   "options": "Item",
+   "default": "CS-TAMBAH-SANDARAN-KAYU"
+  },
+  {
+   "fieldname": "item_kancing",
+   "fieldtype": "Link",
+   "label": "Item tambahan kancing",
+   "options": "Item",
+   "default": "CS-TAMBAH-KANCING"
+  },
+  {
+   "fieldname": "item_single_bed_knitting",
+   "fieldtype": "Link",
+   "label": "Item tambahan single bed knitting",
+   "options": "Item",
+   "default": "CS-TAMBAH-SINGLE-BED-KNITTING"
+  },
+  {
+   "fieldname": "model_single_bed",
+   "fieldtype": "Link",
+   "label": "Model dipan Single Bed",
+   "options": "Item",
+   "default": "CS-DIPAN-SB-SINGLE-BED-MOTIF"
+  },
+  {
+   "fieldname": "kasur_section",
+   "fieldtype": "Section Break",
+   "label": "Kasur"
+  },
+  {
+   "fieldname": "kasur",
+   "fieldtype": "Table",
+   "label": "Kasur",
+   "options": "Inkasakti Custom Kasur",
+   "description": "Satu baris per item kasur: kelas dan ukuran."
+  },
+  {
+   "fieldname": "price_list_kasur",
+   "fieldtype": "Link",
+   "label": "Price List kasur",
+   "options": "Price List",
+   "default": "Custom Kasur"
   }
  ],
  "permissions": [

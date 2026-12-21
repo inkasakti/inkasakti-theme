@@ -55,6 +55,7 @@ const LUCIDE = {
   trash: "trash-2",
   trash3: "trash-2",
   "upc-scan": "scan-barcode",
+  wallet2: "wallet",
   "x-circle": "circle-x",
   "x-circle-fill": "circle-x",
   "x-lg": "x",

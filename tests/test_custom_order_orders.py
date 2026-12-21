@@ -4,9 +4,10 @@ import json
 import sys
 import types
 import unittest
+from unittest.mock import patch
 
 from tests import frappe_stub
-from tests.test_custom_order_api import dipan, setup as api_setup, sofa
+from tests.test_custom_order_api import dipan, setup as api_setup, sofa, tambahan
 
 D = frappe_stub._dict
 AKUN_DP = "2121.002 - Uang Muka Pelanggan - IKS"
@@ -61,8 +62,8 @@ class Doc(D):
 		frappe_stub.FRAPPE.log.append(("status", self["doctype"], self["name"], status))
 
 
-def setup(roles=("Kasir POS",), peran_dp_kurang=(), dp_persen=50, refs=(), shift=SHIFT):
-	api = api_setup(roles=roles)
+def setup(roles=("Kasir POS",), peran_dp_kurang=(), dp_persen=50, refs=(), shift=SHIFT, **api_kw):
+	api = api_setup(roles=roles, **api_kw)
 	frappe = frappe_stub.FRAPPE
 	frappe.get_cached_doc("Inkasakti Custom Settings").update(
 		dp_persen=dp_persen, refund_pelanggan_persen=80, refund_perusahaan_persen=100, masa_berlaku_draft_hari=7,
@@ -150,6 +151,28 @@ class BuilderTests(unittest.TestCase):
 		self.assertEqual(json.loads(so["items"][1]["custom_ik_spesifikasi"])["qty"], 2)
 		self.assertEqual(so["custom_ik_jenis_pesanan"], "Custom")
 		self.assertEqual(so["custom_ik_perjanjian_tertulis"], 1)
+
+	def test_build_lines_tambahan_kain_link(self):
+		api, orders, _ = setup()
+		line = orders.build_lines([api.compute(tambahan())], [2])[0]
+		self.assertEqual((line["custom_ik_kain"], line["custom_ik_warna"]), ("KAIN-KIMMY-MERAH", "Merah"))
+		self.assertEqual(api.compute(line["custom_ik_spesifikasi"])["unit_total"], 120000)
+		plain = orders.build_lines([api.compute(dipan())], [1])[0]
+		self.assertEqual((plain["custom_ik_kain"], plain["custom_ik_warna"]), ("KULIT-CLIO", ""))
+
+	def test_orders_reject_out_of_stock_fabric(self):
+		api, orders, frappe = setup(bins=[])
+		with self.assertRaisesRegex(frappe_stub.ValidationError, "habis atau tidak mencukupi"):
+			api.save_draft([{"spec": sofa(), "qty": 1}], "Budi")
+		with self.assertRaisesRegex(frappe_stub.ValidationError, "habis atau tidak mencukupi"):
+			api.create_order(payload())
+		self.assertEqual(frappe.store, {})
+
+	def test_build_lines_springbed_no_kain_link(self):
+		api, orders, frappe = setup()
+		spec = {"kategori": "Springbed", "kain": "Latex 1.5", "ukuran": "120 cm", "konfigurasi": "Kain Latex 1.5", "tambahan": ""}
+		line = orders.build_lines([{"item_code": "JS 3", "unit_total": 1, "spesifikasi": spec}], [1])[0]
+		self.assertEqual((line["custom_ik_kain"], line["custom_ik_ukuran"]), ("", "120 cm"))
 
 	def test_create_order_delivery_date(self):
 		api, orders, frappe = setup()
@@ -466,6 +489,92 @@ REFS = [
 	D(reference_doctype="Sales Order", reference_name="SO-1", docstatus=2, allocated_amount=9000000),
 	D(reference_doctype="Sales Order", reference_name="SO-2", docstatus=1, allocated_amount=9000000),
 ]
+
+
+class AdditionalDPTests(unittest.TestCase):
+	def setUp(self):
+		self.api, _, self.frappe = setup()
+		self.so = submitted_so(self.frappe, grand_total=1000.9, rounded_total=1001, advance_paid=400.5)
+
+	def pay(self, amount=100, mode="Tunai", cashier="Ani", expected=None):
+		return self.api.pay_custom_dp("SO-1", amount, mode, cashier, expected)
+
+	def test_context(self):
+		self.assertEqual(self.api.get_dp_payment_context("SO-1"), {
+			"sales_order": "SO-1", "customer": "Budi", "customer_name": "Budi", "total": 1001,
+			"dp_paid": 400, "remaining": 601, "modes": ["Tunai"], "cashiers": ["Ani", "Budi"],
+		})
+
+	def test_partial_payment_locks_order_and_submits_linked_entry(self):
+		with patch.object(self.frappe, "get_doc", wraps=self.frappe.get_doc) as get_doc:
+			out = self.pay(100.5, expected=601.1)
+			get_doc.assert_any_call("Sales Order", "SO-1", for_update=True)
+		pe, = docs(self.frappe, "Payment Entry")
+		self.assertEqual(out, {"payment_entry": pe.name, "sales_order": "SO-1", "dp_paid": 500, "remaining": 501})
+		self.assertTrue(pe.flags.ignore_permissions)
+		self.assertEqual((pe.docstatus, pe.paid_from, pe.paid_to, pe.paid_amount), (1, AKUN_DP, "Kas Tunai - IKS", 100))
+		self.assertEqual((pe.custom_ep_opening_entry, pe.custom_kasir_bertugas, pe.cost_center), (SHIFT.name, "Ani", "Main - IKS"))
+		self.assertEqual(pe.references, [{"reference_doctype": "Sales Order", "reference_name": "SO-1", "allocated_amount": 100}])
+
+	def test_full_payment_without_configured_cashiers(self):
+		self.frappe.get_meta = lambda dt: types.SimpleNamespace(get_field=lambda name: None)
+		out = self.pay(601, cashier=None)
+		self.assertEqual((out["dp_paid"], out["remaining"]), (1001, 0))
+
+	def test_invalid_amount_or_overpayment(self):
+		for amount in (602, 0, 0.5, -1, True, "100", None, float("nan"), float("inf")):
+			with self.subTest(amount=amount), self.assertRaises(frappe_stub.ValidationError):
+				self.pay(amount)
+		self.assertEqual(self.frappe.log, [])
+
+	def test_changed_or_invalid_expected_remaining(self):
+		for expected in (600, 602, True, "601", float("nan"), float("inf")):
+			with self.subTest(expected=expected), self.assertRaisesRegex(frappe_stub.ValidationError, "Sisa pembayaran sudah berubah"):
+				self.pay(expected=expected)
+		self.assertEqual(self.frappe.log, [])
+
+	def assert_unpayable(self):
+		with self.assertRaises(frappe_stub.ValidationError):
+			self.api.get_dp_payment_context("SO-1")
+		with self.assertRaises(frappe_stub.ValidationError):
+			self.pay()
+		self.assertEqual(self.frappe.log, [])
+
+	def test_shift_required(self):
+		self.frappe.shift = None
+		self.assert_unpayable()
+
+	def test_unpayable_orders_denied_in_both_endpoints(self):
+		for changes in (
+			{"docstatus": 0}, {"docstatus": 2}, {"custom_ik_jenis_pesanan": "Ready Stock"}, {"company": "PT Lain"},
+			{"status": "Closed"}, {"status": "Completed"}, {"status": "Cancelled"}, {"per_billed": 100},
+			{"per_billed": 101}, {"advance_paid": 1001}, {"advance_paid": 1200},
+		):
+			with self.subTest(changes=changes), patch.dict(self.so, changes):
+				self.assert_unpayable()
+
+	def test_invalid_mode_or_cashier(self):
+		for kwargs in ({"mode": ""}, {"mode": True}, {"mode": "Transfer"}, {"cashier": None}, {"cashier": "Lain"}):
+			with self.subTest(kwargs=kwargs), self.assertRaises(frappe_stub.ValidationError):
+				self.pay(**kwargs)
+		self.assertEqual(self.frappe.log, [])
+
+	def test_dp_account_required(self):
+		self.frappe.get_cached_doc("Inkasakti Custom Settings").akun_dp = None
+		with self.assertRaisesRegex(frappe_stub.ValidationError, "Akun DP"):
+			self.pay()
+		self.assertEqual(self.frappe.log, [])
+
+	def test_insert_failure_rolls_back(self):
+		self.frappe.fail_on = ("insert", "Payment Entry")
+		with self.assertRaises(frappe_stub.ValidationError):
+			self.pay()
+		self.assertEqual(self.frappe.rollbacks, 1)
+
+	def test_submit_failure_rolls_back(self):
+		with patch.object(Doc, "submit", side_effect=RuntimeError("gagal")), self.assertRaises(RuntimeError):
+			self.pay()
+		self.assertEqual(self.frappe.rollbacks, 1)
 
 
 class CancelTests(unittest.TestCase):

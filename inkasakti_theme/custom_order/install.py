@@ -2,16 +2,53 @@
 
 import frappe
 
-from inkasakti_theme.custom_order.settings import DOCTYPE
+from inkasakti_theme.custom_order import rules
+from inkasakti_theme.custom_order.settings import DEFAULT_GUDANG_BAHAN, DEFAULT_SOFA_TANPA_TUNGGAL, DOCTYPE, default_produk_tambahan
 from inkasakti_theme.pos_payment.install import add_workspace_link
 
-SUB_GROUPS = ("Sofa", "Sofa Aksesori", "Dipan", "Springbed", "Kasur", "Tambahan")
+SUB_GROUPS = ("Sofa", "Sofa Aksesori", "Dipan", "Dipan Springbed", "Springbed", "Kasur", "Tambahan")
 
 
 def run():
 	install_fields()
 	install_item_groups()
-	add_workspace_link(doctype=DOCTYPE, block_id="ik-custom-settings")
+	seed_defaults()
+	add_workspace_link(doctype=DOCTYPE, block_id="ik-custom-settings", label="Produk Custom Setting")
+
+
+def seed_defaults():
+	"""Isi hanya pengaturan yang belum tersimpan dan tabel produk yang masih kosong."""
+	savepoint = "ik_custom_defaults"
+	if hasattr(frappe.db, "savepoint"):
+		frappe.db.savepoint(savepoint)
+	try:
+		if not frappe.db.exists("DocType", DOCTYPE):
+			return
+		saved = frappe.db.get_singles_dict(DOCTYPE)  # nilai mentah tanpa cast: bedakan belum pernah disimpan vs dikosongkan
+		for field, codes in (
+			("sofa_tanpa_dudukan_tunggal", DEFAULT_SOFA_TANPA_TUNGGAL),
+			("bahan_laci_kulit", rules.LACI_KULIT_BAHAN),
+		):
+			if saved.get(field) is None:
+				frappe.db.set_single_value(DOCTYPE, field, "\n".join(sorted(codes)))
+		for field, value in (("cek_stok_bahan", 1), ("stok_minimal_bahan", 0)):
+			if saved.get(field) is None:
+				frappe.db.set_single_value(DOCTYPE, field, value)
+		if saved.get("gudang_bahan") is None and frappe.db.exists("Warehouse", DEFAULT_GUDANG_BAHAN):
+			frappe.db.set_single_value(DOCTYPE, "gudang_bahan", DEFAULT_GUDANG_BAHAN)
+		doc = frappe.get_single(DOCTYPE)
+		if doc.get("produk_tambahan"):
+			return
+		items = default_produk_tambahan()
+		if items:
+			for row in items:
+				doc.append("produk_tambahan", {"item": row["item_code"], "kelompok": row["kelompok"]})
+			doc.flags.ignore_validate = True
+			doc.save(ignore_permissions=True)
+	except Exception:
+		if hasattr(frappe.db, "savepoint"):
+			frappe.db.rollback(save_point=savepoint)
+		frappe.log_error(title="Inkasakti Custom: pengaturan awal")
 
 
 def _header_fields(after):

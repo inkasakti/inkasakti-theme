@@ -45,21 +45,48 @@ Catatan per langkah:
 
 ## Isian Inkasakti Custom Settings
 
+Buka **Inkasakti Theme** (`/desk/inkasakti-theme`) dan pilih **Produk Custom Setting**.
+
 ### Tingkat bahan (`tingkat_bahan`)
 
-| Bahan | Price List sofa | Price List dipan |
+Gunakan template bahan **stok real** ERP (grup `Kain & Kulit`, atribut varian `Varian Kain`, satuan `Meter`). Kolom `Grup` (`Kain` / `Kulit`) menentukan tab di halaman Custom POS; jika kosong, sistem memakai fallback prefiks `KULIT-`.
+
+| Bahan | Grup | Price List sofa | Price List dipan |
+| --- | --- | --- | --- |
+| Kimmy | Kain | Custom Sofa \| Kimmy-Clio | Custom Dipan \| Kimmy |
+| Clio | Kulit | Custom Sofa \| Kimmy-Clio | Custom Dipan \| Kimmy |
+| Hummer | Kulit | Custom Sofa \| Hummer-Brentwood-Hylos | Custom Dipan \| Upgrade |
+| Brentwood | Kain | Custom Sofa \| Hummer-Brentwood-Hylos | Custom Dipan \| Upgrade |
+| Hylos | Kain | Custom Sofa \| Hummer-Brentwood-Hylos | Custom Dipan \| Upgrade |
+| Legacy | Kain | Custom Sofa \| Legacy | Custom Dipan \| Upgrade |
+| Rivoli | Kain | Custom Sofa \| Rivoli | Custom Dipan \| Upgrade |
+| Austin | Kulit | Custom Sofa \| Austin | Custom Dipan \| Upgrade |
+| Navaro | Kulit | Custom Sofa \| Navaro-Retro | Custom Dipan \| Upgrade |
+| Retro | Kulit | Custom Sofa \| Navaro-Retro | Custom Dipan \| Upgrade |
+| Capella | Kulit | Custom Sofa \| Capella | Custom Dipan \| Upgrade |
+
+Pengaturan stok real bahan:
+
+| Field | Nilai | Keterangan |
 | --- | --- | --- |
-| KAIN-KIMMY | Custom Sofa \| Kimmy-Clio | Custom Dipan \| Kimmy |
-| KULIT-CLIO | Custom Sofa \| Kimmy-Clio | Custom Dipan \| Kimmy |
-| KULIT-HUMMER | Custom Sofa \| Hummer-Brentwood-Hylos | Custom Dipan \| Upgrade |
-| KAIN-BRENTWOOD | Custom Sofa \| Hummer-Brentwood-Hylos | Custom Dipan \| Upgrade |
-| KAIN-HYLOS | Custom Sofa \| Hummer-Brentwood-Hylos | Custom Dipan \| Upgrade |
-| KAIN-LEGACY | Custom Sofa \| Legacy | Custom Dipan \| Upgrade |
-| KAIN-RIVOLI | Custom Sofa \| Rivoli | Custom Dipan \| Upgrade |
-| KULIT-AUSTIN | Custom Sofa \| Austin | Custom Dipan \| Upgrade |
-| KULIT-NAVARO | Custom Sofa \| Navaro-Retro | Custom Dipan \| Upgrade |
-| KULIT-RETRO | Custom Sofa \| Navaro-Retro | Custom Dipan \| Upgrade |
-| KULIT-CAPELLA | Custom Sofa \| Capella | Custom Dipan \| Upgrade |
+| `gudang_bahan` | `Gudang Bahan Baku - IKS` | Gudang pembacaan `Bin.actual_qty`. Kosongkan untuk menjumlahkan semua gudang |
+| `cek_stok_bahan` | `1` (aktif) | Nonaktifkan warna/bahan dengan stok <= stok minimal di POS dan tolak saat simpan/buat pesanan |
+| `stok_minimal_bahan` | `0` | Warna dianggap tersedia jika stok real lebih besar dari angka ini |
+
+Saat pesanan dibuat dari halaman Custom, `custom_ik_kain` pada `Quotation Item` / `Sales Order Item` menautkan langsung ke SKU varian stok real (mis. `KM-13`, `AS-2`). `custom_ik_spesifikasi` tetap menyimpan `bahan` (template), `warna`, dan `warna_item_code`.
+
+### Item tambahan
+
+Masukkan satu kode template Item per baris pada kedua kolom teks berikut. Migrasi hanya mengisi kolom yang belum pernah disimpan.
+
+| Field | Nilai awal | Jika dikosongkan |
+| --- | --- | --- |
+| `sofa_tanpa_dudukan_tunggal` | `CS-SOFA-KERANG` dan `CS-SOFA-PRINCESS` tidak bisa memakai dudukan tunggal | Semua model sofa dengan dudukan boleh memakai dudukan tunggal |
+| `bahan_laci_kulit` | Hanya `Austin` dan `Hummer` (atau kode lama `KULIT-AUSTIN` dan `KULIT-HUMMER` sebelum migrasi data) yang boleh memakai laci | Semua dipan berbahan kulit tidak bisa memakai laci. Bahan kain tetap boleh |
+
+Isi tabel `produk_tambahan` sesuai urutan tampilan. Pilih `item` dan `kelompok` (Bantal, Meja, atau Lainnya). Katalog **Tambahan** hanya menampilkan item aktif yang punya harga di setidaknya satu Price List sofa pada tabel tingkat bahan. Produk ini juga bisa dipilih sebagai tambahan sofa dan tidak muncul di daftar model sofa.
+
+Jika tabel kosong, katalog memakai item aktif di grup `Custom | Sofa Aksesori` dengan awalan `CS-AKS-BANTAL-` dan `CS-AKS-MEJA-`. Migrasi mengisi tabel kosong dari daftar yang sama jika item sudah tersedia. Stool tetap masuk daftar model sofa.
 
 ### Bongkar pasang (`bongkar_pasang`)
 
@@ -121,7 +148,7 @@ Semua harga sofa, dipan, dan bongkar pasang sudah dicocokkan dengan foto jelas (
 Yang masih perlu dicek:
 1. Bongkar pasang ukuran 100 tidak ada di foto.
 2. Kolam untuk Dipan Flat: keterangan Flat di foto tidak menyebut kolam ("Dipan datar"). Keterangan Moliss menulis "Dipan kolam" tanpa harga tambahan, jadi Moliss sudah berkolam dan tambahan kolamnya ditolak. Bila Flat juga tanpa kolam, tambahkan `CS-DIPAN-FLAT` ke `dipan_tanpa_kolam`.
-3. Catatan foto dipan: "Dipan laci kulit hanya bisa Austin/Hammer". Aturan ini belum ditegakkan aplikasi.
+3. Catatan foto dipan "Dipan laci kulit hanya bisa Austin/Hammer" diterapkan melalui `bahan_laci_kulit`. Nama bahan di ERP adalah Hummer.
 4. Catatan kanan foto sofa terpotong. Yang terbaca: kaki kayu 24.000/bh, kaki retro besi 42.000/bh, sofa promo (kain Mulan, Milena, Hope) 4.500.000, dan sofa promo pakai kaki stainless. Item kaki dan promo belum ada di berkas. Harga dudukan tunggal 112.000 sudah dikonfirmasi pengguna (19 Desember 2026) dan dihitung oleh rule `sofa_quote`.
 5. Sofa Tangan Bantal, kolom Hummer/Brentwood/Hylos: terbaca jelas 1.759.000. Polanya janggal (model sejenis 1.721.000), tetapi angka tidak diubah.
 6. Nama baris 23 di foto tertulis "sofa Reclining Lama & Baru" (huruf kecil). Di berkas ditulis "Sofa Reclining Lama & Baru".

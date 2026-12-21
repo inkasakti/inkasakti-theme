@@ -3847,3 +3847,363 @@ msgstr "Keranjang sudah memiliki pelanggan lain. Hapus pelanggan keranjang dulu.
 #: posapp/src/components/Cart/CustomCheckoutModal.jsx
 msgid "Select a named customer in the cart first."
 msgstr "Pilih pelanggan bernama di keranjang dulu."
+
+#: posapp/src/components/CustomOrder/SpringbedForm.jsx
+msgid "Twin"
+msgstr "Twin"
+
+#: posapp/src/components/CustomOrder/SpringbedForm.jsx
+msgid "Bed frame"
+msgstr "Dipan"
+
+#: posapp/src/components/CustomOrder/SpringbedForm.jsx
+msgid "No bed frame"
+msgstr "Tanpa dipan"
+
+#: posapp/src/components/CustomOrder/SpringbedForm.jsx
+msgid "Wooden backrest"
+msgstr "Sandaran kayu"
+
+#: posapp/src/components/CustomOrder/SpringbedForm.jsx
+msgid "Buttons"
+msgstr "Kancing"
+
+#: posapp/src/components/CustomOrder/SpringbedForm.jsx
+msgid "Single bed knitting"
+msgstr "Single Bed Knitting"
+
+#: posapp/src/components/CustomOrder/KasurForm.jsx
+msgid "Class"
+msgstr "Kelas"
+
+#: posapp/src/components/CustomOrder/KasurForm.jsx
+msgid "Size"
+msgstr "Ukuran"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Added to order details"
+msgstr "Ditambahkan ke rincian pesanan"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Complete the form, then add the product here."
+msgstr "Lengkapi formulir, lalu tambahkan produk ke sini."
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Decrease"
+msgstr "Kurangi"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Drawers are not available on leather."
+msgstr "Laci tidak tersedia untuk kulit."
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Drawers on leather are only available for {names}."
+msgstr "Laci pada kulit hanya tersedia untuk {names}."
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Estimated total"
+msgstr "Total estimasi"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Extras (optional)"
+msgstr "Tambahan (opsional)"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Increase"
+msgstr "Tambah"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "No colour found"
+msgstr "Warna tidak ditemukan"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "No model found"
+msgstr "Model tidak ditemukan"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Not available for this material"
+msgstr "Tidak tersedia untuk bahan ini"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Search colour..."
+msgstr "Cari warna..."
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Search model..."
+msgstr "Cari model..."
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Sets"
+msgstr "Set"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Sets + single seats"
+msgstr "Set + dudukan tunggal"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Total seats"
+msgstr "Total dudukan"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "+{n} more"
+msgstr "+{n} lainnya"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "1 day overdue"
+msgstr "Terlambat 1 hari"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Amount is more than the remaining balance."
+msgstr "Jumlah melebihi sisa tagihan."
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Amount received"
+msgstr "Uang diterima"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Cashier on duty"
+msgstr "Kasir bertugas"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Connection lost. Close this dialog and check the order before trying again."
+msgstr "Koneksi terputus. Tutup dialog ini dan periksa pesanannya sebelum mencoba lagi."
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Could not load payment details. Check your connection and try again."
+msgstr "Rincian pembayaran gagal dimuat. Periksa koneksi lalu coba lagi."
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Could not load receivables."
+msgstr "Piutang gagal dimuat."
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Custom DP pending"
+msgstr "DP custom belum lunas"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Custom DP remaining"
+msgstr "Sisa DP custom"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "DP paid"
+msgstr "DP dibayar"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "DP saved. Order is fully paid."
+msgstr "DP tersimpan. Pesanan sudah lunas."
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "DP saved. Remaining {amount}."
+msgstr "DP tersimpan. Sisa {amount}."
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "DP {paid} of {total}"
+msgstr "DP {paid} dari {total}"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Details"
+msgstr "Detail"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Due from"
+msgstr "Jatuh tempo dari"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Due in {n} days"
+msgstr "Jatuh tempo {n} hari lagi"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Due to"
+msgstr "Jatuh tempo sampai"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Due today"
+msgstr "Jatuh tempo hari ini"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Due tomorrow"
+msgstr "Jatuh tempo besok"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Due: {date}"
+msgstr "JT: {date}"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Enter an amount above zero."
+msgstr "Isi jumlah lebih dari nol."
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Every invoice is settled."
+msgstr "Semua invoice sudah lunas."
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Farthest due date"
+msgstr "Jatuh tempo terjauh"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Invoice receivables"
+msgstr "Piutang invoice"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Invoices {invoice} · Custom DP {custom}"
+msgstr "Invoice {invoice} · DP custom {custom}"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Largest balance"
+msgstr "Sisa terbesar"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Mode of payment"
+msgstr "Mode pembayaran"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Nearest due date"
+msgstr "Jatuh tempo terdekat"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "New custom order"
+msgstr "Pesanan custom baru"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Newest"
+msgstr "Terbaru"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "No custom orders are waiting for payment."
+msgstr "Tidak ada pesanan custom yang menunggu pembayaran."
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "No due date"
+msgstr "Tanpa jatuh tempo"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "No open receivables."
+msgstr "Tidak ada piutang terbuka."
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "No receivables match these filters."
+msgstr "Tidak ada piutang yang cocok dengan filter ini."
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Open a shift first to take payments."
+msgstr "Buka shift dulu untuk menerima pembayaran."
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Open transactions"
+msgstr "Transaksi terbuka"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Overdue only"
+msgstr "Hanya terlambat"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Paid {paid} of {total}"
+msgstr "Dibayar {paid} dari {total}"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Pay DP"
+msgstr "Bayar DP"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Pay full"
+msgstr "Bayar lunas"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Payment progress"
+msgstr "Progres pembayaran"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Payment status"
+msgstr "Status pembayaran"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Receivable type"
+msgstr "Jenis piutang"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Receivables"
+msgstr "Piutang"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Receivables & custom deposits"
+msgstr "Piutang & DP custom"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Receivables need an internet connection."
+msgstr "Piutang butuh koneksi internet."
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Receivables summary"
+msgstr "Ringkasan piutang"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Reconnect to settle this invoice"
+msgstr "Sambungkan internet untuk melunasi invoice ini"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Remaining"
+msgstr "Sisa"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Save payment"
+msgstr "Simpan pembayaran"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Search customer or document..."
+msgstr "Cari pelanggan atau dokumen..."
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Select cashier on duty"
+msgstr "Pilih kasir bertugas"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Settle"
+msgstr "Lunasi"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Settle Receivable"
+msgstr "Lunasi Piutang"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Settlement saved."
+msgstr "Pelunasan tersimpan."
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Settlement saved. Change {amount}."
+msgstr "Pelunasan tersimpan. Kembalian {amount}."
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Smallest balance"
+msgstr "Sisa terkecil"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Sort"
+msgstr "Urutkan"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Total remaining"
+msgstr "Total sisa"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "{n} days overdue"
+msgstr "Terlambat {n} hari"
+
+#: posapp/src/components/CustomOrder/BahanPicker.jsx
+msgid "1 colour · {qty}"
+msgstr "1 warna · {qty}"
+
+#: posapp/src/components/CustomOrder/BahanPicker.jsx
+msgid "{n} colours · {qty}"
+msgstr "{n} warna · {qty}"
+
+#: posapp/src/components/CustomOrder/BahanPicker.jsx
+msgid "{available} of {total} in stock"
+msgstr "{available} dari {total} tersedia"
+
+#: posapp/src/components/CustomOrder/BahanPicker.jsx
+msgid "Show out of stock ({n})"
+msgstr "Tampilkan stok habis ({n})"
+
+#: posapp/src/components/CustomOrder/BahanPicker.jsx
+msgid "Hide out of stock"
+msgstr "Sembunyikan stok habis"
