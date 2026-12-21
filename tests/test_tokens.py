@@ -12,27 +12,34 @@ def defined_tokens():
 
 
 def code_files():
-	"""Theme code only; third-party files in public/vendor keep their own values."""
-	return [p for p in PUBLIC.rglob("*") if p.suffix in (".css", ".js") and "vendor" not in p.relative_to(PUBLIC).parts]
+	"""Theme code only; third-party files in public/vendor and compiled delivery bundle keep their own values."""
+	return [p for p in PUBLIC.rglob("*") if p.suffix in (".css", ".js") and not {"vendor", "delivery"}.intersection(p.relative_to(PUBLIC).parts)]
+
+
+def delivery_src_files():
+	src = PUBLIC.parents[1] / "delivery_app" / "src"
+	if not src.is_dir():
+		return []
+	return [p for p in src.rglob("*") if p.suffix in (".css", ".js", ".jsx")]
 
 
 class TokensTest(unittest.TestCase):
 	def test_no_raw_colors_outside_tokens(self):
 		offenders = []
-		for p in code_files():
+		for p in [*code_files(), *delivery_src_files()]:
 			if p == TOKENS:
 				continue
-			text = strip_comments(p.read_text())
+			text = strip_comments(p.read_text(encoding="utf8"))
 			text = re.sub(r"(?m)^\s*//.*$", "", text)
 			if RAW.search(text):
-				offenders.append(str(p.relative_to(PUBLIC)))
+				offenders.append(str(p.relative_to(PUBLIC.parents[1])))
 		self.assertEqual(offenders, [])
 
 	def test_every_used_token_is_defined(self):
 		defined = defined_tokens()
 		missing = {}
-		for p in code_files():
-			used = set(re.findall(r"var\((--ik-[a-z0-9-]+)", p.read_text()))
+		for p in [*code_files(), *delivery_src_files()]:
+			used = set(re.findall(r"var\((--ik-[a-z0-9-]+)", p.read_text(encoding="utf8")))
 			if used - defined:
 				missing[p.name] = sorted(used - defined)
 		self.assertEqual(missing, {})

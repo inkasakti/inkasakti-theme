@@ -44,6 +44,13 @@ class HooksTest(unittest.TestCase):
 		self.assertEqual(h.doctype_js["Sales Order"], "public/js/sales_order_custom.js")
 		self.assertTrue((PUBLIC / "js/sales_order_custom.js").is_file())
 
+	def test_delivery_hooks(self):
+		h = self.hooks
+		self.assertIn({"from_route": "/delivery/<path:app_path>", "to_route": "delivery"}, h.website_route_rules)
+		self.assertEqual(h.doc_events["Payment Entry"]["on_cancel"], "inkasakti_theme.delivery.settlement.on_payment_entry_cancel")
+		self.assertIn("inkasakti_theme.delivery.install.run", h.after_install)
+		self.assertIn("inkasakti_theme.delivery.install.run", h.after_migrate)
+
 	def test_pos_install_runs_every_patch(self):
 		"""Frappe marks an app's patches as done on install without running them."""
 		pos = {}

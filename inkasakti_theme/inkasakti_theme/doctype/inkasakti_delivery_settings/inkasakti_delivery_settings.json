@@ -1,0 +1,49 @@
+{
+ "actions": [],
+ "creation": "2026-12-21 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "issingle": 1,
+ "track_changes": 1,
+ "field_order": [
+  "peran_kepala_pengiriman",
+  "peran_tim_pengiriman",
+  "peran_verifikator_bayar",
+  "wajib_mengetahui",
+  "wajib_foto_kirim",
+  "default_fuel_uom",
+  "tanggal_mulai_antrean",
+  "template_pesan_wa"
+ ],
+ "fields": [
+  {"fieldname": "peran_kepala_pengiriman", "fieldtype": "Table MultiSelect", "label": "Peran kepala pengiriman", "options": "Inkasakti Delivery Role"},
+  {"fieldname": "peran_tim_pengiriman", "fieldtype": "Table MultiSelect", "label": "Peran tim pengiriman", "options": "Inkasakti Delivery Role"},
+  {"fieldname": "peran_verifikator_bayar", "fieldtype": "Table MultiSelect", "label": "Peran verifikator bayar", "options": "Inkasakti Delivery Role"},
+  {"fieldname": "wajib_mengetahui", "fieldtype": "Check", "label": "Wajib persetujuan sebelum berangkat", "default": "1"},
+  {"fieldname": "wajib_foto_kirim", "fieldtype": "Check", "label": "Wajib foto pengiriman", "default": "1"},
+  {"fieldname": "default_fuel_uom", "fieldtype": "Link", "label": "Satuan BBM bawaan", "options": "UOM", "default": "Litre"},
+  {"fieldname": "tanggal_mulai_antrean", "fieldtype": "Date", "label": "Tanggal mulai antrean"},
+  {
+   "fieldname": "template_pesan_wa",
+   "fieldtype": "Small Text",
+   "label": "Template pesan WhatsApp",
+   "description": "Gunakan {customer}, {nota}, {alamat}, {sisa}, atau {sisa_info} untuk menyebut sisa tagihan hanya bila ada."
+  }
+ ],
+ "modified": "2026-12-21 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inkasakti Theme",
+ "name": "Inkasakti Delivery Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

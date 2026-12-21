@@ -91,6 +91,12 @@
 .rc-dp-figures strong { font-size: 14px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .rc-dp-figures .rc-dp-remaining strong { color: var(--color-danger-text); font-size: 15px; }
 .rc-dp-full { margin-bottom: 14px; min-height: 44px; }
+
+.rc-proof { display: inline-grid; gap: 4px; max-width: 100%; cursor: zoom-in; }
+.rc-proof img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; }
+.rc-delivery { display: grid; gap: 12px; }
+.rc-delivery .rc-proof img { width: 100%; height: auto; max-height: 36vh; object-fit: contain; }
+.rc-delivery .pos-field { margin-bottom: 0; }
 @media (max-width: 479px) { .rc-dp-figures { grid-template-columns: minmax(0, 1fr); } }
 
 /* Kartu ringkas di Laporan */

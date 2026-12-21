@@ -4207,3 +4207,95 @@ msgstr ""
 #: posapp/src/components/CustomOrder/BahanPicker.jsx
 msgid "Hide out of stock"
 msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Delivery collections"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Awaiting delivery verification"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Pending"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Verified"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Rejected"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Cash"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Transfer"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Needs review"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Refresh"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "No delivery collections found."
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Delivery collection rejected."
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Verify & settle"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Reject"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Payment proof"
+msgstr ""
+
+#: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Enlarge proof"
+msgstr ""
+
+#: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Select payment method"
+msgstr ""
+
+#: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "This payment method requires proof from the driver."
+msgstr ""
+
+#: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Principal"
+msgstr ""
+
+#: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Payment fee"
+msgstr ""
+
+#: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Change"
+msgstr ""
+
+#: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Notes"
+msgstr ""
+
+#: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Rejection reason"
+msgstr ""
+
+#: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Could not save the delivery collection. Check its status before retrying."
+msgstr ""

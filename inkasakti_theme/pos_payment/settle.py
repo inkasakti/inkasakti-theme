@@ -7,6 +7,7 @@ Kasir tidak punya izin Payment Entry; yang diperiksa di sini adalah izin invoice
 import frappe
 from frappe.utils import cint, flt, today
 
+from inkasakti_theme.delivery.rules import PENDING_VERIFY_STATUSES
 from inkasakti_theme.pos_payment import settings
 from inkasakti_theme.pos_payment.fees import compute_fees
 from inkasakti_theme.pos_payment.invoice import MARK, PROOF_MESSAGE, _cost_center
@@ -52,6 +53,16 @@ def _cashiers() -> list:
 	return [name for name in (field.options or "").split("\n") if name] if field else []
 
 
+def _check_direct_payment(doctype, name):
+	# Dialog yang sudah terbuka bisa mendahului setoran sopir.
+	stop = "Inkasakti Ekspedisi Stop"
+	if frappe.db.exists("DocType", stop) and frappe.db.exists(stop, {
+		"reference_doctype": doctype, "reference_name": name,
+		"status_verifikasi_bayar": ["in", PENDING_VERIFY_STATUSES],
+	}):
+		frappe.throw("Nota ini menunggu verifikasi setoran pengiriman.")
+
+
 def _check(invoice, shift):
 	invoice.check_permission("read")
 	if outstanding_of(invoice) <= 0:
@@ -68,6 +79,7 @@ def get_settlement(name: str) -> dict:
 	shift = _open_shift()
 	invoice = frappe.get_doc("Sales Invoice", name)
 	_check(invoice, shift)
+	_check_direct_payment("Sales Invoice", name)
 	return {
 		"outstanding": outstanding_of(invoice),
 		"total_belanja": total_belanja_of(invoice),
@@ -113,6 +125,7 @@ def settle(name: str, payments: list, outstanding: float, kasir_bertugas: str | 
 	shift = _open_shift()
 	invoice = frappe.get_doc("Sales Invoice", name, for_update=True)
 	_check(invoice, shift)
+	_check_direct_payment("Sales Invoice", name)
 	sisa = outstanding_of(invoice)
 	if abs(sisa - flt(outstanding)) >= 0.01:
 		frappe.throw("Sisa piutang sudah berubah. Tutup dialog ini lalu periksa struknya lagi.")
@@ -138,13 +151,25 @@ def settle(name: str, payments: list, outstanding: float, kasir_bertugas: str | 
 	return {"payment_entries": entries, "change": change}
 
 
-def _receive(invoice, shift, row, fee, akun_biaya, kasir_bertugas) -> str:
+def _payment_fields(amount, cost_center, fee, akun_biaya, proof_url=None, ekspedisi_stop=None):
+	biaya = fee.biaya if fee else 0
+	return {
+		"paid_amount": amount + biaya,
+		"received_amount": amount + biaya,
+		# Potongan minus = kredit ke akun biaya, sama seperti baris biaya di Sales Invoice.
+		"deductions": [{"account": akun_biaya, "cost_center": cost_center, "amount": -biaya, "description": fee.description}] if biaya else [],
+		"custom_ik_biaya": biaya,
+		**({PROOF: proof_url} if proof_url else {}),
+		**({"custom_ik_ekspedisi_stop": ekspedisi_stop} if ekspedisi_stop else {}),
+	}
+
+
+def _receive(invoice, shift, row, fee, akun_biaya, kasir_bertugas, *, proof_url=None, ekspedisi_stop=None) -> str:
 	account = frappe.db.get_value(
 		"Mode of Payment Account", {"parent": row.mode_of_payment, "company": invoice.get("company")}, "default_account"
 	)
 	if not account:
 		frappe.throw(f"Akun untuk metode bayar {row.mode_of_payment} belum diisi.")
-	biaya = fee.biaya if fee else 0
 	paid_from, paid_to = (
 		frappe.db.get_value("Account", acc, ["account_currency", "account_type"], as_dict=True) for acc in (invoice.get("debit_to"), account)
 	)
@@ -164,17 +189,13 @@ def _receive(invoice, shift, row, fee, akun_biaya, kasir_bertugas) -> str:
 		"paid_to": account,
 		"paid_to_account_currency": paid_to.account_currency,
 		"paid_to_account_type": paid_to.account_type,
-		"paid_amount": row.amount + biaya,
-		"received_amount": row.amount + biaya,
+		**_payment_fields(row.amount, cost_center, fee, akun_biaya, proof_url, ekspedisi_stop),
 		"reference_no": invoice.get("name"),  # wajib untuk akun bank
 		"reference_date": today(),
 		"cost_center": cost_center,
 		"references": [{"reference_doctype": "Sales Invoice", "reference_name": invoice.get("name"), "allocated_amount": row.amount}],
-		# Potongan minus = kredit ke akun biaya, sama seperti baris biaya di Sales Invoice.
-		"deductions": [{"account": akun_biaya, "cost_center": cost_center, "amount": -biaya, "description": fee.description}] if biaya else [],
 		"custom_ep_opening_entry": shift.get("name"),
 		"custom_kasir_bertugas": kasir_bertugas,
-		"custom_ik_biaya": biaya,
 	})
 	entry.flags.ignore_permissions = True
 	entry.insert()
