@@ -295,6 +295,11 @@ class DeliveryTests(unittest.TestCase):
 			with patch("builtins.open", side_effect=FileNotFoundError), self.assertRaises(self.f.NotFound):
 				pwa.service_worker()
 
+	def test_pwa_csrf_token_endpoint_is_self_contained(self):
+		pwa = importlib.import_module("inkasakti_theme.delivery.pwa")
+		self.f.sessions = D(get_csrf_token=lambda: "csrf")
+		self.assertEqual(pwa.get_csrf_token(), "csrf")
+
 	def test_private_image_rejects_paths_and_unrelated_attachments(self):
 		pwa = importlib.import_module("inkasakti_theme.delivery.pwa")
 		for url in ("/private/files/../keys.png", "/private/files/no.jpg", "/files/file.jpg"):

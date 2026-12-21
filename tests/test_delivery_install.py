@@ -1,5 +1,6 @@
 import importlib
 import json
+import pathlib
 import sys
 import unittest
 
@@ -76,3 +77,11 @@ class DeliveryInstallTests(unittest.TestCase):
 		])
 		self.assertCountEqual([b["data"]["shortcut_name"] for b in json.loads(self.workspace.content)],
 			["Inkasakti Delivery Settings", "Inkasakti Ekspedisi", "Pengiriman / Delivery"])
+
+	def test_linux_install_script_compiles_and_runs_the_deploy_steps(self):
+		path = pathlib.Path(__file__).resolve().parents[1] / "integrations" / "delivery" / "install.py"
+		source = path.read_text(encoding="utf-8")
+		compile(source, str(path), "exec")
+		for step in ('"migrate"', '"build", "--app", "inkasakti_theme"', '"clear-cache"', "fcntl.flock", "site_config.json",
+				'shutil.which("yarn")', "sw.js", "delivery.html"):
+			self.assertIn(step, source)

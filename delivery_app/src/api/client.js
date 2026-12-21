@@ -11,9 +11,9 @@ axios.interceptors.request.use((config) => {
 
 export const method = (path) => `/api/method/${path}`;
 
-// The precached index.html keeps the raw Jinja placeholders, so the token is fetched explicitly (as /posapp does).
+// The precached index.html keeps the raw Jinja placeholders, so the token is fetched explicitly (self-contained endpoint).
 export const refreshCsrf = async () => {
-	const { data } = await axios.get(method("easy_pos.api.auth.get_csrf_token"));
+	const { data } = await axios.get(method("inkasakti_theme.delivery.pwa.get_csrf_token"));
 	window.csrf_token = data.message;
 };
 

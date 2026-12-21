@@ -11,6 +11,13 @@ TRIP = "Inkasakti Ekspedisi"
 STOP = TRIP + " Stop"
 
 
+# Guest-accessible like easy_pos.api.auth.get_csrf_token: the precached shell keeps raw Jinja placeholders,
+# so the SPA fetches a token before login. Returns only the token, never session data.
+@frappe.whitelist(allow_guest=True)  # nosemgrep: guest-whitelisted-method
+def get_csrf_token() -> str:
+	return frappe.sessions.get_csrf_token()
+
+
 @frappe.whitelist(allow_guest=True)
 def service_worker():
 	from werkzeug.wrappers import Response

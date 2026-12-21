@@ -169,7 +169,7 @@ export default function QueuePage() {
 				<Field label="Sopir">
 					<select value={form.driver} onChange={(e) => setForm({ ...form, driver: e.target.value })}>
 						<option value="">Pilih sopir</option>
-						{fleet.drivers.map((d) => (
+						{fleet.drivers.filter((d) => !d.status || d.status === "Active").map((d) => (
 							<option key={d.name} value={d.name}>
 								{d.full_name}
 							</option>

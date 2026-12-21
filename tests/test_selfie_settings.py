@@ -101,7 +101,7 @@ class SettingsTest(unittest.TestCase):
 		self.assertIn("inkasakti_theme.selfie.retention.purge", h.scheduler_events["daily"])
 		self.assertIn({"dt": "Custom Field", "filters": [["dt", "=", "Employee Checkin"], ["fieldname", "like", "ik_%"]]}, h.fixtures)
 		self.assertEqual(h.doctype_js["Employee Checkin"], "public/js/employee_checkin.js")
-		self.assertEqual(__import__("inkasakti_theme").__version__, "3.5.0")
+		self.assertEqual(__import__("inkasakti_theme").__version__, "3.6.0")
 
 
 if __name__ == "__main__":
