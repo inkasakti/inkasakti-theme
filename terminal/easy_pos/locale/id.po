@@ -4207,3 +4207,95 @@ msgstr "Tampilkan stok habis ({n})"
 #: posapp/src/components/CustomOrder/BahanPicker.jsx
 msgid "Hide out of stock"
 msgstr "Sembunyikan stok habis"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Delivery collections"
+msgstr "Setoran Delivery"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Awaiting delivery verification"
+msgstr "Menunggu verifikasi setoran delivery"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Pending"
+msgstr "Menunggu"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Verified"
+msgstr "Terverifikasi"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Rejected"
+msgstr "Ditolak"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Cash"
+msgstr "Tunai"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Transfer"
+msgstr "Transfer"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Needs review"
+msgstr "Perlu tinjau"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Refresh"
+msgstr "Muat ulang"
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "No delivery collections found."
+msgstr "Tidak ada setoran delivery yang ditemukan."
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Delivery collection rejected."
+msgstr "Setoran delivery ditolak."
+
+#: posapp/src/pages/ReceivablesPage.jsx posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Verify & settle"
+msgstr "Verifikasi & lunaskan"
+
+#: posapp/src/pages/ReceivablesPage.jsx posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Reject"
+msgstr "Tolak"
+
+#: posapp/src/pages/ReceivablesPage.jsx posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Payment proof"
+msgstr "Bukti pembayaran"
+
+#: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Enlarge proof"
+msgstr "Perbesar bukti pembayaran"
+
+#: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Select payment method"
+msgstr "Pilih metode pembayaran"
+
+#: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "This payment method requires proof from the driver."
+msgstr "Metode pembayaran ini membutuhkan bukti dari sopir."
+
+#: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Principal"
+msgstr "Pokok"
+
+#: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Payment fee"
+msgstr "Biaya metode"
+
+#: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Change"
+msgstr "Kembalian"
+
+#: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Notes"
+msgstr "Catatan"
+
+#: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Rejection reason"
+msgstr "Alasan penolakan"
+
+#: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
+msgid "Could not save the delivery collection. Check its status before retrying."
+msgstr "Setoran delivery gagal disimpan. Periksa statusnya sebelum mencoba lagi."

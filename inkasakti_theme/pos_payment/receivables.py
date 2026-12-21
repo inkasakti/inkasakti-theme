@@ -5,6 +5,8 @@ from frappe import _
 from frappe.utils import flt, nowdate
 
 from inkasakti_theme.custom_order import orders
+from inkasakti_theme.delivery import settings as delivery_settings
+from inkasakti_theme.delivery.rules import PENDING_VERIFY_STATUSES
 from inkasakti_theme.pos_payment import settle
 
 
@@ -73,12 +75,23 @@ def _load(tab=None, unpaid_only=True):
 		"invoice_outstanding": 0.0, "invoice_count": 0, "invoice_overdue_count": 0,
 		"custom_remaining": 0.0, "custom_dp_paid": 0.0, "custom_count": 0, "custom_overdue_count": 0,
 	}
+	pending = {}
+	if frappe.db.exists("DocType", "Inkasakti Ekspedisi Stop"):
+		from inkasakti_theme.delivery.settlement import _company_stops
+
+		stops = _company_stops(company, PENDING_VERIFY_STATUSES, [])
+		summary["delivery_pending_count"] = len(stops)
+		pending = {(s["reference_doctype"], s["reference_name"]): s["status_verifikasi_bayar"] for s, _ in stops}
 	sources = (
 		("invoice", _invoice_rows(company, unpaid_only=(tab != "invoice") or unpaid_only)),
 		("custom", _custom_rows(company, unpaid_only=(tab != "custom") or unpaid_only)),
 	)
 	for source, records in sources:
+		doctype, action = ("Sales Invoice", "can_settle") if source == "invoice" else ("Sales Order", "can_pay_dp")
 		for row in records:
+			row["delivery_pending_status"] = pending.get((doctype, row["name"]), "")
+			if row["delivery_pending_status"]:
+				row[action] = False
 			unpaid = row["remaining"] > 0
 			row["is_overdue"] = bool(unpaid and row["due_date"] and _date(row["due_date"]) < today)
 			if unpaid:
@@ -166,7 +179,10 @@ def list_receivables(
 	page = filtered[start:start + length]
 	if tab == "custom":
 		_attach_items(page)
-	return {"currency": currency, "summary": summary, "rows": page, "total_count": len(filtered)}
+	return {
+		"currency": currency, "summary": summary, "rows": page, "total_count": len(filtered),
+		"can_verify_delivery": "delivery_pending_count" in summary and delivery_settings.is_verifikator(),
+	}
 
 
 @frappe.whitelist()

@@ -13,6 +13,7 @@ from frappe import _
 from frappe.utils import add_days, flt, getdate, nowdate
 
 from inkasakti_theme.custom_order import rules, settings
+from inkasakti_theme.delivery.rules import ACTIVE_TRIP_STATUSES
 from inkasakti_theme.pos_payment.fees import round_half_even
 
 MANAJER = ("Sales Manager", "System Manager")
@@ -337,12 +338,17 @@ def _dp_amount(shift, mode, kasir_bertugas, amount):
 	return amount
 
 
-def _submit_dp(so, shift, cfg, amount, mode, kasir_bertugas):
+def _submit_dp(so, shift, cfg, amount, mode, kasir_bertugas, *, proof_url=None, fee=None, akun_biaya=None, ekspedisi_stop=None):
+	from inkasakti_theme.pos_payment.settle import _payment_fields
+
 	company = so.get("company")
-	pe = frappe.get_doc(build_dp_payment_entry(
+	data = build_dp_payment_entry(
 		so, amount, mode, _bank_cash(mode, company), cfg.akun_dp, kasir_bertugas, shift.name,
 		_cost_center(company, shift.pos_profile),
-	))
+	)
+	if ekspedisi_stop or fee or proof_url:
+		data.update(_payment_fields(amount, data["cost_center"], fee, akun_biaya, proof_url, ekspedisi_stop))
+	pe = frappe.get_doc(data)
 	_sudo(pe).insert()
 	pe.submit()
 	return pe
@@ -460,6 +466,7 @@ def get_dp_payment_context(sales_order: str) -> dict:
 	shift = settle._open_shift()
 	so = frappe.get_doc("Sales Order", sales_order)
 	total, dp_paid, remaining = _payable_balance(so, shift)
+	settle._check_direct_payment("Sales Order", sales_order)
 	return {
 		"sales_order": so.name, "customer": so.get("customer"), "customer_name": so.get("customer_name") or so.get("customer"),
 		"total": total, "dp_paid": dp_paid, "remaining": remaining,
@@ -477,6 +484,7 @@ def pay_custom_dp(
 	_akun_dp(cfg)
 	so = frappe.get_doc("Sales Order", sales_order, for_update=True)
 	_total, dp_paid, remaining = _payable_balance(so, shift)
+	settle._check_direct_payment("Sales Order", sales_order)
 	if expected_remaining is not None:
 		if not _valid_number(expected_remaining) or abs(remaining - round_half_even(expected_remaining, 0)) >= 1:
 			frappe.throw(_("Sisa pembayaran sudah berubah. Muat ulang halaman lalu coba lagi."))
@@ -491,6 +499,20 @@ def pay_custom_dp(
 	return {"payment_entry": pe.name, "sales_order": so.name, "dp_paid": dp_paid + amount, "remaining": remaining - amount}
 
 
+def _check_delivery_before_cancel(sales_order):
+	stop = "Inkasakti Ekspedisi Stop"
+	if not frappe.db.exists("DocType", stop):
+		return
+	stops = frappe.get_all(
+		stop, filters={"reference_doctype": "Sales Order", "reference_name": sales_order},
+		fields=["parent", "status_kirim"], parent_doctype="Inkasakti Ekspedisi",
+	)
+	if stops and (any(row["status_kirim"] == "Terkirim" for row in stops) or frappe.db.exists(
+		"Inkasakti Ekspedisi", {"name": ["in", [row["parent"] for row in stops]], "status": ["in", ACTIVE_TRIP_STATUSES]},
+	)):
+		frappe.throw(_("Pesanan sudah terkirim atau masih dalam ekspedisi aktif."))
+
+
 def cancel_custom_order(sales_order, penyebab, mode_of_payment):
 	so = frappe.get_doc("Sales Order", sales_order, for_update=True)  # kunci baris: dua klik bersamaan tidak refund dua kali
 	if not frappe.has_permission("Sales Order", "cancel", so):
@@ -501,6 +523,7 @@ def cancel_custom_order(sales_order, penyebab, mode_of_payment):
 		frappe.throw(_("Pembatalan Sales Order {0} sudah diproses.").format(so.name))
 	if (so.get("per_billed") or 0) > 0 or (so.get("per_delivered") or 0) > 0 or so.get("status") in ("Closed", "Completed"):
 		frappe.throw(_("Sales Order {0} sudah ditagih, dikirim, atau ditutup, jadi tidak bisa dibatalkan di sini.").format(so.name))
+	_check_delivery_before_cancel(so.name)
 	cfg = settings.load()
 	_akun_dp(cfg)
 	persen = {"Pelanggan": cfg.refund_pelanggan_persen, "Perusahaan": cfg.refund_perusahaan_persen}.get(penyebab)
