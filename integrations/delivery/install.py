@@ -18,15 +18,14 @@ def build_pwa():
     """The bundle (public/delivery, www/delivery.html) is not committed, so every deploy builds it."""
     if not (APP / "package.json").is_file():
         raise SystemExit("Sumber delivery_app tidak ditemukan pada checkout tema.")
-    if shutil.which("yarn"):
-        frozen = ["--frozen-lockfile"] if (APP / "yarn.lock").is_file() else []
-        run("yarn", "install", *frozen, cwd=APP)
-        run("yarn", "build", cwd=APP)
-    elif shutil.which("npm"):
-        run("npm", "ci" if (APP / "package-lock.json").is_file() else "install", cwd=APP)
+    if (APP / "package-lock.json").is_file() and shutil.which("npm"):
+        run("npm", "ci", cwd=APP)
         run("npm", "run", "build", cwd=APP)
+    elif (APP / "yarn.lock").is_file() and shutil.which("yarn"):
+        run("yarn", "install", "--frozen-lockfile", cwd=APP)
+        run("yarn", "build", cwd=APP)
     else:
-        raise SystemExit("yarn atau npm diperlukan untuk membangun delivery_app.")
+        raise SystemExit("Lockfile (package-lock.json / yarn.lock) dan npm/yarn diperlukan untuk membangun delivery_app.")
     for built in (SOURCE / "inkasakti_theme" / "public" / "delivery" / "sw.js", SOURCE / "inkasakti_theme" / "www" / "delivery.html"):
         if not built.is_file():
             raise SystemExit(f"Build delivery_app tidak menghasilkan {built}.")

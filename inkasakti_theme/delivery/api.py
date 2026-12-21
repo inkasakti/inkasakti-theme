@@ -404,8 +404,9 @@ def _note(stop, message):
 	stop.catatan_verifikasi = "\n".join(filter(None, [stop.get("catatan_verifikasi"), message]))
 
 
-def _review(stop, message):
-	stop.status_verifikasi_bayar = "Perlu Tinjau"
+def _review(stop, message, *, escalate=True):
+	if escalate and not stop.get("payment_entry") and stop.get("status_verifikasi_bayar") != "Terverifikasi":
+		stop.status_verifikasi_bayar = "Perlu Tinjau"
 	_note(stop, f"{now_datetime()} · {frappe.session.user} · {message}")
 
 
@@ -432,7 +433,8 @@ def deliver_stop(
 	if conflict:
 		# Pertahankan hasil pertama dan tautkan bukti kedua pada catatan pemeriksaan.
 		_review(stop, f"Ekspedisi {doc.status}, tujuan {stop.status_kirim}. Laporan lain: "
-			f"{status_kirim}, {nama_penerima}, {catatan_kirim} {photo or ''}".strip())
+			f"{status_kirim}, {nama_penerima}, {catatan_kirim} {photo or ''}".strip(),
+			escalate=stop.get("status_verifikasi_bayar") != "Tidak Perlu")
 		if photo and not stop.get("foto_pengiriman") and doc.status == "Dibatalkan":
 			stop.foto_pengiriman = photo
 	else:

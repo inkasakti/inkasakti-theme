@@ -370,3 +370,19 @@ class DeliveryTests(unittest.TestCase):
 				pwa.get_private_image(url)
 			self.rows["Payment Entry"][0].custom_ik_ekspedisi_stop = "S"
 			self.assertEqual(pwa.get_private_image(url).data, b"\xff\xd8\xffimage")
+
+	def test_conflict_on_verified_or_paid_stop_preserves_status_and_records_note(self):
+		args = self.start()
+		self.delivered(*args)
+		self.rows[STOP][0].update(status_verifikasi_bayar="Terverifikasi", payment_entry="ACC-PAY-0001")
+		stop = self.api.deliver_stop(*args, "Gagal Kirim", catatan_kirim="Helper telat", foto_data_url=data_url("PNG"), client_key="dup-d")["stops"][0]
+		self.assertEqual(stop["status_verifikasi_bayar"], "Terverifikasi")
+		self.assertIn("Helper telat", stop["catatan_verifikasi"])
+		self.assertEqual(len(self.rows["File"]), 2)
+		stop = self.api.record_field_payment(*args, "Cash", 50000, catatan="Cash telat", client_key="dup-p")["stops"][0]
+		self.assertEqual(stop["status_verifikasi_bayar"], "Terverifikasi")
+		self.assertIn("Cash telat", stop["catatan_verifikasi"])
+		self.rows[STOP][0].update(status_verifikasi_bayar="Tidak Perlu", payment_entry=None)
+		stop = self.api.deliver_stop(*args, "Gagal Kirim", catatan_kirim="Stop lunas", client_key="dup-l")["stops"][0]
+		self.assertEqual(stop["status_verifikasi_bayar"], "Tidak Perlu")
+		self.assertIn("Stop lunas", stop["catatan_verifikasi"])

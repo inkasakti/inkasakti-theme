@@ -83,5 +83,5 @@ class DeliveryInstallTests(unittest.TestCase):
 		source = path.read_text(encoding="utf-8")
 		compile(source, str(path), "exec")
 		for step in ('"migrate"', '"build", "--app", "inkasakti_theme"', '"clear-cache"', "fcntl.flock", "site_config.json",
-				'shutil.which("yarn")', "sw.js", "delivery.html"):
+				"package-lock.json", '"npm"', '"ci"', '"--frozen-lockfile"', "sw.js", "delivery.html"):
 			self.assertIn(step, source)

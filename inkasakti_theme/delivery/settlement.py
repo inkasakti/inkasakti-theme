@@ -75,6 +75,13 @@ def list_pending_settlements(status: str = "pending", search: str = "", limit_st
 	if status not in STATUSES:
 		frappe.throw("Status setoran tidak valid.")
 	company = orders._company(shift)
+	summary = dict(pending_count=0, cash_count=0, cash_total=0, transfer_count=0, transfer_total=0, review_count=0)
+	if not verifier:
+		return {
+			"rows": [], "total_count": 0, "summary": summary, "can_verify": False,
+			"modes": [], "cashiers": [], "cash": [], "payment_rules": [],
+			"currency": frappe.get_cached_value("Company", company, "default_currency") or "IDR",
+		}
 	statuses = STATUSES["pending"] if status == "pending" else STATUSES["all"]
 	stops = _company_stops(
 		company, statuses,
@@ -82,7 +89,6 @@ def list_pending_settlements(status: str = "pending", search: str = "", limit_st
 		 "mode_of_payment", "nominal_lapangan", "biaya_metode", "foto_bukti_bayar", "catatan_verifikasi", "payment_entry"],
 		["tanggal", "driver_nama", "plat_nomor"],
 	)
-	summary = dict(pending_count=0, cash_count=0, cash_total=0, transfer_count=0, transfer_total=0, review_count=0)
 	rows = []
 	query = (search or "").strip().casefold()
 	for stop, trip in stops:
@@ -147,9 +153,10 @@ def _lock_stop(stop_name):
 	return stop, trip
 
 
-def _record_decision(stop_name, status, note, **values):
-	frappe.db.set_value(STOP, stop_name, {
-		"status_verifikasi_bayar": status, "catatan_verifikasi": note,
+def _record_decision(stop, status, note, **values):
+	combined = "\n".join(filter(None, [stop.get("catatan_verifikasi"), (note or "").strip()]))
+	frappe.db.set_value(STOP, stop.name, {
+		"status_verifikasi_bayar": status, "catatan_verifikasi": combined,
 		"diverifikasi_oleh": frappe.session.user, "diverifikasi_pada": now_datetime(), **values,
 	})
 
@@ -208,7 +215,7 @@ def verify_settlement(
 			doc, shift, cfg, row.amount, mode_of_payment, kasir_bertugas,
 			proof_url=proof_url, fee=fee, akun_biaya=ps.akun_biaya, ekspedisi_stop=stop_name,
 		).name
-	_record_decision(stop_name, "Terverifikasi", catatan, payment_entry=entry, biaya_metode=biaya, mode_of_payment=mode_of_payment)
+	_record_decision(stop, "Terverifikasi", catatan, payment_entry=entry, biaya_metode=biaya, mode_of_payment=mode_of_payment)
 	return {"payment_entry": entry, "stop_name": stop_name, "biaya": biaya, "change": change}
 
 
@@ -218,10 +225,12 @@ def reject_settlement(stop_name: str, alasan: str) -> dict:
 	alasan = (alasan or "").strip()
 	if not alasan:
 		frappe.throw("Isi alasan penolakan.")
-	_, trip = _lock_stop(stop_name)
+	stop, trip = _lock_stop(stop_name)
 	if trip.get("company") != orders._company(settle.find_open_shift()):
 		frappe.throw("Ekspedisi ini milik perusahaan lain.")
-	_record_decision(stop_name, "Ditolak", alasan)
+	if frappe.session.user in (trip.get("driver_user"), trip.get("helper_user")) and "System Manager" not in frappe.get_roles():
+		frappe.throw("Sopir atau helper tidak boleh menolak setoran sendiri.", frappe.PermissionError)
+	_record_decision(stop, "Ditolak", alasan)
 	return {"stop_name": stop_name, "status_verifikasi_bayar": "Ditolak"}
 
 

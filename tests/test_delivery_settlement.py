@@ -140,13 +140,27 @@ class DeliverySettlementTests(unittest.TestCase):
 
 	def test_reject_requires_reason_and_creates_no_payment_entry(self):
 		self.f.shift = None
+		self.stop.catatan_verifikasi = "bukti kedua /private/files/kedua.jpg"
 		with self.assertRaises(frappe_stub.ValidationError):
 			self.api.reject_settlement("S1", "   ")
+		for user in ("driver", "helper"):
+			self.f.session.user = user
+			with self.assertRaises(frappe_stub.PermissionError):
+				self.api.reject_settlement("S1", "tolak sendiri")
+		self.f.session.user = "kasir"
 		self.api.reject_settlement("S1", " belum masuk ")
-		self.assertEqual((self.stop.status_verifikasi_bayar, self.stop.catatan_verifikasi), ("Ditolak", "belum masuk"))
+		self.assertEqual(self.stop.status_verifikasi_bayar, "Ditolak")
+		self.assertIn("bukti kedua /private/files/kedua.jpg", self.stop.catatan_verifikasi)
+		self.assertIn("belum masuk", self.stop.catatan_verifikasi)
 		with self.assertRaises(frappe_stub.ValidationError):
 			self.verify()
 		self.assertEqual(docs(self.f, "Payment Entry"), [])
+
+	def test_verify_appends_to_existing_review_note(self):
+		self.stop.catatan_verifikasi = "bukti konflik /private/files/konflik.jpg"
+		self.verify()
+		self.assertIn("bukti konflik /private/files/konflik.jpg", self.stop.catatan_verifikasi)
+		self.assertIn("OK", self.stop.catatan_verifikasi)
 
 	def test_verifier_tab_and_invoice_preview_exclude_old_fee(self):
 		self.stop.update(reference_doctype="Sales Invoice", reference_name="I1", total_nota=1010000)
@@ -156,7 +170,10 @@ class DeliverySettlementTests(unittest.TestCase):
 		self.assertEqual(row["total_belanja"], 1000000)
 		self.f.roles = []
 		self.assertFalse(self.receivables.list_receivables()["can_verify_delivery"])
-		self.assertFalse(self.api.list_pending_settlements()["can_verify"])
+		non_verifier = self.api.list_pending_settlements()
+		self.assertFalse(non_verifier["can_verify"])
+		self.assertEqual(non_verifier["rows"], [])
+		self.assertEqual(non_verifier["total_count"], 0)
 
 	def test_stop_with_link_cannot_be_verified_or_rejected_even_if_pending(self):
 		self.stop.payment_entry = "EXISTING"
