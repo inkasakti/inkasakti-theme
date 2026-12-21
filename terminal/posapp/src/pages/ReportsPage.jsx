@@ -4,6 +4,8 @@ import { __, _t, tData, useTranslation } from "../translation";
 import { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { fetchSalesReport, fetchPastShifts } from "../api/Reports";
+import { fetchReceivablesSummary } from "../api/Receivables";
+import "../components/Receivables/style.css";
 import usePOSSessionStore from "../store/posSessionStore";
 import useCurrencyFormatter from "../hooks/useCurrencyFormatter";
 import {
@@ -53,6 +55,8 @@ const ReportsPage = () => {
   const [reportCurrency, setReportCurrency] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  // Piutang ringkas; gagal dimuat tidak boleh merusak laporan penjualan, jadi kartunya cukup disembunyikan.
+  const [receivables, setReceivables] = useState(null);
 
   // Which shift the "Shift" scope reports on — defaults to the currently
   // open one, but a cashier can switch to a past (closed) shift to review
@@ -64,6 +68,9 @@ const ReportsPage = () => {
 
   useEffect(() => {
     fetchPastShifts().then((shifts) => setPastShifts(shifts ?? []));
+    fetchReceivablesSummary()
+      .then(setReceivables)
+      .catch(() => setReceivables(null));
   }, []);
 
   // openingDetail/pastShifts hydrate asynchronously after mount — default
@@ -95,6 +102,10 @@ const ReportsPage = () => {
   // currency than the open one) — see easy_pos.api.pos.get_sales_report.
   const formatCurrency = useCurrencyFormatter([report?.currency]);
   const money = (value) => formatCurrency(value, report?.currency);
+  // Piutang dalam mata uangnya sendiri, terlepas dari mata uang laporan.
+  const receivableFormat = useCurrencyFormatter([receivables?.currency]);
+  const receivableMoney = (value) => receivableFormat(value, receivables?.currency);
+  const overdueCount = (receivables?.invoice_overdue_count ?? 0) + (receivables?.custom_overdue_count ?? 0);
 
   // Without this, the Topbar keeps showing whatever the previously visited
   // page set (title/search box) since this page never touched it.
@@ -217,6 +228,34 @@ const ReportsPage = () => {
             />
             <StatTile icon="bi-basket" accent="warning" label={__("Avg ticket")} value={money(kpis.avg_ticket)} />
           </div>
+
+          {receivables && (
+            <Link to="/posapp/receivables" className="pos-card pos-card-interactive rc-report-card mb-3">
+              <div className="d-flex align-items-center gap-2">
+                <div className="pos-icon-badge primary">
+                  <Icon name="bi-wallet2" />
+                </div>
+                <div>
+                  <strong style={{ fontSize: 14 }}>{__("Receivables & custom deposits")}</strong>
+                  <small className="d-block text-muted">{__("View all")}</small>
+                </div>
+              </div>
+              <div className="rc-report-figs">
+                <div>
+                  <small>{__("Invoice receivables")}</small>
+                  <strong>{receivableMoney(receivables.invoice_outstanding)}</strong>
+                </div>
+                <div>
+                  <small>{__("Custom DP remaining")}</small>
+                  <strong>{receivableMoney(receivables.custom_remaining)}</strong>
+                </div>
+                <div>
+                  <small>{__("Overdue")}</small>
+                  <strong style={overdueCount > 0 ? { color: "var(--color-danger-text)" } : undefined}>{overdueCount}</strong>
+                </div>
+              </div>
+            </Link>
+          )}
 
           <div
             className="mb-3"

@@ -3943,3 +3943,247 @@ msgstr ""
 #: posapp/src/pages/CustomOrderPage.jsx
 msgid "Total seats"
 msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "+{n} more"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "1 day overdue"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Amount is more than the remaining balance."
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Amount received"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Cashier on duty"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Connection lost. Close this dialog and check the order before trying again."
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Could not load payment details. Check your connection and try again."
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Could not load receivables."
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Custom DP pending"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Custom DP remaining"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "DP paid"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "DP saved. Order is fully paid."
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "DP saved. Remaining {amount}."
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "DP {paid} of {total}"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Details"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Due from"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Due in {n} days"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Due to"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Due today"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Due tomorrow"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Due: {date}"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Enter an amount above zero."
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Every invoice is settled."
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Farthest due date"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Invoice receivables"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Invoices {invoice} · Custom DP {custom}"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Largest balance"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Mode of payment"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Nearest due date"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "New custom order"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Newest"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "No custom orders are waiting for payment."
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "No due date"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "No open receivables."
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "No receivables match these filters."
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Open a shift first to take payments."
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Open transactions"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Overdue only"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Paid {paid} of {total}"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Pay DP"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Pay full"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Payment progress"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Payment status"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Receivable type"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Receivables"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Receivables & custom deposits"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Receivables need an internet connection."
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Receivables summary"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Reconnect to settle this invoice"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Remaining"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Save payment"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Search customer or document..."
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Select cashier on duty"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Settle"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Settle Receivable"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Settlement saved."
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Settlement saved. Change {amount}."
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Smallest balance"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Sort"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "Total remaining"
+msgstr ""
+
+#: posapp/src/pages/ReceivablesPage.jsx
+msgid "{n} days overdue"
+msgstr ""

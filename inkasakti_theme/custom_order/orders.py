@@ -10,7 +10,7 @@ import math
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, getdate, nowdate
+from frappe.utils import add_days, flt, getdate, nowdate
 
 from inkasakti_theme.custom_order import rules, settings
 from inkasakti_theme.pos_payment.fees import round_half_even
@@ -212,10 +212,11 @@ def _lines(lines):
 
 def _company(shift):
 	if shift:
-		return shift.company
-	import erpnext
+		company = shift.company
+	else:
+		import erpnext
 
-	company = erpnext.get_default_company()
+		company = erpnext.get_default_company()
 	if not company:
 		frappe.throw(_("Company default belum diatur."))
 	return company
@@ -291,6 +292,62 @@ def _existing_order(client_key, customer):
 	return {"sales_order": names[0], "payment_entry": pes[0] if pes else None}
 
 
+def dp_closed(so):
+	return so.get("status") in ("Closed", "Completed", "Cancelled") or flt(so.get("per_billed")) >= 100
+
+
+def dp_balance(so):
+	total = round_half_even(so.get("rounded_total") or so.get("grand_total") or 0, 0)
+	dp_paid = round_half_even(so.get("advance_paid") or 0, 0)
+	return total, dp_paid, max(total - dp_paid, 0.0)
+
+
+def _payable_balance(so, shift):
+	if so.get("docstatus") != 1 or so.get("custom_ik_jenis_pesanan") != "Custom":
+		frappe.throw(_("Hanya Sales Order custom yang sudah disubmit yang bisa dibayar."))
+	if so.get("company") != shift.company:
+		frappe.throw(_("Pesanan ini milik perusahaan lain."))
+	if dp_closed(so):
+		frappe.throw(_("Pesanan custom sudah ditutup, selesai, dibatalkan, atau ditagih penuh."))
+	total, dp_paid, remaining = dp_balance(so)
+	if remaining <= 0:
+		frappe.throw(_("Pesanan custom ini sudah lunas."))
+	return total, dp_paid, remaining
+
+
+def _valid_number(value):
+	return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
+
+
+def _dp_amount(shift, mode, kasir_bertugas, amount):
+	from inkasakti_theme.pos_payment import settle
+
+	if not isinstance(mode, str) or not mode:
+		frappe.throw(_("Pilih metode pembayaran DP."))
+	if mode not in settle._modes(shift):
+		frappe.throw(_("Metode bayar {0} tidak berlaku di POS Profile ini.").format(mode))
+	cashiers = settle._cashiers()
+	if cashiers and kasir_bertugas not in cashiers:
+		frappe.throw(_("Pilih kasir bertugas."))
+	if not _valid_number(amount):
+		frappe.throw(_("Nominal DP harus angka lebih dari 0."))
+	amount = round_half_even(amount, 0)  # rupiah bulat: refund + fee pembatalan harus tepat sama dengan DP
+	if amount <= 0:
+		frappe.throw(_("Nominal DP harus angka lebih dari 0."))
+	return amount
+
+
+def _submit_dp(so, shift, cfg, amount, mode, kasir_bertugas):
+	company = so.get("company")
+	pe = frappe.get_doc(build_dp_payment_entry(
+		so, amount, mode, _bank_cash(mode, company), cfg.akun_dp, kasir_bertugas, shift.name,
+		_cost_center(company, shift.pos_profile),
+	))
+	_sudo(pe).insert()
+	pe.submit()
+	return pe
+
+
 def _check_dp(amount, total, cfg):
 	if amount > total:
 		frappe.throw(_("DP tidak boleh melebihi total pesanan Rp{0}.").format(_rupiah(total)))
@@ -359,19 +416,10 @@ def create_order(payload):
 	if done:
 		return done
 	dp = payload.get("dp")
-	if not isinstance(dp, dict) or not isinstance(dp.get("mode_of_payment"), str) or not dp["mode_of_payment"]:
+	if not isinstance(dp, dict):
 		frappe.throw(_("Pilih metode pembayaran DP."))
-	if dp["mode_of_payment"] not in settle._modes(shift):
-		frappe.throw(_("Metode bayar {0} tidak berlaku di POS Profile ini.").format(dp["mode_of_payment"]))
-	cashiers = settle._cashiers()
-	if cashiers and payload.get("kasir_bertugas") not in cashiers:
-		frappe.throw(_("Pilih kasir bertugas."))
-	amount = dp.get("amount")
-	if isinstance(amount, bool) or not isinstance(amount, (int, float)) or not math.isfinite(amount):
-		frappe.throw(_("Nominal DP harus angka lebih dari 0."))
-	amount = round_half_even(amount, 0)  # rupiah bulat: refund + fee pembatalan harus tepat sama dengan DP
-	if amount <= 0:
-		frappe.throw(_("Nominal DP harus angka lebih dari 0."))
+	mode = dp.get("mode_of_payment")
+	amount = _dp_amount(shift, mode, payload.get("kasir_bertugas"), dp.get("amount"))
 	profile = frappe.get_cached_doc("POS Profile", shift.pos_profile)
 	discount, apply_on = _discount(payload, profile)
 	lines = _lines(payload.get("lines"))
@@ -399,17 +447,48 @@ def create_order(payload):
 		so.insert()
 		_check_dp(amount, so.get("rounded_total") or so.grand_total, cfg)  # terminal membulatkan total ke rupiah
 		so.submit()
-		mode = dp["mode_of_payment"]
-		pe = _sudo(frappe.get_doc(
-			build_dp_payment_entry(so, amount, mode, _bank_cash(mode, company), cfg.akun_dp, payload.get("kasir_bertugas"), shift.name,
-				_cost_center(company, shift.pos_profile))
-		))
-		pe.insert()
-		pe.submit()
+		pe = _submit_dp(so, shift, cfg, amount, mode, payload.get("kasir_bertugas"))
 	except Exception:
 		frappe.db.rollback()
 		raise
 	return {"sales_order": so.name, "payment_entry": pe.name}
+
+
+def get_dp_payment_context(sales_order: str) -> dict:
+	from inkasakti_theme.pos_payment import settle
+
+	shift = settle._open_shift()
+	so = frappe.get_doc("Sales Order", sales_order)
+	total, dp_paid, remaining = _payable_balance(so, shift)
+	return {
+		"sales_order": so.name, "customer": so.get("customer"), "customer_name": so.get("customer_name") or so.get("customer"),
+		"total": total, "dp_paid": dp_paid, "remaining": remaining,
+		"modes": settle._modes(shift), "cashiers": settle._cashiers(),
+	}
+
+
+def pay_custom_dp(
+	sales_order: str, amount: float, mode_of_payment: str, kasir_bertugas: str | None = None, expected_remaining: float | None = None,
+) -> dict:
+	from inkasakti_theme.pos_payment import settle
+
+	shift = settle._open_shift()
+	cfg = _cfg()
+	_akun_dp(cfg)
+	so = frappe.get_doc("Sales Order", sales_order, for_update=True)
+	_total, dp_paid, remaining = _payable_balance(so, shift)
+	if expected_remaining is not None:
+		if not _valid_number(expected_remaining) or abs(remaining - round_half_even(expected_remaining, 0)) >= 1:
+			frappe.throw(_("Sisa pembayaran sudah berubah. Muat ulang halaman lalu coba lagi."))
+	amount = _dp_amount(shift, mode_of_payment, kasir_bertugas, amount)
+	if amount > remaining:
+		frappe.throw(_("Nominal DP tidak boleh melebihi sisa pembayaran."))
+	try:
+		pe = _submit_dp(so, shift, cfg, amount, mode_of_payment, kasir_bertugas)
+	except Exception:
+		frappe.db.rollback()
+		raise
+	return {"payment_entry": pe.name, "sales_order": so.name, "dp_paid": dp_paid + amount, "remaining": remaining - amount}
 
 
 def cancel_custom_order(sales_order, penyebab, mode_of_payment):

@@ -335,6 +335,19 @@ def save_draft(lines: list, customer: str, quotation: str | None = None) -> str:
 
 
 @frappe.whitelist()
+def get_dp_payment_context(sales_order: str) -> dict:
+	return orders.get_dp_payment_context(sales_order)
+
+
+# Anotasi string menjaga nilai asli agar Frappe tidak mengubah True menjadi 1.0 sebelum validasi.
+@frappe.whitelist(methods=["POST"])
+def pay_custom_dp(
+	sales_order: str, amount: "float", mode_of_payment: str, kasir_bertugas: str | None = None, expected_remaining: "float | None" = None,
+) -> dict:
+	return orders.pay_custom_dp(sales_order, amount, mode_of_payment, kasir_bertugas, expected_remaining)
+
+
+@frappe.whitelist()
 def list_drafts() -> list:
 	return orders.list_drafts()
 
