@@ -61,9 +61,13 @@ class SettingsTests(unittest.TestCase):
 	def test_load_maps_tables(self):
 		doc = D(
 			tingkat_bahan=[
-				D(bahan="KAIN-KIMMY", price_list_sofa="Custom Sofa | Kimmy-Clio", price_list_dipan="Custom Dipan | Kimmy"),
-				D(bahan="KULIT-AUSTIN", price_list_sofa="Custom Sofa | Austin", price_list_dipan="Custom Dipan | Upgrade"),
+				D(bahan="KAIN-KIMMY", grup="Kain", price_list_sofa="Custom Sofa | Kimmy-Clio", price_list_dipan="Custom Dipan | Kimmy"),
+				D(bahan="Austin", grup="Kulit", price_list_sofa="Custom Sofa | Austin", price_list_dipan="Custom Dipan | Upgrade"),
+				D(bahan="Clio", grup="Salah", price_list_sofa="Custom Sofa | Kimmy-Clio", price_list_dipan="Custom Dipan | Kimmy"),
 			],
+			gudang_bahan=" Gudang Bahan Baku - IKS ",
+			cek_stok_bahan=0,
+			stok_minimal_bahan="2.5",
 			bongkar_pasang=[D(ukuran=160, item="CS-BONGKAR-PASANG-160")],
 			dipan_tanpa_kolam="CS-DIPAN-MOLISS\n",
 			peran_lihat_modal=[D(role="Accounts Manager")],
@@ -71,12 +75,32 @@ class SettingsTests(unittest.TestCase):
 			dp_persen="50", batas_perjanjian="5000000", estimasi_selesai_hari="14",
 		)
 		s = setup(doc).load()
-		self.assertEqual(s.tingkat["KULIT-AUSTIN"], ("Custom Sofa | Austin", "Custom Dipan | Upgrade"))
+		self.assertEqual(s.tingkat["Austin"], ("Custom Sofa | Austin", "Custom Dipan | Upgrade"))
+		self.assertEqual(s.tingkat_grup, {"KAIN-KIMMY": "Kain", "Austin": "Kulit"})
+		self.assertEqual((s.gudang_bahan, s.cek_stok_bahan, s.stok_minimal_bahan), ("Gudang Bahan Baku - IKS", False, 2.5))
 		self.assertEqual(s.bongkar_pasang[160], "CS-BONGKAR-PASANG-160")
 		self.assertEqual(s.dipan_tanpa_kolam, {"CS-DIPAN-MOLISS"})
 		self.assertEqual(s.peran_lihat_modal, ("Accounts Manager",))
 		self.assertEqual(s.peran_dp_kurang, ())
 		self.assertEqual((s.dp_persen, s.batas_perjanjian, s.estimasi_selesai_hari), (50.0, 5000000.0, 14))
+
+	def test_stock_settings_defaults_and_doctypes(self):
+		s = setup(D()).load()
+		self.assertEqual((s.tingkat_grup, s.gudang_bahan, s.cek_stok_bahan, s.stok_minimal_bahan), ({}, "", True, 0.0))
+		self.assertIs(setup(D(cek_stok_bahan="")).load().cek_stok_bahan, False)
+		self.assertIs(setup(D(cek_stok_bahan="0")).load().cek_stok_bahan, False)
+		self.assertIs(setup(D(cek_stok_bahan="1")).load().cek_stok_bahan, True)
+		self.assertEqual(setup(D(stok_minimal_bahan=-3)).load().stok_minimal_bahan, 0.0)
+		settings = doctype_json("inkasakti_custom_settings")
+		f = {x["fieldname"]: x for x in settings["fields"]}
+		self.assertEqual((f["gudang_bahan"]["fieldtype"], f["gudang_bahan"]["options"], f["gudang_bahan"]["default"]), ("Link", "Warehouse", "Gudang Bahan Baku - IKS"))
+		self.assertEqual((f["cek_stok_bahan"]["fieldtype"], f["cek_stok_bahan"]["default"]), ("Check", "1"))
+		self.assertEqual((f["stok_minimal_bahan"]["fieldtype"], f["stok_minimal_bahan"]["default"]), ("Float", "0"))
+		tingkat = doctype_json("inkasakti_custom_tingkat_bahan")
+		tf = {x["fieldname"]: x for x in tingkat["fields"]}
+		self.assertEqual(tingkat["field_order"], ["bahan", "grup", "price_list_sofa", "price_list_dipan"])
+		self.assertEqual((tf["grup"]["fieldtype"], tf["grup"]["options"], tf["grup"]["in_list_view"], tf["grup"]["columns"]), ("Select", "\nKain\nKulit", 1, 2))
+		self.assertEqual(tf["price_list_dipan"]["columns"], 2)
 
 	def test_load_maps_springbed_and_kasur(self):
 		doc = D(

@@ -8,14 +8,35 @@ export const parseSets = (text) => {
   return value.split(/\s+/).map((set) => [...set].map(Number));
 };
 
-// Tab Kain/Kulit; tab nonaktif bila tak ada bahan tersedia, bahan di luar `tersedia` nonaktif.
+// Tab Kain/Kulit; tab nonaktif bila tak ada bahan tersedia, bahan di luar `tersedia` atau stok habis nonaktif.
 export const bahanTabs = (bahan, tersedia) =>
   ["Kain", "Kulit"].map((grup) => {
     const items = bahan
       .filter((b) => b.grup === grup)
-      .map((b) => ({ ...b, disabled: !tersedia.includes(b.item_code) }));
+      .map((b) => {
+        const priced = tersedia.includes(b.item_code);
+        const outOfStock = priced && b.stok_tersedia === false;
+        return { ...b, outOfStock, disabled: !priced || outOfStock };
+      });
     return { grup, disabled: items.every((i) => i.disabled), items };
   });
+
+const STOCK_FMT = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 });
+
+export const formatStockQty = (stok, uom = "Meter") => {
+  if (stok == null || !Number.isFinite(Number(stok))) return "";
+  const unit = String(uom || "Meter").trim();
+  const label = unit.toLowerCase() === "meter" ? "m" : unit;
+  return `${STOCK_FMT.format(Number(stok))} ${label}`.trim();
+};
+
+// Pencarian cocokkan semua warna (termasuk habis). Tanpa pencarian, sembunyikan habis jika masih ada yang tersedia.
+export const visibleColours = (warna, query = "", showOutOfStock = false) => {
+  const needle = String(query ?? "").trim().toLowerCase();
+  if (needle) return warna.filter((w) => w.colour.toLowerCase().includes(needle));
+  const hasAvailable = warna.some((w) => w.tersedia !== false);
+  return showOutOfStock || !hasAvailable ? warna : warna.filter((w) => w.tersedia !== false);
+};
 
 // Baris keranjang dari hasil quote server; rate = unit_total server.
 export const cartLineFromQuote = (quote, qty) => ({
@@ -123,7 +144,11 @@ const sofaDipanSpecs = (form, catalog) => {
   const model = catalog?.models?.find((m) => m.item_code === form.model);
   if (!model || !form.bahan) return { specs: [] };
   const bahan = catalog.bahan.find((b) => b.item_code === form.bahan);
-  if (bahan?.warna.length && !form.warna) return { specs: [] };
+  if (!bahan || bahan.stok_tersedia === false) return { specs: [] };
+  if (bahan.warna?.length) {
+    const colour = bahan.warna.find((w) => w.colour === form.warna);
+    if (!colour || colour.tersedia === false) return { specs: [] };
+  }
   const base = { kategori: form.kategori, model: form.model, bahan: form.bahan, warna: form.warna, qty: qtyOf(form) };
   if (model.jenis === "dipan") {
     if (!(Number(form.lebar) > 0)) return { specs: [] };

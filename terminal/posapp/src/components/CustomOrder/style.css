@@ -37,6 +37,14 @@
 }
 .co-chip-kategori { display: inline-flex; align-items: center; gap: 6px; }
 .co-chip-hint { display: block; font-size: 12px; font-weight: 400; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.co-stock-empty { color: var(--color-danger-text); }
+.co-colour-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.co-colour-header .co-label { margin-bottom: 0; }
+.co-link-btn {
+  background: none; border: 0; min-height: 36px; padding: 4px 6px;
+  font-size: 12.5px; font-weight: 500; color: var(--color-primary);
+}
+.co-link-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: var(--radius-sm, 6px); }
 .co-chip:hover { border-color: var(--color-primary); }
 .co-chip[aria-pressed="true"], .co-chip[aria-selected="true"] {
   border-color: var(--color-primary);

@@ -1,7 +1,7 @@
 // Util halaman Custom di terminal (terminal/posapp/src/utils/customOrder.js). Harga tidak dihitung di klien.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseSets, bahanTabs, cartLineFromQuote, splitCart, dpMinimum, quotationOf, appendCustomLine, canMerge, isNamedCustomer, cartCustomerAction, specsFromForm, kainAvailable, dipanAvailable, sofaTotalSeats, laciAllowed, pruneToppings, groupByKelompok } from "../../terminal/posapp/src/utils/customOrder.js";
+import { parseSets, bahanTabs, formatStockQty, visibleColours, cartLineFromQuote, splitCart, dpMinimum, quotationOf, appendCustomLine, canMerge, isNamedCustomer, cartCustomerAction, specsFromForm, kainAvailable, dipanAvailable, sofaTotalSeats, laciAllowed, pruneToppings, groupByKelompok } from "../../terminal/posapp/src/utils/customOrder.js";
 
 test("parseSets splits sets into seat counts", () => {
 	assert.deepEqual(parseSets("221 211"), [[2, 2, 1], [2, 1, 1]]);
@@ -30,6 +30,51 @@ test("bahanTabs disables unavailable bahan and empty tabs", () => {
 test("bahanTabs keeps both tabs when no bahan at all", () => {
 	const tabs = bahanTabs([], []);
 	assert.deepEqual(tabs.map((t) => [t.grup, t.disabled, t.items.length]), [["Kain", true, 0], ["Kulit", true, 0]]);
+});
+
+test("bahanTabs disables priced bahan with stok_tersedia false", () => {
+	const bahan = [
+		{ item_code: "K1", grup: "Kain", stok_tersedia: false },
+		{ item_code: "L1", grup: "Kulit", stok_tersedia: true },
+		{ item_code: "L2", grup: "Kulit", stok_tersedia: false },
+	];
+	const tabs = bahanTabs(bahan, ["K1", "L1", "L2"]);
+	assert.deepEqual(tabs.map((t) => [t.grup, t.disabled]), [["Kain", true], ["Kulit", false]]);
+	assert.deepEqual(tabs[0].items.map((i) => [i.item_code, i.outOfStock, i.disabled]), [["K1", true, true]]);
+	assert.deepEqual(tabs[1].items.map((i) => [i.item_code, i.outOfStock, i.disabled]), [["L1", false, false], ["L2", true, true]]);
+});
+
+test("formatStockQty formats id-ID quantities and shortens Meter", () => {
+	assert.equal(formatStockQty(9984), "9.984 m");
+	assert.equal(formatStockQty(12.5, "meter"), "12,5 m");
+	assert.equal(formatStockQty(3, "Roll"), "3 Roll");
+	assert.equal(formatStockQty(null, "Meter"), "");
+	assert.equal(formatStockQty(Number.NaN, "Meter"), "");
+});
+
+test("visibleColours hides out-of-stock unless toggled, searching, or all empty", () => {
+	const warna = [
+		{ item_code: "A", colour: "Merah", tersedia: true },
+		{ item_code: "B", colour: "Biru", tersedia: false },
+	];
+	assert.deepEqual(visibleColours(warna).map((w) => w.item_code), ["A"]);
+	assert.deepEqual(visibleColours(warna, "", true).map((w) => w.item_code), ["A", "B"]);
+	assert.deepEqual(visibleColours(warna, "bir").map((w) => w.item_code), ["B"]);
+	const allEmpty = [{ item_code: "B", colour: "Biru", tersedia: false }];
+	assert.deepEqual(visibleColours(allEmpty).map((w) => w.item_code), ["B"]);
+});
+
+test("specsFromForm rejects out-of-stock bahan and colour", () => {
+	const catalog = {
+		models: [{ item_code: "JS-A", jenis: "dudukan" }],
+		bahan: [
+			{ item_code: "KAIN-HABIS", stok_tersedia: false, warna: [] },
+			{ item_code: "KAIN-OK", stok_tersedia: true, warna: [{ colour: "Merah", tersedia: true }, { colour: "Biru", tersedia: false }] },
+		],
+	};
+	assert.deepEqual(specsFromForm({ ...SOFA_FORM, bahan: "KAIN-HABIS" }, catalog).specs, []);
+	assert.deepEqual(specsFromForm({ ...SOFA_FORM, bahan: "KAIN-OK", warna: "Biru" }, catalog).specs, []);
+	assert.equal(specsFromForm({ ...SOFA_FORM, bahan: "KAIN-OK", warna: "Merah" }, catalog).specs.length, 1);
 });
 
 test("cartLineFromQuote uses server unit_total and carries the spec", () => {

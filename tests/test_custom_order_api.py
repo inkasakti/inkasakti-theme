@@ -56,6 +56,14 @@ PRICES = [
 ]
 
 
+BINS = [
+	D(item_code="KAIN-KIMMY-MERAH", warehouse="Gudang Bahan Baku - IKS", actual_qty=100),
+	D(item_code="KULIT-CLIO", warehouse="Gudang Bahan Baku - IKS", actual_qty=50),
+	D(item_code="KULIT-HUMMER", warehouse="Gudang Bahan Baku - IKS", actual_qty=50),
+	D(item_code="KAIN-LEGACY", warehouse="Gudang Bahan Baku - IKS", actual_qty=50),
+]
+
+
 def _match(row, filters):
 	for key, cond in filters.items():
 		if isinstance(cond, list) and cond[0] == "in":
@@ -66,11 +74,11 @@ def _match(row, filters):
 	return True
 
 
-def setup(roles=("Kasir POS",), prices=PRICES, **settings):
+def setup(roles=("Kasir POS",), prices=PRICES, items=ITEMS, attrs=ATTRS, bins=BINS, tingkat=TINGKAT, **settings):
 	frappe = frappe_stub.install()
 	load_app_module("brand")
 	cfg = D(
-		tingkat_bahan=TINGKAT,
+		tingkat_bahan=tingkat,
 		item_dudukan_tunggal="CS-TAMBAH-DUDUKAN-TUNGGAL", item_laci="CS-TAMBAH-LACI", item_kolam="CS-TAMBAH-KOLAM",
 		bongkar_pasang=[D(ukuran=s, item=c) for s, c in BP.items()],
 		dipan_tanpa_kolam="CS-DIPAN-MOLISS",
@@ -81,9 +89,10 @@ def setup(roles=("Kasir POS",), prices=PRICES, **settings):
 	frappe.get_cached_doc = lambda dt, name=None: cfg
 	frappe.get_roles = lambda user=None: list(roles)
 	table = {
-		"Item": ITEMS,
-		"Item Variant Attribute": ATTRS,
+		"Item": items,
+		"Item Variant Attribute": attrs,
 		"Item Price": [D(item_code=c, price_list=pl, price_list_rate=r) for c, pl, r in prices],
+		"Bin": bins,
 	}
 
 	def get_all(doctype, filters=None, fields=None, **kw):
@@ -153,12 +162,56 @@ class CatalogTests(unittest.TestCase):
 
 	def test_catalog_bahan_colours_and_group(self):
 		cat = setup().get_catalog("Sofa")
+		self.assertIs(cat["cek_stok_bahan"], True)
 		bahan = {b["item_code"]: b for b in cat["bahan"]}
 		self.assertEqual(list(bahan), ["KAIN-KIMMY", "KULIT-CLIO", "KULIT-HUMMER", "KAIN-LEGACY"])
-		self.assertEqual(bahan["KAIN-KIMMY"]["warna"], [{"item_code": "KAIN-KIMMY-MERAH", "colour": "Merah"}])
-		self.assertEqual((bahan["KULIT-CLIO"]["grup"], bahan["KULIT-CLIO"]["warna"]), ("Kulit", []))
+		self.assertEqual(bahan["KAIN-KIMMY"]["warna"], [
+			{"item_code": "KAIN-KIMMY-MERAH", "colour": "Merah", "stok": 100.0, "uom": "Meter", "tersedia": True}
+		])
+		self.assertEqual((bahan["KAIN-KIMMY"]["stok_total"], bahan["KAIN-KIMMY"]["warna_tersedia"], bahan["KAIN-KIMMY"]["stok_tersedia"]), (100.0, 1, True))
+		self.assertEqual((bahan["KULIT-CLIO"]["grup"], bahan["KULIT-CLIO"]["warna"], bahan["KULIT-CLIO"]["stok_total"]), ("Kulit", [], 50.0))
 		self.assertEqual(bahan["KULIT-HUMMER"]["grup"], "Kulit")  # grup ERP "Kain & Kulit"
 		self.assertEqual(cat["laci_kulit_bahan"], ["KULIT-AUSTIN", "KULIT-HUMMER"])
+
+	def test_catalog_real_stock_varian_kain_and_grup(self):
+		items = ITEMS + [
+			D(item_code="Austin", item_name="Austin", item_group="Kain & Kulit", has_variants=1, stock_uom="Meter"),
+			D(item_code="AS-1", item_name="Austin - AP-01", item_group="Kain & Kulit", variant_of="Austin", stock_uom="Meter"),
+			D(item_code="AS-2", item_name="Austin - AP-02", item_group="Kain & Kulit", variant_of="Austin", stock_uom="Meter"),
+			D(item_code="AS-3", item_name="Austin - AP-03", item_group="Kain & Kulit", variant_of="Austin", stock_uom="Meter"),
+			D(item_code="Kosong", item_name="Kosong", item_group="Kain & Kulit", has_variants=1, stock_uom="Meter"),
+		]
+		attrs = ATTRS + [
+			D(parent="AS-1", attribute="Colour", attribute_value="Old Black"),
+			D(parent="AS-1", attribute="Varian Kain", attribute_value="AP-01 BLACK"),
+			D(parent="AS-2", attribute="Varian Kain", attribute_value="AP-02 GREY"),
+			D(parent="AS-3", attribute="Varian Kain", attribute_value="AP-03 LIGHT"),
+		]
+		bins = [
+			D(item_code="AS-1", warehouse="Gudang Bahan Baku - IKS", actual_qty=0),
+			D(item_code="AS-2", warehouse="Gudang Bahan Baku - IKS", actual_qty=10),
+			D(item_code="AS-2", warehouse="Stores - IKS", actual_qty=5),
+			D(item_code="AS-3", warehouse="Gudang Bahan Baku - IKS", actual_qty=2),
+		]
+		tingkat = [
+			D(bahan="Austin", grup="Kulit", price_list_sofa="PL-KC", price_list_dipan="PL-DK"),
+			D(bahan="Kosong", grup="Kain", price_list_sofa="PL-KC", price_list_dipan="PL-DK"),
+		]
+		cat = setup(items=items, attrs=attrs, bins=bins, tingkat=tingkat, gudang_bahan="Gudang Bahan Baku - IKS", stok_minimal_bahan=2).get_catalog("Sofa")
+		bahan = {b["item_code"]: b for b in cat["bahan"]}
+		self.assertEqual(bahan["Austin"]["grup"], "Kulit")
+		self.assertEqual(bahan["Austin"]["stok_total"], 12.0)
+		self.assertEqual(bahan["Austin"]["warna_tersedia"], 1)
+		self.assertIs(bahan["Austin"]["stok_tersedia"], True)
+		self.assertEqual(bahan["Austin"]["warna"], [
+			{"item_code": "AS-2", "colour": "AP-02 GREY", "stok": 10.0, "uom": "Meter", "tersedia": True},
+			{"item_code": "AS-1", "colour": "AP-01 BLACK", "stok": 0.0, "uom": "Meter", "tersedia": False},
+			{"item_code": "AS-3", "colour": "AP-03 LIGHT", "stok": 2.0, "uom": "Meter", "tersedia": False},
+		])
+		self.assertEqual((bahan["Kosong"]["stok_total"], bahan["Kosong"]["stok_tersedia"]), (0.0, False))
+		# Gudang kosong menjumlahkan semua gudang.
+		all_wh = setup(items=items, attrs=attrs, bins=bins, tingkat=tingkat, gudang_bahan="").get_catalog("Sofa")
+		self.assertEqual({b["item_code"]: b["stok_total"] for b in all_wh["bahan"]}["Austin"], 17.0)
 
 	def test_catalog_dipan(self):
 		models = {m["item_code"]: m for m in setup().get_catalog("Dipan")["models"]}
@@ -203,11 +256,38 @@ class QuoteTests(unittest.TestCase):
 		self.assertEqual(api.quote(dipan(laci=1))["unit_total"], 8102000)
 
 	def test_quote_sofa(self):
-		q = setup().quote(sofa())
+		q = setup().quote(sofa(warna_item_code="SPOOFED"))
 		self.assertEqual(q["unit_total"], 9723000)
 		self.assertEqual(q["spesifikasi"]["konfigurasi"], "2-2-1 + 2 tunggal")
+		self.assertEqual(q["spesifikasi"]["warna_item_code"], "KAIN-KIMMY-MERAH")
 		self.assertEqual(q["item_code"], "CS-SOFA-PREMIUM")
 		self.assertEqual(q["nama"], "Premium / Kimmy Merah")
+
+	def test_stock_enforcement_in_compute(self):
+		items = ITEMS + [D(item_code="TPL-EMPTY", item_name="Empty", item_group="Kain & Kulit", has_variants=1, stock_uom="Meter")]
+		tingkat = TINGKAT + [D(bahan="TPL-EMPTY", grup="Kain", price_list_sofa="PL-KC", price_list_dipan="PL-DK")]
+		# Varian habis ditolak saat cek aktif, lolos saat nonaktif.
+		with self.assertRaisesRegex(frappe_stub.ValidationError, "habis atau tidak mencukupi"):
+			setup(bins=[D(item_code="KAIN-KIMMY-MERAH", warehouse="Gudang Bahan Baku - IKS", actual_qty=0)]).quote(sofa())
+		off = setup(bins=[], cek_stok_bahan=0).quote(sofa())
+		self.assertEqual(off["spesifikasi"]["warna_item_code"], "KAIN-KIMMY-MERAH")
+		# Non-varian habis ditolak.
+		with self.assertRaisesRegex(frappe_stub.ValidationError, "habis atau tidak mencukupi"):
+			setup(bins=[]).quote(dipan())
+		# Template has_variants=1 tanpa varian ditolak.
+		with self.assertRaisesRegex(frappe_stub.ValidationError, "belum memiliki varian warna"):
+			setup(items=items, tingkat=tingkat).quote(sofa(bahan="TPL-EMPTY", warna=""))
+		# Threshold stok_minimal_bahan dipakai.
+		with self.assertRaisesRegex(frappe_stub.ValidationError, "habis atau tidak mencukupi"):
+			setup(bins=[D(item_code="KAIN-KIMMY-MERAH", warehouse="Gudang Bahan Baku - IKS", actual_qty=5)], stok_minimal_bahan=5).quote(sofa())
+		# Duplikat nama warna memilih varian dengan stok tertinggi.
+		dup_items = ITEMS + [D(item_code="KAIN-KIMMY-MERAH-2", item_name="Kimmy Merah 2", item_group="Kain", variant_of="KAIN-KIMMY")]
+		dup_attrs = ATTRS + [D(parent="KAIN-KIMMY-MERAH-2", attribute="Varian Kain", attribute_value="Merah")]
+		dup_bins = [
+			D(item_code="KAIN-KIMMY-MERAH", warehouse="Gudang Bahan Baku - IKS", actual_qty=2),
+			D(item_code="KAIN-KIMMY-MERAH-2", warehouse="Gudang Bahan Baku - IKS", actual_qty=12),
+		]
+		self.assertEqual(setup(items=dup_items, attrs=dup_attrs, bins=dup_bins).quote(sofa())["spesifikasi"]["warna_item_code"], "KAIN-KIMMY-MERAH-2")
 
 	def test_quote_accepts_json_string(self):
 		import json

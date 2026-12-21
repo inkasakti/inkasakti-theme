@@ -62,8 +62,8 @@ class Doc(D):
 		frappe_stub.FRAPPE.log.append(("status", self["doctype"], self["name"], status))
 
 
-def setup(roles=("Kasir POS",), peran_dp_kurang=(), dp_persen=50, refs=(), shift=SHIFT):
-	api = api_setup(roles=roles)
+def setup(roles=("Kasir POS",), peran_dp_kurang=(), dp_persen=50, refs=(), shift=SHIFT, **api_kw):
+	api = api_setup(roles=roles, **api_kw)
 	frappe = frappe_stub.FRAPPE
 	frappe.get_cached_doc("Inkasakti Custom Settings").update(
 		dp_persen=dp_persen, refund_pelanggan_persen=80, refund_perusahaan_persen=100, masa_berlaku_draft_hari=7,
@@ -155,8 +155,18 @@ class BuilderTests(unittest.TestCase):
 	def test_build_lines_tambahan_kain_link(self):
 		api, orders, _ = setup()
 		line = orders.build_lines([api.compute(tambahan())], [2])[0]
-		self.assertEqual((line["custom_ik_kain"], line["custom_ik_warna"]), ("KAIN-KIMMY", "Merah"))
+		self.assertEqual((line["custom_ik_kain"], line["custom_ik_warna"]), ("KAIN-KIMMY-MERAH", "Merah"))
 		self.assertEqual(api.compute(line["custom_ik_spesifikasi"])["unit_total"], 120000)
+		plain = orders.build_lines([api.compute(dipan())], [1])[0]
+		self.assertEqual((plain["custom_ik_kain"], plain["custom_ik_warna"]), ("KULIT-CLIO", ""))
+
+	def test_orders_reject_out_of_stock_fabric(self):
+		api, orders, frappe = setup(bins=[])
+		with self.assertRaisesRegex(frappe_stub.ValidationError, "habis atau tidak mencukupi"):
+			api.save_draft([{"spec": sofa(), "qty": 1}], "Budi")
+		with self.assertRaisesRegex(frappe_stub.ValidationError, "habis atau tidak mencukupi"):
+			api.create_order(payload())
+		self.assertEqual(frappe.store, {})
 
 	def test_build_lines_springbed_no_kain_link(self):
 		api, orders, frappe = setup()

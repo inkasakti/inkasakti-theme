@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { TextField } from "../common";
-import { bahanTabs } from "../../utils/customOrder";
+import { bahanTabs, formatStockQty, visibleColours } from "../../utils/customOrder";
 import { useTranslation } from "../../translation";
 
 const COLOUR_SEARCH_MIN = 12;
@@ -9,20 +9,50 @@ const COLOUR_SEARCH_MIN = 12;
 const ColourPicker = ({ warna, value, onPick }) => {
   const { __ } = useTranslation();
   const [query, setQuery] = useState("");
+  const [showOutOfStock, setShowOutOfStock] = useState(false);
   const many = warna.length > COLOUR_SEARCH_MIN;
   const needle = query.trim().toLowerCase();
-  const shown = needle ? warna.filter((w) => w.colour.toLowerCase().includes(needle)) : warna;
+  const availableCount = warna.filter((w) => w.tersedia !== false).length;
+  const outOfStockCount = warna.length - availableCount;
+  const hasStockData = warna.some((w) => w.stok != null);
+  const shown = visibleColours(warna, query, showOutOfStock);
   return (
     <>
-      <div className="co-label mt-3">{__("Colour")}</div>
+      <div className="co-colour-header mt-3">
+        <div className="co-label">
+          {__("Colour")}
+          {hasStockData && ` (${__("{available} of {total} in stock", { available: availableCount, total: warna.length })})`}
+        </div>
+        {availableCount > 0 && outOfStockCount > 0 && !needle && (
+          <button type="button" className="co-link-btn" onClick={() => setShowOutOfStock((v) => !v)}>
+            {showOutOfStock ? __("Hide out of stock") : __("Show out of stock ({n})", { n: outOfStockCount })}
+          </button>
+        )}
+      </div>
       {many && <TextField icon="search" value={query} onChange={setQuery} placeholder={__("Search colour...")} aria-label={__("Search colour...")} />}
       <div className={`co-chips${many ? " co-chips-scroll" : ""}`} role="group" aria-label={__("Colour")}>
-        {shown.map((w) => (
-          <button key={w.item_code} type="button" className="co-chip" aria-pressed={w.colour === value} onClick={() => onPick(w.colour)}>
-            {w.colour}
-          </button>
-        ))}
-        {many && shown.length === 0 && <div className="co-hint">{__("No colour found")}</div>}
+        {shown.map((w) => {
+          const disabled = w.tersedia === false;
+          return (
+            <button
+              key={w.item_code}
+              type="button"
+              className="co-chip"
+              aria-pressed={w.colour === value}
+              aria-disabled={disabled || undefined}
+              tabIndex={disabled ? -1 : 0}
+              onClick={() => !disabled && onPick(w.colour)}
+            >
+              {w.colour}
+              {w.stok != null && (
+                <span className={`co-chip-hint${disabled ? " co-stock-empty" : ""}`}>
+                  {disabled ? __("Out of stock") : formatStockQty(w.stok, w.uom)}
+                </span>
+              )}
+            </button>
+          );
+        })}
+        {shown.length === 0 && <div className="co-hint">{__("No colour found")}</div>}
       </div>
     </>
   );
@@ -60,19 +90,36 @@ const BahanPicker = ({ bahan, tersedia, value, warna, onChange }) => {
         ))}
       </div>
       <div className="co-chips mt-2" role="group" aria-label={__("Material")}>
-        {tab.items.map((b) => (
-          <button
-            key={b.item_code}
-            type="button"
-            className="co-chip"
-            aria-pressed={b.item_code === value}
-            aria-disabled={b.disabled || undefined}
-            tabIndex={b.disabled ? -1 : 0}
-            onClick={guard(b.disabled, () => onChange({ bahan: b.item_code, warna: "" }))}
-          >
-            {b.item_name}
-          </button>
-        ))}
+        {tab.items.map((b) => {
+          const qty = formatStockQty(b.stok_total, b.uom);
+          return (
+            <button
+              key={b.item_code}
+              type="button"
+              className="co-chip"
+              aria-pressed={b.item_code === value}
+              aria-disabled={b.disabled || undefined}
+              tabIndex={b.disabled ? -1 : 0}
+              onClick={guard(b.disabled, () => onChange({ bahan: b.item_code, warna: "" }))}
+            >
+              {b.item_name}
+              {b.outOfStock ? (
+                <span className="co-chip-hint co-stock-empty">{__("Out of stock")}</span>
+              ) : (
+                !b.disabled &&
+                b.stok_total != null && (
+                  <span className="co-chip-hint">
+                    {b.warna?.length > 0 && b.warna_tersedia != null
+                      ? b.warna_tersedia === 1
+                        ? __("1 colour · {qty}", { qty })
+                        : __("{n} colours · {qty}", { n: b.warna_tersedia, qty })
+                      : qty}
+                  </span>
+                )
+              )}
+            </button>
+          );
+        })}
       </div>
       {current?.warna?.length > 0 && (
         <ColourPicker key={current.item_code} warna={current.warna} value={warna} onPick={(colour) => onChange({ bahan: current.item_code, warna: colour })} />

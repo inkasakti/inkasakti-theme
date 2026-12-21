@@ -5,7 +5,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "links": [],
- "modified": "2026-12-21 09:00:00.000000",
+ "modified": "2026-12-21 15:30:00.000000",
  "modified_by": "Administrator",
  "module": "Inkasakti Theme",
  "owner": "Administrator",
@@ -19,6 +19,9 @@
  "field_order": [
   "tarif_section",
   "tingkat_bahan",
+  "gudang_bahan",
+  "cek_stok_bahan",
+  "stok_minimal_bahan",
   "tambahan_section",
   "item_dudukan_tunggal",
   "item_laci",
@@ -70,6 +73,28 @@
    "label": "Tingkat bahan",
    "options": "Inkasakti Custom Tingkat Bahan",
    "description": "Satu baris per bahan (template Item): Price List sofa dan dipan yang dipakai."
+  },
+  {
+   "fieldname": "gudang_bahan",
+   "fieldtype": "Link",
+   "label": "Gudang stok bahan",
+   "options": "Warehouse",
+   "default": "Gudang Bahan Baku - IKS",
+   "description": "Gudang untuk membaca stok real kain/kulit. Kosongkan untuk menjumlahkan stok dari semua gudang."
+  },
+  {
+   "fieldname": "cek_stok_bahan",
+   "fieldtype": "Check",
+   "label": "Batasi pilihan bahan berdasarkan stok",
+   "default": "1",
+   "description": "Jika aktif, warna dan bahan dengan stok <= stok minimal dinonaktifkan di POS dan ditolak saat simpan/buat pesanan."
+  },
+  {
+   "fieldname": "stok_minimal_bahan",
+   "fieldtype": "Float",
+   "label": "Stok minimal bahan",
+   "default": "0",
+   "description": "Warna bahan dianggap tersedia jika stok real lebih besar dari angka ini."
   },
   {
    "fieldname": "tambahan_section",

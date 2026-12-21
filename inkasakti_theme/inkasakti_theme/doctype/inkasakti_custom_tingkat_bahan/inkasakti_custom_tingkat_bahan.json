@@ -5,7 +5,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "links": [],
- "modified": "2026-12-17 09:00:00.000000",
+ "modified": "2026-12-21 15:30:00.000000",
  "modified_by": "Administrator",
  "module": "Inkasakti Theme",
  "owner": "Administrator",
@@ -17,6 +17,7 @@
  "editable_grid": 1,
  "field_order": [
   "bahan",
+  "grup",
   "price_list_sofa",
   "price_list_dipan"
  ],
@@ -29,6 +30,14 @@
    "reqd": 1,
    "in_list_view": 1,
    "columns": 3
+  },
+  {
+   "fieldname": "grup",
+   "fieldtype": "Select",
+   "label": "Grup",
+   "options": "\nKain\nKulit",
+   "in_list_view": 1,
+   "columns": 2
   },
   {
    "fieldname": "price_list_sofa",
@@ -46,7 +55,7 @@
    "options": "Price List",
    "reqd": 1,
    "in_list_view": 1,
-   "columns": 3
+   "columns": 2
   }
  ],
  "permissions": []

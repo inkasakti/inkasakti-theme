@@ -8,11 +8,16 @@ from inkasakti_theme.custom_order import rules
 
 DOCTYPE = "Inkasakti Custom Settings"
 DEFAULT_SOFA_TANPA_TUNGGAL = frozenset({"CS-SOFA-KERANG", "CS-SOFA-PRINCESS"})
+DEFAULT_GUDANG_BAHAN = "Gudang Bahan Baku - IKS"
 
 
 @dataclass(frozen=True)
 class Settings:
 	tingkat: dict  # kode template bahan -> (price list sofa, price list dipan)
+	tingkat_grup: dict  # kode template bahan -> "Kain" | "Kulit"
+	gudang_bahan: str
+	cek_stok_bahan: bool
+	stok_minimal_bahan: float
 	item_dudukan_tunggal: str
 	item_laci: str
 	item_kolam: str
@@ -64,8 +69,13 @@ def _codes(value, default=frozenset()):
 def load():
 	doc = frappe.get_cached_doc(DOCTYPE)
 	g = doc.get
+	cek_raw = g("cek_stok_bahan")
 	return Settings(
 		tingkat={r.bahan: (r.price_list_sofa, r.price_list_dipan) for r in g("tingkat_bahan") or []},
+		tingkat_grup={r.bahan: r.grup for r in g("tingkat_bahan") or [] if r.get("grup") in ("Kain", "Kulit")},
+		gudang_bahan=(g("gudang_bahan") or "").strip(),
+		cek_stok_bahan=True if cek_raw is None else bool(int(cek_raw) if isinstance(cek_raw, str) and cek_raw.strip() else cek_raw),
+		stok_minimal_bahan=max(0.0, float(g("stok_minimal_bahan") or 0)),
 		item_dudukan_tunggal=g("item_dudukan_tunggal"),
 		item_laci=g("item_laci"),
 		item_kolam=g("item_kolam"),

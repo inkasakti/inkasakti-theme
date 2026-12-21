@@ -4187,3 +4187,23 @@ msgstr ""
 #: posapp/src/pages/ReceivablesPage.jsx
 msgid "{n} days overdue"
 msgstr ""
+
+#: posapp/src/components/CustomOrder/BahanPicker.jsx
+msgid "1 colour · {qty}"
+msgstr ""
+
+#: posapp/src/components/CustomOrder/BahanPicker.jsx
+msgid "{n} colours · {qty}"
+msgstr ""
+
+#: posapp/src/components/CustomOrder/BahanPicker.jsx
+msgid "{available} of {total} in stock"
+msgstr ""
+
+#: posapp/src/components/CustomOrder/BahanPicker.jsx
+msgid "Show out of stock ({n})"
+msgstr ""
+
+#: posapp/src/components/CustomOrder/BahanPicker.jsx
+msgid "Hide out of stock"
+msgstr ""

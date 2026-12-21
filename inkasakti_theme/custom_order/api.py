@@ -10,6 +10,7 @@ from inkasakti_theme.custom_order import bed, orders, rules, settings
 
 GRUP_JENIS = {"Custom | Sofa": "dudukan", "Custom | Sofa Aksesori": "aksesori", "Custom | Dipan": "dipan"}
 KATEGORI_GRUP = {"Sofa": ("Custom | Sofa", "Custom | Sofa Aksesori"), "Dipan": ("Custom | Dipan",)}
+COLOUR_ATTRIBUTES = ("Varian Kain", "Colour")
 
 
 def _kategori(kategori):
@@ -49,6 +50,43 @@ def _attribute_map(variants, attribute):
 	return {r["parent"]: r["attribute_value"] for r in rows}
 
 
+def _variant_items(templates):
+	"""{template: [baris varian aktif]} dengan stock_uom."""
+	out = {}
+	for r in _rows("Item", {"variant_of": ["in", list(templates)]}, ["item_code", "variant_of", "stock_uom"]) if templates else []:
+		out.setdefault(r["variant_of"], []).append(r)
+	return out
+
+
+def _colour_map(variants):
+	"""{kode varian: nama warna/varian}; 'Varian Kain' didahulukan atas 'Colour'."""
+	if not variants:
+		return {}
+	rows = frappe.get_all(
+		"Item Variant Attribute",
+		filters={"parent": ["in", list(variants)], "attribute": ["in", list(COLOUR_ATTRIBUTES)]},
+		fields=["parent", "attribute", "attribute_value"],
+		parent_doctype="Item",
+	)
+	out = {r["parent"]: r["attribute_value"] for r in rows if r.get("attribute") == "Colour"}
+	out.update({r["parent"]: r["attribute_value"] for r in rows if r.get("attribute") == "Varian Kain"})
+	return out
+
+
+def _stock_map(item_codes, warehouse=""):
+	"""{kode item: actual_qty >= 0} dari Bin; gudang kosong menjumlahkan semua gudang."""
+	codes = sorted(set(item_codes))
+	if not codes:
+		return {}
+	filters = {"item_code": ["in", codes]}
+	if warehouse:
+		filters["warehouse"] = warehouse
+	totals = {}
+	for r in frappe.get_all("Bin", filters=filters, fields=["item_code", "actual_qty"]):
+		totals[r["item_code"]] = totals.get(r["item_code"], 0.0) + float(r.get("actual_qty") or 0)
+	return {code: max(0.0, round(qty, 4)) for code, qty in totals.items()}
+
+
 def _variants(templates):
 	"""{template: [kode varian]} dari varian yang aktif."""
 	out = {}
@@ -71,12 +109,14 @@ def _prices(lists, codes):
 
 def _bahan(cfg):
 	"""{kode bahan: baris Item} untuk bahan di tabel tingkat yang aktif, urut tabel."""
-	rows = {r["item_code"]: r for r in _rows("Item", {"item_code": ["in", list(cfg.tingkat)]}, ["item_code", "item_name", "item_group"])}
+	rows = {r["item_code"]: r for r in _rows("Item", {"item_code": ["in", list(cfg.tingkat)]}, ["item_code", "item_name", "item_group", "has_variants", "stock_uom"])}
 	return {code: rows[code] for code in cfg.tingkat if code in rows}
 
 
-def _grup(item_code):
-	# grup dari kode, bukan item group: ERP menaruh kain dan kulit di satu grup "Kain & Kulit"
+def _grup(item_code, cfg=None):
+	# grup dari tabel pengaturan; fallback ke prefiks kode karena ERP menaruh kain dan kulit di satu grup "Kain & Kulit"
+	if cfg and item_code in cfg.tingkat_grup:
+		return cfg.tingkat_grup[item_code]
 	return "Kulit" if item_code.startswith("KULIT-") else "Kain"
 
 
@@ -90,7 +130,14 @@ def get_catalog(kategori):
 		return bed.catalog_kasur(cfg)
 	if kategori in bed.KATEGORI:
 		frappe.throw(_("Kategori custom tidak dikenal."))
-	out = {"kategori": kategori, "aktif": True, "models": [], "bahan": [], "laci_kulit_bahan": sorted(cfg.bahan_laci_kulit)}
+	out = {
+		"kategori": kategori,
+		"aktif": True,
+		"models": [],
+		"bahan": [],
+		"laci_kulit_bahan": sorted(cfg.bahan_laci_kulit),
+		"cek_stok_bahan": cfg.cek_stok_bahan,
+	}
 	bahan = _bahan(cfg)
 	dipan = kategori == "Dipan"
 	tambahan = [] if dipan else _tambahan_items(cfg)
@@ -135,14 +182,45 @@ def get_catalog(kategori):
 		if kategori == "Sofa":
 			model["dudukan_tunggal"] = jenis == "dudukan" and m["item_code"] not in cfg.sofa_tanpa_dudukan_tunggal
 		out["models"].append(model)
-	colours = _variants(list(bahan))
-	colour_of = _attribute_map([c for v in colours.values() for c in v], "Colour")
+	colours = _variant_items(list(bahan))
+	colour_of = _colour_map([v["item_code"] for items in colours.values() for v in items])
+	stock_codes = [v["item_code"] for items in colours.values() for v in items if v["item_code"] in colour_of]
+	stock_codes += [code for code, row in bahan.items() if not row.get("has_variants") and not colours.get(code)]
+	stock = _stock_map(stock_codes, cfg.gudang_bahan)
 	for code, row in bahan.items():
+		uom = row.get("stock_uom") or "Meter"
+		warna = [
+			{
+				"item_code": v["item_code"],
+				"colour": colour_of[v["item_code"]],
+				"stok": stock.get(v["item_code"], 0.0),
+				"uom": v.get("stock_uom") or uom,
+				"tersedia": (not cfg.cek_stok_bahan) or (stock.get(v["item_code"], 0.0) > cfg.stok_minimal_bahan),
+			}
+			for v in colours.get(code, []) if v["item_code"] in colour_of
+		]
+		warna.sort(key=lambda w: (not w["tersedia"], w["colour"].casefold()))
+		if warna:
+			stok_total = round(sum(w["stok"] for w in warna), 4)
+			warna_tersedia = sum(1 for w in warna if w["tersedia"])
+			stok_tersedia = (not cfg.cek_stok_bahan) or (warna_tersedia > 0)
+		elif row.get("has_variants"):
+			stok_total = 0.0
+			warna_tersedia = 0
+			stok_tersedia = not cfg.cek_stok_bahan
+		else:
+			stok_total = stock.get(code, 0.0)
+			warna_tersedia = 0
+			stok_tersedia = (not cfg.cek_stok_bahan) or (stok_total > cfg.stok_minimal_bahan)
 		out["bahan"].append({
 			"item_code": code,
 			"item_name": row["item_name"],
-			"grup": _grup(code),
-			"warna": [{"item_code": c, "colour": colour_of[c]} for c in colours.get(code, []) if c in colour_of],
+			"grup": _grup(code, cfg),
+			"uom": uom,
+			"stok_total": stok_total,
+			"warna_tersedia": warna_tersedia,
+			"stok_tersedia": stok_tersedia,
+			"warna": warna,
 		})
 	return out
 
@@ -215,10 +293,29 @@ def compute(spec):
 	bahan = _bahan(cfg).get(spec["bahan"])
 	if not bahan:
 		frappe.throw(_("Bahan {0} tidak ditemukan.").format(spec["bahan"]))
-	grup = _grup(bahan["item_code"])
-	colours = _attribute_map(_variants([bahan["item_code"]]).get(bahan["item_code"], []), "Colour")
-	if colours and spec["warna"] not in colours.values():
-		frappe.throw(_("Warna {0} tidak tersedia untuk bahan {1}.").format(spec["warna"], spec["bahan"]))
+	grup = _grup(bahan["item_code"], cfg)
+	variant_codes = _variants([bahan["item_code"]]).get(bahan["item_code"], [])
+	colours = _colour_map(variant_codes)
+	warna_item_code = ""
+	if colours:
+		matching = [c for c, val in colours.items() if val == spec["warna"]]
+		if not matching:
+			frappe.throw(_("Warna {0} tidak tersedia untuk bahan {1}.").format(spec["warna"], bahan["item_name"]))
+		if len(matching) > 1:
+			stock = _stock_map(matching, cfg.gudang_bahan)
+			warna_item_code = max(matching, key=lambda c: stock.get(c, 0.0))
+			stok = stock.get(warna_item_code, 0.0)
+		else:
+			warna_item_code = matching[0]
+			stok = _stock_map([warna_item_code], cfg.gudang_bahan).get(warna_item_code, 0.0) if cfg.cek_stok_bahan else None
+		if cfg.cek_stok_bahan and stok <= cfg.stok_minimal_bahan:
+			frappe.throw(_("Stok bahan {0} warna {1} habis atau tidak mencukupi.").format(bahan["item_name"], spec["warna"]))
+	elif cfg.cek_stok_bahan:
+		if bahan.get("has_variants"):
+			frappe.throw(_("Bahan {0} belum memiliki varian warna yang tersedia.").format(bahan["item_name"]))
+		stok = _stock_map([bahan["item_code"]], cfg.gudang_bahan).get(bahan["item_code"], 0.0)
+		if stok <= cfg.stok_minimal_bahan:
+			frappe.throw(_("Stok bahan {0} habis atau tidak mencukupi.").format(bahan["item_name"]))
 	jenis = "aksesori" if kategori == "Tambahan" else GRUP_JENIS.get(model["item_group"])
 	sofa_list, dipan_list = cfg.tingkat[bahan["item_code"]]
 	tidak_tersedia = _("Kombinasi {0} dengan bahan {1} tidak tersedia.").format(model["item_name"], bahan["item_name"])
@@ -237,7 +334,12 @@ def compute(spec):
 		"unit_total": quote.unit_total,
 		"lines": [{"label": l.label, "amount": l.amount} for l in quote.lines],
 		"base_size": quote.base_size,
-		"spesifikasi": {**spec, "konfigurasi": konfigurasi, "tambahan": tambahan},
+		"spesifikasi": {
+			**spec,
+			"konfigurasi": konfigurasi,
+			"tambahan": tambahan,
+			**({"warna_item_code": warna_item_code} if warna_item_code else {}),
+		},
 		"modal": rules._rp(modal * multiplier) if modal else None,
 		"nama": f"{model['item_name']} / {bahan['item_name']}" + (f" {spec['warna']}" if spec["warna"] else ""),
 	}

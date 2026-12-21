@@ -4187,3 +4187,23 @@ msgstr "Total sisa"
 #: posapp/src/pages/ReceivablesPage.jsx
 msgid "{n} days overdue"
 msgstr "Terlambat {n} hari"
+
+#: posapp/src/components/CustomOrder/BahanPicker.jsx
+msgid "1 colour · {qty}"
+msgstr "1 warna · {qty}"
+
+#: posapp/src/components/CustomOrder/BahanPicker.jsx
+msgid "{n} colours · {qty}"
+msgstr "{n} warna · {qty}"
+
+#: posapp/src/components/CustomOrder/BahanPicker.jsx
+msgid "{available} of {total} in stock"
+msgstr "{available} dari {total} tersedia"
+
+#: posapp/src/components/CustomOrder/BahanPicker.jsx
+msgid "Show out of stock ({n})"
+msgstr "Tampilkan stok habis ({n})"
+
+#: posapp/src/components/CustomOrder/BahanPicker.jsx
+msgid "Hide out of stock"
+msgstr "Sembunyikan stok habis"

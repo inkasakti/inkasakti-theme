@@ -58,23 +58,38 @@ class InstallTests(unittest.TestCase):
 		frappe = setup()
 		install = load("install")
 		doc = Doc(flags=D())
-		frappe.db.exists = lambda dt, name: (dt, name) == ("DocType", install.DOCTYPE)
-		frappe.db.get_singles_dict = lambda dt: {k: v for k, v in doc.items() if k in ("sofa_tanpa_dudukan_tunggal", "bahan_laci_kulit")}
+		seeded_fields = ("sofa_tanpa_dudukan_tunggal", "bahan_laci_kulit", "cek_stok_bahan", "stok_minimal_bahan", "gudang_bahan")
+		frappe.db.exists = lambda dt, name: (dt, name) in {("DocType", install.DOCTYPE), ("Warehouse", install.DEFAULT_GUDANG_BAHAN)}
+		frappe.db.get_singles_dict = lambda dt: {k: v for k, v in doc.items() if k in seeded_fields}
 		frappe.db.set_single_value = Mock(side_effect=lambda dt, field, val: doc.update({field: val}))
 		frappe.get_single = lambda dt: doc
 		frappe.get_all = Mock(return_value=[D(item_code=c) for c in ("CS-AKS-BANTAL-1", "CS-AKS-MEJA-1", "CS-AKS-STOOL-1")])
 		install.seed_defaults()
 		self.assertEqual(doc.sofa_tanpa_dudukan_tunggal, "CS-SOFA-KERANG\nCS-SOFA-PRINCESS")
 		self.assertEqual(doc.bahan_laci_kulit, "KULIT-AUSTIN\nKULIT-HUMMER")
+		self.assertEqual((doc.cek_stok_bahan, doc.stok_minimal_bahan, doc.gudang_bahan), (1, 0, "Gudang Bahan Baku - IKS"))
 		self.assertEqual([(r.item, r.kelompok) for r in doc.produk_tambahan], [("CS-AKS-BANTAL-1", "Bantal"), ("CS-AKS-MEJA-1", "Meja")])
 		self.assertTrue(doc.flags.ignore_validate)
-		doc.update(sofa_tanpa_dudukan_tunggal="", bahan_laci_kulit="KULIT-CLIO")
+		doc.update(sofa_tanpa_dudukan_tunggal="", bahan_laci_kulit="KULIT-CLIO", cek_stok_bahan=0, stok_minimal_bahan=5, gudang_bahan="")
 		install.seed_defaults()
-		self.assertEqual(frappe.db.set_single_value.call_count, 2)
+		self.assertEqual(frappe.db.set_single_value.call_count, 5)
 		self.assertEqual(doc.saves, 1)
 		self.assertEqual(frappe.get_all.call_count, 1)
 		self.assertEqual(frappe.get_all.call_args.kwargs["filters"], {"item_group": "Custom | Sofa Aksesori", "disabled": 0})
 		self.assertEqual(frappe.errors, [])
+
+	def test_seed_skips_missing_warehouse(self):
+		frappe = setup()
+		install = load("install")
+		doc = Doc(flags=D())
+		frappe.db.exists = lambda dt, name: (dt, name) == ("DocType", install.DOCTYPE)
+		frappe.db.get_singles_dict = lambda dt: {}
+		frappe.db.set_single_value = Mock(side_effect=lambda dt, field, val: doc.update({field: val}))
+		frappe.get_single = lambda dt: doc
+		frappe.get_all = Mock(return_value=[])
+		install.seed_defaults()
+		self.assertEqual((doc.cek_stok_bahan, doc.stok_minimal_bahan), (1, 0))
+		self.assertNotIn("gudang_bahan", doc)
 
 	def test_seed_skips_missing_settings_and_items(self):
 		frappe = setup()
@@ -82,7 +97,13 @@ class InstallTests(unittest.TestCase):
 		install.seed_defaults()
 		doc = Doc(flags=D())
 		frappe.db.exists = lambda dt, name: True
-		frappe.db.get_singles_dict = lambda dt: {"sofa_tanpa_dudukan_tunggal": "", "bahan_laci_kulit": ""}
+		frappe.db.get_singles_dict = lambda dt: {
+			"sofa_tanpa_dudukan_tunggal": "",
+			"bahan_laci_kulit": "",
+			"cek_stok_bahan": 0,
+			"stok_minimal_bahan": 0,
+			"gudang_bahan": "",
+		}
 		frappe.db.set_single_value = Mock()
 		frappe.get_single = lambda dt: doc
 		frappe.get_all = Mock(return_value=[])

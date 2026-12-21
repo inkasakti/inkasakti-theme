@@ -3,7 +3,7 @@
 import frappe
 
 from inkasakti_theme.custom_order import rules
-from inkasakti_theme.custom_order.settings import DEFAULT_SOFA_TANPA_TUNGGAL, DOCTYPE, default_produk_tambahan
+from inkasakti_theme.custom_order.settings import DEFAULT_GUDANG_BAHAN, DEFAULT_SOFA_TANPA_TUNGGAL, DOCTYPE, default_produk_tambahan
 from inkasakti_theme.pos_payment.install import add_workspace_link
 
 SUB_GROUPS = ("Sofa", "Sofa Aksesori", "Dipan", "Dipan Springbed", "Springbed", "Kasur", "Tambahan")
@@ -31,6 +31,11 @@ def seed_defaults():
 		):
 			if saved.get(field) is None:
 				frappe.db.set_single_value(DOCTYPE, field, "\n".join(sorted(codes)))
+		for field, value in (("cek_stok_bahan", 1), ("stok_minimal_bahan", 0)):
+			if saved.get(field) is None:
+				frappe.db.set_single_value(DOCTYPE, field, value)
+		if saved.get("gudang_bahan") is None and frappe.db.exists("Warehouse", DEFAULT_GUDANG_BAHAN):
+			frappe.db.set_single_value(DOCTYPE, "gudang_bahan", DEFAULT_GUDANG_BAHAN)
 		doc = frappe.get_single(DOCTYPE)
 		if doc.get("produk_tambahan"):
 			return
