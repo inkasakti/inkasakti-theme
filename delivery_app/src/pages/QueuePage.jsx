@@ -66,7 +66,7 @@ export default function QueuePage() {
 	};
 
 	const missing = useMemo(
-		() => (!form.driver ? "Pilih sopir." : !form.vehicle ? "Pilih kendaraan." : !selected.length ? "Pilih minimal satu nota." : selected.some((s) => !s.alamat.trim()) ? "Lengkapi alamat semua nota." : ""),
+		() => (!form.helper ? "Pilih helper." : !form.driver ? "Pilih sopir." : !form.vehicle ? "Pilih kendaraan." : !selected.length ? "Pilih minimal satu nota." : selected.some((s) => !s.alamat.trim()) ? "Lengkapi alamat semua nota." : ""),
 		[form, selected],
 	);
 
@@ -166,22 +166,22 @@ export default function QueuePage() {
 				<Field label="Tanggal">
 					<input type="date" value={form.tanggal} onChange={(e) => setForm({ ...form, tanggal: e.target.value })} />
 				</Field>
-				<Field label="Sopir">
+				<Field label="Helper (penanggung jawab pengiriman)">
+					<select value={form.helper} onChange={(e) => setForm({ ...form, helper: e.target.value })}>
+						<option value="">Pilih helper</option>
+						{fleet.employees.map((d) => (
+							<option key={d.name} value={d.name}>
+								{d.employee_name}
+							</option>
+						))}
+					</select>
+				</Field>
+				<Field label="Sopir (menyetir &amp; bantu bongkar)">
 					<select value={form.driver} onChange={(e) => setForm({ ...form, driver: e.target.value })}>
 						<option value="">Pilih sopir</option>
 						{fleet.drivers.filter((d) => !d.status || d.status === "Active").map((d) => (
 							<option key={d.name} value={d.name}>
 								{d.full_name}
-							</option>
-						))}
-					</select>
-				</Field>
-				<Field label="Helper (opsional)">
-					<select value={form.helper} onChange={(e) => setForm({ ...form, helper: e.target.value })}>
-						<option value="">Tanpa helper</option>
-						{fleet.employees.map((d) => (
-							<option key={d.name} value={d.name}>
-								{d.employee_name}
 							</option>
 						))}
 					</select>

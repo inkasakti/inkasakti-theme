@@ -20,12 +20,12 @@ export default function PrintManifest({ trip }) {
 					<dd className="num">{trip.plat_nomor}</dd>
 				</div>
 				<div>
-					<dt>Sopir</dt>
-					<dd>{trip.driver_nama}</dd>
-				</div>
-				<div>
 					<dt>Helper</dt>
 					<dd>{trip.helper_nama || "-"}</dd>
+				</div>
+				<div>
+					<dt>Sopir</dt>
+					<dd>{trip.driver_nama}</dd>
 				</div>
 			</dl>
 			<table>
@@ -59,8 +59,8 @@ export default function PrintManifest({ trip }) {
 			<div className="pm-sign">
 				{[
 					["Mengetahui", trip.mengetahui_nama],
-					["Sopir", trip.driver_nama],
 					["Helper", trip.helper_nama],
+					["Sopir", trip.driver_nama],
 				].map(([role, who]) => (
 					<div key={role}>
 						<p>{role}</p>

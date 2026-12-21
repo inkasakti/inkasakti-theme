@@ -47,7 +47,8 @@ def setup(test):
 		"User": [Doc(name="lead", full_name="Kepala")],
 		"Driver": [Doc(name="D", user="driver", full_name="Doni", status="Active")],
 		"Employee": [Doc(name="E", employee_name="Eka", user_id="helper", status="Active",
-			company="PT", department="Produksi", cell_number="081234567890")],
+			company="PT", department="Produksi", cell_number="081234567890"),
+			Doc(name="E2", employee_name="Eko", user_id=None, status="Active", company="PT", department="Produksi")],
 		"Vehicle": [Doc(name="V", company="PT", license_plate="PA 123")],
 		"Customer": [Doc(name="C", mobile_no="081234567890")],
 		"Dynamic Link": [D(parenttype="Address", parent="A", link_doctype="Customer", link_name="C")],
@@ -119,6 +120,7 @@ class DeliveryTests(unittest.TestCase):
 		self.rows["Sales Order Item"] = [D(parent="S", qty=2, item_name="Kasur")]
 
 	def create(self, dt=SI, name="I", **kw):
+		kw.setdefault("helper", "E")
 		return self.api.create_trip(driver="D", vehicle="V", stops=[
 			dict(reference_doctype=dt, reference_name=name, total_nota=1, barang_cocok=1)], **kw)
 
@@ -173,15 +175,17 @@ class DeliveryTests(unittest.TestCase):
 			self.create(SO, "S")
 		ref = dict(reference_doctype=SI, reference_name="I")
 		with self.assertRaises(self.f.ValidationError):
-			self.api.create_trip(json.dumps(dict(driver="D", vehicle="V", stops=[ref, ref])))
+			self.api.create_trip(json.dumps(dict(driver="D", helper="E", vehicle="V", stops=[ref, ref])))
+		with self.assertRaises(self.f.ValidationError):  # helper wajib: helper PIC pengiriman
+			self.api.create_trip(json.dumps(dict(driver="D", vehicle="V", stops=[ref])))
 		self.rows[SI][0].is_pos = 0
 		with self.assertRaises(self.f.ValidationError):
 			self.create()
 
 	def test_trip_access_restricted_to_driver_helper_or_kepala_and_handles_no_user_driver(self):
 		self.rows["Driver"][0].user = None
-		other = self.create()["name"]
-		mine = self.create(SO, "S", helper="E")["name"]
+		other = self.create(helper="E2")["name"]
+		mine = self.create(SO, "S")["name"]
 		self.f.session.user, self.f.roles = "helper", ["Tim Pengiriman"]
 		self.assertEqual([t["name"] for t in self.api.list_trips()], [mine])
 		self.assertEqual(self.api.get_trip(mine)["helper_user"], "helper")

@@ -219,8 +219,8 @@ def create_trip(payload: dict | str | None = None, **kwargs) -> dict:
 	fleet.require_kepala()
 	data = fleet.parse_payload(payload, kwargs)
 	company = orders._company(None)
-	if not all(isinstance(data.get(k), str) and data[k].strip() for k in ("driver", "vehicle")):
-		frappe.throw("Pilih sopir dan kendaraan.")
+	if not all(isinstance(data.get(k), str) and data[k].strip() for k in ("helper", "driver", "vehicle")):
+		frappe.throw("Pilih helper, sopir, dan kendaraan.")
 	driver = frappe.get_doc("Driver", data["driver"])
 	vehicle = frappe.get_doc("Vehicle", data["vehicle"])
 	if driver.status != "Active" or vehicle.company != company:
@@ -229,8 +229,8 @@ def create_trip(payload: dict | str | None = None, **kwargs) -> dict:
 	if driver.get("employee"):
 		employee = fleet.active_employee(driver.employee, company)
 		driver_user = driver_user or employee.user_id
-	helper = fleet.active_employee(data["helper"], company) if data.get("helper") else None
-	# Tanpa akun tim, hanya kepala yang lolos pemeriksaan akses ekspedisi.
+	helper = fleet.active_employee(data["helper"], company)
+	# Helper = PIC pengiriman (kontak pelanggan, foto, pelunasan). Tanpa akun tim, hanya kepala yang lolos pemeriksaan akses.
 	doc = frappe.get_doc({
 		"doctype": TRIP, "company": company, "tanggal": data.get("tanggal") or today(), "status": "Draft",
 		"driver": driver.name, "driver_nama": driver.full_name, "driver_user": driver_user,

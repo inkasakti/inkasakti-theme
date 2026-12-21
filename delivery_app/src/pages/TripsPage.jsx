@@ -61,8 +61,7 @@ export default function TripsPage() {
 							<Chip tone={TONE[t.status]}>{t.status}</Chip>
 						</div>
 						<p>
-							<span className="num">{t.plat_nomor}</span> · Sopir {t.driver_nama}
-							{t.helper_nama ? ` · Helper ${t.helper_nama}` : ""}
+							<strong>Helper {t.helper_nama || "-"}</strong> · Sopir {t.driver_nama} · <span className="num">{t.plat_nomor}</span>
 						</p>
 						<p className="muted">
 							{dateLabel(t.tanggal)} · Mengetahui: {t.mengetahui_nama || "belum"}
@@ -71,7 +70,7 @@ export default function TripsPage() {
 							<Chip>
 								Selesai <span className="num">{p.done}/{p.total}</span>
 							</Chip>
-							{held > 0 && <Chip tone="info">Tunai di sopir <span className="num">{rp(held)}</span></Chip>}
+							{held > 0 && <Chip tone="info">Tunai dipegang <span className="num">{rp(held)}</span></Chip>}
 						</div>
 					</Link>
 				);

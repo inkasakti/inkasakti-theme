@@ -90,8 +90,7 @@ export default function TripDetailPage() {
 				</div>
 				<section className="card summary">
 					<p>
-						<span className="num">{trip.plat_nomor}</span> · Sopir {trip.driver_nama}
-						{trip.helper_nama ? ` · Helper ${trip.helper_nama}` : ""}
+						<strong>Helper {trip.helper_nama || "-"}</strong> · Sopir {trip.driver_nama} · <span className="num">{trip.plat_nomor}</span>
 					</p>
 					<p className="muted">Mengetahui: {approved ? `${trip.mengetahui_nama} ✓` : "belum disetujui"}</p>
 					<div className="chips">
@@ -100,7 +99,7 @@ export default function TripDetailPage() {
 						</Chip>
 						{held > 0 && (
 							<Chip tone="info">
-								Tunai di sopir <span className="num">{rp(held)}</span>
+								Tunai dipegang <span className="num">{rp(held)}</span>
 							</Chip>
 						)}
 						{pending && <Chip tone="info">Menunggu sinkron</Chip>}
