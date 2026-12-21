@@ -6,7 +6,7 @@ import types
 import unittest
 
 from tests import frappe_stub
-from tests.test_custom_order_api import dipan, setup as api_setup, sofa
+from tests.test_custom_order_api import dipan, setup as api_setup, sofa, tambahan
 
 D = frappe_stub._dict
 AKUN_DP = "2121.002 - Uang Muka Pelanggan - IKS"
@@ -150,6 +150,12 @@ class BuilderTests(unittest.TestCase):
 		self.assertEqual(json.loads(so["items"][1]["custom_ik_spesifikasi"])["qty"], 2)
 		self.assertEqual(so["custom_ik_jenis_pesanan"], "Custom")
 		self.assertEqual(so["custom_ik_perjanjian_tertulis"], 1)
+
+	def test_build_lines_tambahan_kain_link(self):
+		api, orders, _ = setup()
+		line = orders.build_lines([api.compute(tambahan())], [2])[0]
+		self.assertEqual((line["custom_ik_kain"], line["custom_ik_warna"]), ("KAIN-KIMMY", "Merah"))
+		self.assertEqual(api.compute(line["custom_ik_spesifikasi"])["unit_total"], 120000)
 
 	def test_build_lines_springbed_no_kain_link(self):
 		api, orders, frappe = setup()

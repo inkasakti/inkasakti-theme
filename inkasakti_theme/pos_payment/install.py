@@ -71,14 +71,15 @@ def seed_rules():
 		doc.save(ignore_permissions=True)
 
 
-def add_workspace_link(doctype=DOCTYPE, block_id="ik-pos-settings"):
+def add_workspace_link(doctype=DOCTYPE, block_id="ik-pos-settings", label=None):
 	if not frappe.db.exists("Workspace", WORKSPACE):
 		return
 	ws = frappe.get_doc("Workspace", WORKSPACE)
 	if any(s.get("link_to") == doctype for s in ws.get("shortcuts") or []):
 		return
-	ws.append("shortcuts", {"type": "DocType", "link_to": doctype, "label": doctype})
+	shortcut_label = label or doctype
+	ws.append("shortcuts", {"type": "DocType", "link_to": doctype, "label": shortcut_label})
 	content = json.loads(ws.get("content") or "[]")
-	content.append({"id": block_id, "type": "shortcut", "data": {"shortcut_name": doctype, "col": 3}})
+	content.append({"id": block_id, "type": "shortcut", "data": {"shortcut_name": shortcut_label, "col": 3}})
 	ws.content = json.dumps(content)
 	ws.save(ignore_permissions=True)

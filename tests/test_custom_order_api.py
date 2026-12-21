@@ -17,6 +17,13 @@ TINGKAT = [
 ]
 SIZES = [160, 200]
 ITEMS = [
+	D(item_code="CS-SOFA-KERANG", item_name="Kerang", item_group="Custom | Sofa"),
+	D(item_code="CS-AKS-BANTAL-1", item_name="Bantal 1", image="/bantal.jpg", item_group="Custom | Sofa Aksesori"),
+	D(item_code="CS-AKS-MEJA-1", item_name="Meja 1", item_group="Custom | Sofa Aksesori"),
+	D(item_code="CS-AKS-STOOL-1", item_name="Stool 1", item_group="Custom | Sofa Aksesori"),
+	D(item_code="CS-AKS-MEJA-OFF", item_name="Nonaktif", item_group="Custom | Sofa Aksesori", disabled=1),
+	D(item_code="CS-AKS-MEJA-0", item_name="Tanpa harga", item_group="Custom | Sofa Aksesori"),
+	D(item_code="CS-TAMBAH-1", item_name="Tambahan 1", item_group="Custom | Tambahan"),
 	D(item_code="CS-SOFA-PRINCESS", item_name="Princess", image=None, item_group="Custom | Sofa", variant_of=None),
 	D(item_code="CS-SOFA-PREMIUM", item_name="Premium", image=None, item_group="Custom | Sofa", variant_of=None),
 	D(item_code="CS-DIPAN-QUEEN-CROWN", item_name="Queen Crown", image=None, item_group="Custom | Dipan", variant_of=None),
@@ -35,6 +42,10 @@ ATTRS = [D(parent="KAIN-KIMMY-MERAH", attribute="Colour", attribute_value="Merah
 ]
 BP = {160: "CS-BONGKAR-PASANG-160", 200: "CS-BONGKAR-PASANG-200"}
 PRICES = [
+	("CS-SOFA-KERANG", "PL-KC", 1000000), ("CS-AKS-STOOL-1", "PL-KC", 400000),
+	("CS-AKS-BANTAL-1", "PL-KC", 120000), ("CS-AKS-BANTAL-1", "PL-H", 150000),
+	("CS-AKS-MEJA-1", "PL-KC", 800000), ("CS-AKS-MEJA-OFF", "PL-KC", 900000),
+	("CS-AKS-MEJA-0", "PL-KC", 0), ("CS-TAMBAH-1", "PL-KC", 210000),
 	("CS-SOFA-PRINCESS", "PL-KC", 1000000), ("CS-SOFA-PRINCESS", "PL-L", 1100000), ("CS-SOFA-PRINCESS", "PL-H", 0),
 	("CS-SOFA-PREMIUM", "PL-KC", 1357000), ("CS-SOFA-PREMIUM", "PL-H", 1500000),
 	("CS-DIPAN-QUEEN-CROWN-160", "PL-DK", 7150000), ("CS-DIPAN-QUEEN-CROWN-200", "PL-DK", 8935000),
@@ -55,7 +66,7 @@ def _match(row, filters):
 	return True
 
 
-def setup(roles=("Kasir POS",), prices=PRICES):
+def setup(roles=("Kasir POS",), prices=PRICES, **settings):
 	frappe = frappe_stub.install()
 	load_app_module("brand")
 	cfg = D(
@@ -65,6 +76,7 @@ def setup(roles=("Kasir POS",), prices=PRICES):
 		dipan_tanpa_kolam="CS-DIPAN-MOLISS",
 		price_list_tambahan="PL-T", price_list_modal="PL-M",
 		peran_lihat_modal=[D(role="Accounts Manager")], peran_dp_kurang=[],
+		**settings,
 	)
 	frappe.get_cached_doc = lambda dt, name=None: cfg
 	frappe.get_roles = lambda user=None: list(roles)
@@ -91,7 +103,49 @@ def dipan(**kw):
 	return {"kategori": "Dipan", "model": "CS-DIPAN-QUEEN-CROWN", "bahan": "KULIT-CLIO", "warna": "", "lebar": 160, **kw}
 
 
+def tambahan(**kw):
+	return {"kategori": "Tambahan", "model": "CS-AKS-BANTAL-1", "bahan": "KAIN-KIMMY", "warna": "Merah", **kw}
+
+
 class CatalogTests(unittest.TestCase):
+	def test_sofa_models_and_tambahan(self):
+		api = setup()
+		cat = api.get_catalog("Sofa")
+		models = {m["item_code"]: m for m in cat["models"]}
+		self.assertNotIn("CS-AKS-BANTAL-1", models)
+		self.assertNotIn("CS-AKS-MEJA-1", models)
+		self.assertEqual(models["CS-AKS-STOOL-1"]["jenis"], "aksesori")
+		self.assertEqual([code for code, m in models.items() if m["dudukan_tunggal"]], ["CS-SOFA-PREMIUM"])
+		for code in ("CS-SOFA-KERANG", "CS-SOFA-PRINCESS", "CS-AKS-STOOL-1"):
+			self.assertIs(models[code]["dudukan_tunggal"], False)
+		products = cat["tambahan_produk"]
+		self.assertEqual([p["kelompok"] for p in products], ["Bantal", "Meja"])
+		self.assertEqual(products[0], {
+			"item_code": "CS-AKS-BANTAL-1", "item_name": "Bantal 1", "kelompok": "Bantal",
+			"bahan_tersedia": ["KAIN-KIMMY", "KULIT-CLIO", "KULIT-HUMMER"],
+			"harga_per_bahan": {"KAIN-KIMMY": 120000, "KULIT-CLIO": 120000, "KULIT-HUMMER": 150000},
+		})
+		extra = api.get_catalog("Tambahan")
+		self.assertEqual((extra["kategori"], extra["aktif"], extra["bahan"]), ("Tambahan", True, cat["bahan"]))
+		self.assertEqual(extra["models"], [
+			{**p, "image": image, "jenis": "aksesori", "ukuran": [], "kolam": False}
+			for p, image in zip(products, ["/bantal.jpg", None], strict=True)
+		])
+
+	def test_configured_tambahan_preserves_order_and_group(self):
+		api = setup(produk_tambahan=[
+			D(item="CS-TAMBAH-1", kelompok="Lainnya"), D(item="CS-AKS-MEJA-OFF", kelompok="Meja"),
+			D(item="CS-AKS-BANTAL-1", kelompok="Lainnya"),
+		])
+		models = api.get_catalog("Tambahan")["models"]
+		self.assertEqual([(m["item_code"], m["kelompok"]) for m in models], [
+			("CS-TAMBAH-1", "Lainnya"), ("CS-AKS-BANTAL-1", "Lainnya"),
+		])
+		self.assertNotIn("CS-AKS-BANTAL-1", [m["item_code"] for m in api.get_catalog("Sofa")["models"]])
+		self.assertEqual(api.quote(tambahan(model="CS-TAMBAH-1"))["unit_total"], 210000)
+		with self.assertRaises(frappe_stub.ValidationError):
+			api.quote(tambahan(model="CS-AKS-MEJA-1"))
+
 	def test_catalog_availability(self):
 		models = {m["item_code"]: m for m in setup().get_catalog("Sofa")["models"]}
 		self.assertEqual(models["CS-SOFA-PRINCESS"]["bahan_tersedia"], ["KAIN-KIMMY", "KULIT-CLIO", "KAIN-LEGACY"])
@@ -121,6 +175,33 @@ class CatalogTests(unittest.TestCase):
 
 
 class QuoteTests(unittest.TestCase):
+	def test_tambahan_and_legacy_sofa(self):
+		api = setup()
+		for code, name, amount in (("CS-AKS-BANTAL-1", "Bantal 1", 120000), ("CS-AKS-MEJA-1", "Meja 1", 800000)):
+			q = api.quote(tambahan(model=code))
+			self.assertEqual(q["unit_total"], amount)
+			self.assertEqual(q["lines"], [{"label": name, "amount": amount}])
+			self.assertEqual((q["spesifikasi"]["konfigurasi"], q["spesifikasi"]["tambahan"]), ("", ""))
+			self.assertEqual(api.quote(tambahan(kategori="Sofa", model=code))["unit_total"], amount)
+		for spec in (tambahan(warna="Biru"), tambahan(bahan="NOPE"), tambahan(bahan="KAIN-LEGACY", warna=""),
+			tambahan(model="CS-AKS-STOOL-1"), tambahan(model="CS-AKS-MEJA-OFF")):
+			with self.subTest(spec=spec), self.assertRaises(frappe_stub.ValidationError):
+				api.quote(spec)
+
+	def test_dudukan_tunggal_restrictions(self):
+		api = setup()
+		for code in ("CS-SOFA-KERANG", "CS-SOFA-PRINCESS"):
+			with self.assertRaisesRegex(frappe_stub.ValidationError, "tidak bisa memakai dudukan tunggal"):
+				api.quote(sofa(model=code))
+			self.assertEqual(api.quote(sofa(model=code, tunggal=0))["unit_total"], 5000000)
+		self.assertEqual(setup(sofa_tanpa_dudukan_tunggal="").quote(sofa(model="CS-SOFA-KERANG"))["unit_total"], 7224000)
+
+	def test_configured_laci_kulit(self):
+		api = setup(bahan_laci_kulit="KULIT-HUMMER\nKULIT-CLIO")
+		for kategori in ("Sofa", "Dipan", "Tambahan"):
+			self.assertEqual(api.get_catalog(kategori)["laci_kulit_bahan"], ["KULIT-CLIO", "KULIT-HUMMER"])
+		self.assertEqual(api.quote(dipan(laci=1))["unit_total"], 8102000)
+
 	def test_quote_sofa(self):
 		q = setup().quote(sofa())
 		self.assertEqual(q["unit_total"], 9723000)

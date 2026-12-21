@@ -4,6 +4,7 @@ import unittest
 
 from tests import frappe_stub
 from tests.helpers import APP, load_app_module
+from tests.test_pos_payment_settings import Doc, setup as pos_setup
 
 MODULE = APP / "inkasakti_theme"
 
@@ -13,6 +14,37 @@ def cards():
 
 
 class DataTest(unittest.TestCase):
+	def test_inkasakti_theme_workspace(self):
+		ws = json.loads((MODULE / "workspace/inkasakti_theme/inkasakti_theme.json").read_text(encoding="utf-8"))
+		for key in ("name", "label", "title", "module"):
+			self.assertEqual(ws[key], "Inkasakti Theme")
+		self.assertEqual((ws["public"], ws["standard"], ws["icon"]), (1, 1, "setting-gear"))
+		custom, pos, hr = "Produk Custom Setting", "Inkasakti POS Settings", "Inkasakti HR Settings"
+		self.assertEqual([(s["label"], s.get("link_to") or s.get("url")) for s in ws["shortcuts"]], [
+			(custom, "Inkasakti Custom Settings"), (pos, pos), (hr, hr), ("Open POS", "/posapp"),
+		])
+		blocks = json.loads(ws["content"])
+		self.assertEqual([b["data"]["shortcut_name"] for b in blocks if b["type"] == "shortcut"], [custom, pos, hr, "Open POS"])
+		cards = [r for r in ws["links"] if r["type"] == "Card Break"]
+		self.assertEqual([(r["label"], r["link_count"]) for r in cards], [(custom, 8), ("Pengaturan Inkasakti Theme", 3)])
+		self.assertEqual([b["data"]["card_name"] for b in blocks if b["type"] == "card"], [r["label"] for r in cards])
+		self.assertEqual([r["type"] for r in ws["links"]], ["Card Break"] + ["Link"] * 8 + ["Card Break"] + ["Link"] * 3)
+		self.assertEqual([r["link_to"] for r in ws["links"] if r.get("link_type") == "DocType"], [
+			"Inkasakti Custom Settings", "Item", "Price List", "Item Price", "Item Attribute", "Item Group", "Quotation", "Sales Order", pos, hr, "Kasbon",
+		])
+
+	def test_custom_shortcut_label_preserves_existing_link(self):
+		dt, label = "Inkasakti Custom Settings", "Produk Custom Setting"
+		ws = Doc(shortcuts=[], content="[]")
+		_, _, _, install, _ = pos_setup(workspace=ws)
+		install.add_workspace_link(dt, "ik-custom-settings", label=label)
+		self.assertEqual(ws.shortcuts[0].label, label)
+		self.assertEqual(json.loads(ws.content)[0]["data"]["shortcut_name"], label)
+		ws.shortcuts[0].label = dt
+		install.add_workspace_link(dt, "ik-custom-settings", label=label)
+		self.assertEqual([s.label for s in ws.shortcuts], [dt])
+		self.assertEqual(ws.saves, 1)
+
 	def test_number_cards_are_standard_counts(self):
 		for name, c in cards().items():
 			self.assertEqual((c["doctype"], c["is_standard"], c["module"], c["type"], c["function"]), ("Number Card", 1, "Inkasakti Theme", "Document Type", "Count"), name)

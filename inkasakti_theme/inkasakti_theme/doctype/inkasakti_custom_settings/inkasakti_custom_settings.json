@@ -5,7 +5,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "links": [],
- "modified": "2026-12-19 09:00:00.000000",
+ "modified": "2026-12-21 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Inkasakti Theme",
  "owner": "Administrator",
@@ -24,6 +24,9 @@
   "item_laci",
   "item_kolam",
   "dipan_tanpa_kolam",
+  "sofa_tanpa_dudukan_tunggal",
+  "bahan_laci_kulit",
+  "produk_tambahan",
   "bongkar_section",
   "bongkar_pasang",
   "springbed_section",
@@ -100,6 +103,27 @@
    "label": "Dipan tanpa kolam",
    "default": "CS-DIPAN-MOLISS",
    "description": "Satu kode template dipan per baris."
+  },
+  {
+   "fieldname": "sofa_tanpa_dudukan_tunggal",
+   "fieldtype": "Small Text",
+   "label": "Sofa tanpa dudukan tunggal",
+   "default": "CS-SOFA-KERANG\nCS-SOFA-PRINCESS",
+   "description": "Satu kode template sofa per baris. Kosongkan agar semua model sofa boleh memakai dudukan tunggal."
+  },
+  {
+   "fieldname": "bahan_laci_kulit",
+   "fieldtype": "Small Text",
+   "label": "Bahan kulit untuk dipan dengan laci",
+   "default": "KULIT-AUSTIN\nKULIT-HUMMER",
+   "description": "Satu kode template kulit per baris. Kosongkan untuk melarang laci pada semua bahan kulit."
+  },
+  {
+   "fieldname": "produk_tambahan",
+   "fieldtype": "Table",
+   "label": "Produk tambahan",
+   "options": "Inkasakti Custom Produk Tambahan",
+   "description": "Harga mengikuti Price List sofa per bahan. Jika tabel kosong, katalog memakai bantal dan meja dari grup Custom | Sofa Aksesori."
   },
   {
    "fieldname": "bongkar_section",

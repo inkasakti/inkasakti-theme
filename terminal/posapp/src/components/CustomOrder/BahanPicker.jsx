@@ -1,6 +1,32 @@
 import { useState } from "react";
+import { TextField } from "../common";
 import { bahanTabs } from "../../utils/customOrder";
 import { useTranslation } from "../../translation";
+
+const COLOUR_SEARCH_MIN = 12;
+
+// Warna bahan; di atas COLOUR_SEARCH_MIN warna: kolom cari + grid ringkas yang bisa digulir.
+const ColourPicker = ({ warna, value, onPick }) => {
+  const { __ } = useTranslation();
+  const [query, setQuery] = useState("");
+  const many = warna.length > COLOUR_SEARCH_MIN;
+  const needle = query.trim().toLowerCase();
+  const shown = needle ? warna.filter((w) => w.colour.toLowerCase().includes(needle)) : warna;
+  return (
+    <>
+      <div className="co-label mt-3">{__("Colour")}</div>
+      {many && <TextField icon="search" value={query} onChange={setQuery} placeholder={__("Search colour...")} aria-label={__("Search colour...")} />}
+      <div className={`co-chips${many ? " co-chips-scroll" : ""}`} role="group" aria-label={__("Colour")}>
+        {shown.map((w) => (
+          <button key={w.item_code} type="button" className="co-chip" aria-pressed={w.colour === value} onClick={() => onPick(w.colour)}>
+            {w.colour}
+          </button>
+        ))}
+        {many && shown.length === 0 && <div className="co-hint">{__("No colour found")}</div>}
+      </div>
+    </>
+  );
+};
 
 // Tab Kain/Kulit, lalu bahan, lalu warna. Yang `disabled` memakai aria-disabled (tidak bisa diklik/di-hover).
 const BahanPicker = ({ bahan, tersedia, value, warna, onChange }) => {
@@ -8,7 +34,9 @@ const BahanPicker = ({ bahan, tersedia, value, warna, onChange }) => {
   const tabs = bahanTabs(bahan, tersedia);
   const current = bahan.find((b) => b.item_code === value);
   const [picked, setPicked] = useState(null);
-  const grup = picked ?? current?.grup ?? tabs.find((t) => !t.disabled)?.grup ?? "Kain";
+  // Tab pilihan yang kini nonaktif (ganti model) tidak boleh tetap terpilih.
+  const activePicked = tabs.find((t) => t.grup === picked && !t.disabled)?.grup ?? null;
+  const grup = activePicked ?? current?.grup ?? tabs.find((t) => !t.disabled)?.grup ?? "Kain";
   const tab = tabs.find((t) => t.grup === grup);
   const guard = (disabled, fn) => () => !disabled && fn();
 
@@ -47,22 +75,7 @@ const BahanPicker = ({ bahan, tersedia, value, warna, onChange }) => {
         ))}
       </div>
       {current?.warna?.length > 0 && (
-        <>
-          <div className="co-label mt-3">{__("Colour")}</div>
-          <div className="co-chips" role="group" aria-label={__("Colour")}>
-            {current.warna.map((w) => (
-              <button
-                key={w.item_code}
-                type="button"
-                className="co-chip"
-                aria-pressed={w.colour === warna}
-                onClick={() => onChange({ bahan: current.item_code, warna: w.colour })}
-              >
-                {w.colour}
-              </button>
-            ))}
-          </div>
-        </>
+        <ColourPicker key={current.item_code} warna={current.warna} value={warna} onPick={(colour) => onChange({ bahan: current.item_code, warna: colour })} />
       )}
     </div>
   );

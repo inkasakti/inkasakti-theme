@@ -13,7 +13,7 @@ KATEGORI_GRUP = {"Sofa": ("Custom | Sofa", "Custom | Sofa Aksesori"), "Dipan": (
 
 
 def _kategori(kategori):
-	if kategori in KATEGORI_GRUP or kategori in bed.KATEGORI:
+	if kategori in KATEGORI_GRUP or kategori in bed.KATEGORI or kategori == "Tambahan":
 		return kategori
 	frappe.throw(_("Kategori custom tidak dikenal."))
 
@@ -25,6 +25,15 @@ def _rows(doctype, filters, fields, **kw):
 def _models(kategori):
 	rows = _rows("Item", {"item_group": ["in", list(KATEGORI_GRUP[kategori])]}, ["item_code", "item_name", "image", "item_group", "variant_of"])
 	return [r for r in rows if not r.get("variant_of")]
+
+
+def _tambahan_items(cfg):
+	if not cfg.produk_tambahan:
+		return settings.default_produk_tambahan()
+	codes = [code for code, _ in cfg.produk_tambahan]
+	rows = _rows("Item", {"item_code": ["in", codes]}, ["item_code", "item_name", "image"])
+	items = {r["item_code"]: r for r in rows}
+	return [{**items[code], "kelompok": kelompok} for code, kelompok in cfg.produk_tambahan if code in items]
 
 
 def _attribute_map(variants, attribute):
@@ -79,31 +88,53 @@ def get_catalog(kategori):
 		return bed.catalog_springbed(cfg)
 	if kategori == "Kasur":
 		return bed.catalog_kasur(cfg)
-	if kategori not in KATEGORI_GRUP:
+	if kategori in bed.KATEGORI:
 		frappe.throw(_("Kategori custom tidak dikenal."))
-	out = {"kategori": kategori, "aktif": True, "models": [], "bahan": [], "laci_kulit_bahan": sorted(rules.LACI_KULIT_BAHAN)}
+	out = {"kategori": kategori, "aktif": True, "models": [], "bahan": [], "laci_kulit_bahan": sorted(cfg.bahan_laci_kulit)}
 	bahan = _bahan(cfg)
-	models = _models(kategori)
 	dipan = kategori == "Dipan"
+	tambahan = [] if dipan else _tambahan_items(cfg)
+	models = [] if kategori == "Tambahan" else _models(kategori)
+	if kategori == "Sofa":
+		out["tambahan_produk"] = []
+		excluded = {m["item_code"] for m in tambahan}
+		models = [m for m in models if m["item_code"] not in excluded]
 	variants = _variants([m["item_code"] for m in models]) if dipan else {}
-	sizes = _attribute_map([c for v in variants.values() for c in v], "Size")
-	sofa = {pl[0] for pl in cfg.tingkat.values()}
-	dipan_lists = {pl[1] for pl in cfg.tingkat.values()}
-	prices = _prices(dipan_lists if dipan else sofa, [c for v in variants.values() for c in v] if dipan else [m["item_code"] for m in models])
+	variant_codes = [c for v in variants.values() for c in v]
+	sizes = _attribute_map(variant_codes, "Size")
+	lists = {pl[1 if dipan else 0] for pl in cfg.tingkat.values()}
+	prices = _prices(lists, variant_codes if dipan else [m["item_code"] for m in models + tambahan])
+	for m in tambahan:
+		code = m["item_code"]
+		harga = {b: prices[code, cfg.tingkat[b][0]] for b in bahan if (code, cfg.tingkat[b][0]) in prices}
+		if not harga:
+			continue
+		product = {
+			"item_code": code, "item_name": m["item_name"], "kelompok": m["kelompok"],
+			"bahan_tersedia": list(harga), "harga_per_bahan": harga,
+		}
+		if kategori == "Sofa":
+			out["tambahan_produk"].append(product)
+		else:
+			out["models"].append({**product, "image": m.get("image"), "jenis": "aksesori", "ukuran": [], "kolam": False})
 	for m in models:
 		codes = variants.get(m["item_code"], []) if dipan else [m["item_code"]]
 		tersedia = [b for b in bahan if any((c, cfg.tingkat[b][1 if dipan else 0]) in prices for c in codes)]
 		if not tersedia:
 			continue
-		out["models"].append({
+		jenis = GRUP_JENIS.get(m["item_group"])
+		model = {
 			"item_code": m["item_code"],
 			"item_name": m["item_name"],
 			"image": m.get("image"),
-			"jenis": GRUP_JENIS.get(m["item_group"]),
+			"jenis": jenis,
 			"ukuran": sorted({int(sizes[c]) for c in codes if str(sizes.get(c, "")).isdigit()}) if dipan else [],
 			"bahan_tersedia": tersedia,
 			"kolam": dipan and m["item_code"] not in cfg.dipan_tanpa_kolam,
-		})
+		}
+		if kategori == "Sofa":
+			model["dudukan_tunggal"] = jenis == "dudukan" and m["item_code"] not in cfg.sofa_tanpa_dudukan_tunggal
+		out["models"].append(model)
 	colours = _variants(list(bahan))
 	colour_of = _attribute_map([c for v in colours.values() for c in v], "Colour")
 	for code, row in bahan.items():
@@ -177,7 +208,8 @@ def compute(spec):
 		return bed.compute(spec, cfg)
 	spec = _spec(spec)
 	kategori = spec["kategori"]
-	model = next((m for m in _models(kategori) if m["item_code"] == spec["model"]), None)
+	models = _tambahan_items(cfg) if kategori == "Tambahan" else _models(kategori)
+	model = next((m for m in models if m["item_code"] == spec["model"]), None)
 	if not model:
 		frappe.throw(_("Model {0} tidak ditemukan.").format(spec["model"]))
 	bahan = _bahan(cfg).get(spec["bahan"])
@@ -187,7 +219,7 @@ def compute(spec):
 	colours = _attribute_map(_variants([bahan["item_code"]]).get(bahan["item_code"], []), "Colour")
 	if colours and spec["warna"] not in colours.values():
 		frappe.throw(_("Warna {0} tidak tersedia untuk bahan {1}.").format(spec["warna"], spec["bahan"]))
-	jenis = GRUP_JENIS.get(model["item_group"])
+	jenis = "aksesori" if kategori == "Tambahan" else GRUP_JENIS.get(model["item_group"])
 	sofa_list, dipan_list = cfg.tingkat[bahan["item_code"]]
 	tidak_tersedia = _("Kombinasi {0} dengan bahan {1} tidak tersedia.").format(model["item_name"], bahan["item_name"])
 	try:
@@ -218,11 +250,14 @@ def _extras(cfg, items):
 
 
 def _sofa(spec, cfg, model, jenis, price_list, tidak_tersedia):
+	if spec["tunggal"] and model["item_code"] in cfg.sofa_tanpa_dudukan_tunggal:
+		frappe.throw(_("Model {0} tidak bisa memakai dudukan tunggal.").format(model["item_name"]))
 	price = _prices([price_list], [model["item_code"]]).get((model["item_code"], price_list))
 	if not price:
 		frappe.throw(tidak_tersedia)
 	if jenis == "aksesori":
-		return rules.aksesori_quote(price), model["item_code"], 1, "", ""
+		label = model["item_name"] if spec["kategori"] == "Tambahan" else "Aksesori"
+		return rules.aksesori_quote(price, label), model["item_code"], 1, "", ""
 	tunggal_fee = 0
 	if spec["tunggal"]:
 		tunggal_fee = _extras(cfg, [cfg.item_dudukan_tunggal])[cfg.item_dudukan_tunggal]
@@ -246,7 +281,7 @@ def _dipan(spec, cfg, model, grup, price_list, tidak_tersedia):
 	hilang = sorted(int(s) for s in size_of.values() if int(s) not in by_size)
 	if hilang:  # prorata dari ukuran lebih kecil tidak boleh terjadi
 		frappe.throw(_("Harga ukuran {0} belum diisi untuk model {1} dengan bahan ini.").format(", ".join(map(str, hilang)), model["item_name"]))
-	rules.check_laci_kulit(spec["laci"], grup, spec["bahan"])
+	rules.check_laci_kulit(spec["laci"], grup, spec["bahan"], cfg.bahan_laci_kulit)
 	if spec["kolam"] and model["item_code"] in cfg.dipan_tanpa_kolam:
 		frappe.throw(_("Model {0} tidak bisa memakai kolam.").format(model["item_name"]))
 	wanted = [cfg.item_laci] * bool(spec["laci"]) + [cfg.item_kolam] * spec["kolam"] + (list(cfg.bongkar_pasang.values()) if spec["bongkar_pasang"] else [])

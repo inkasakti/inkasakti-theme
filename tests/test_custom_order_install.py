@@ -4,9 +4,11 @@ import importlib
 import sys
 import types
 import unittest
+from unittest.mock import Mock, patch
 
 from tests import frappe_stub
 from tests.helpers import load_app_module
+from tests.test_pos_payment_settings import Doc
 
 D = frappe_stub._dict
 ITEM_FIELDS = {"custom_ik_kain", "custom_ik_warna", "custom_ik_ukuran", "custom_ik_konfigurasi", "custom_ik_tambahan", "custom_ik_catatan_produksi", "custom_ik_spesifikasi"}
@@ -44,6 +46,56 @@ def load(name):
 
 
 class InstallTests(unittest.TestCase):
+	def test_run_seeds_defaults_and_adds_workspace_label(self):
+		setup()
+		install = load("install")
+		with patch.object(install, "seed_defaults") as seed, patch.object(install, "add_workspace_link") as link:
+			install.run()
+		seed.assert_called_once_with()
+		link.assert_called_once_with(doctype="Inkasakti Custom Settings", block_id="ik-custom-settings", label="Produk Custom Setting")
+
+	def test_seed_defaults_idempotent(self):
+		frappe = setup()
+		install = load("install")
+		doc = Doc(flags=D())
+		frappe.db.exists = lambda dt, name: (dt, name) == ("DocType", install.DOCTYPE)
+		frappe.db.get_singles_dict = lambda dt: {k: v for k, v in doc.items() if k in ("sofa_tanpa_dudukan_tunggal", "bahan_laci_kulit")}
+		frappe.db.set_single_value = Mock(side_effect=lambda dt, field, val: doc.update({field: val}))
+		frappe.get_single = lambda dt: doc
+		frappe.get_all = Mock(return_value=[D(item_code=c) for c in ("CS-AKS-BANTAL-1", "CS-AKS-MEJA-1", "CS-AKS-STOOL-1")])
+		install.seed_defaults()
+		self.assertEqual(doc.sofa_tanpa_dudukan_tunggal, "CS-SOFA-KERANG\nCS-SOFA-PRINCESS")
+		self.assertEqual(doc.bahan_laci_kulit, "KULIT-AUSTIN\nKULIT-HUMMER")
+		self.assertEqual([(r.item, r.kelompok) for r in doc.produk_tambahan], [("CS-AKS-BANTAL-1", "Bantal"), ("CS-AKS-MEJA-1", "Meja")])
+		self.assertTrue(doc.flags.ignore_validate)
+		doc.update(sofa_tanpa_dudukan_tunggal="", bahan_laci_kulit="KULIT-CLIO")
+		install.seed_defaults()
+		self.assertEqual(frappe.db.set_single_value.call_count, 2)
+		self.assertEqual(doc.saves, 1)
+		self.assertEqual(frappe.get_all.call_count, 1)
+		self.assertEqual(frappe.get_all.call_args.kwargs["filters"], {"item_group": "Custom | Sofa Aksesori", "disabled": 0})
+		self.assertEqual(frappe.errors, [])
+
+	def test_seed_skips_missing_settings_and_items(self):
+		frappe = setup()
+		install = load("install")
+		install.seed_defaults()
+		doc = Doc(flags=D())
+		frappe.db.exists = lambda dt, name: True
+		frappe.db.get_singles_dict = lambda dt: {"sofa_tanpa_dudukan_tunggal": "", "bahan_laci_kulit": ""}
+		frappe.db.set_single_value = Mock()
+		frappe.get_single = lambda dt: doc
+		frappe.get_all = Mock(return_value=[])
+		install.seed_defaults()
+		self.assertEqual(frappe.db.set_single_value.call_count, 0)
+		self.assertIsNone(doc.saves)
+		self.assertEqual(frappe.errors, [])
+		frappe.db.savepoint, frappe.db.rollback = Mock(), Mock()
+		frappe.get_all.side_effect = frappe.DoesNotExistError("Item")
+		install.seed_defaults()
+		frappe.db.rollback.assert_called_once_with(save_point=frappe.db.savepoint.call_args.args[0])
+		self.assertEqual(len(frappe.errors), 1)
+
 	def test_fields_declared(self):
 		frappe = setup()
 		load("install").install_fields()

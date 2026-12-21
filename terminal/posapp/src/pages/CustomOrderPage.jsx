@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { PageHeader, LinkField, Modal, ErrorAlert } from "../components/common";
+import { useNavigate, useOutletContext } from "react-router-dom";
+import { Modal, ErrorAlert } from "../components/common";
+import Icon from "../components/common/Icon";
+import CustomerPicker from "../components/Customer/CustomerPicker";
 import SpecForm from "../components/CustomOrder/SpecForm";
 import QuoteSummary from "../components/CustomOrder/QuoteSummary";
 import "../components/CustomOrder/style.css";
@@ -13,13 +15,13 @@ import useConnectivityStore from "../engine/connectivity";
 import { genOfflineId } from "../engine/outbox";
 import useCurrencyFormatter from "../hooks/useCurrencyFormatter";
 import { toastSuccess, toastError } from "../store/toastStore";
-import { useTranslation } from "../translation";
+import { _t, useTranslation } from "../translation";
 
 const QUOTE_DEBOUNCE_MS = 300;
 const EMPTY_FORM = {
   kategori: "Sofa", model: "", bahan: "", warna: "",
   sets: "", tunggal: 0, lebar: "", laci: 0, kolam: false, bongkar_pasang: false, qty: 1,
-  kain: "", twin: false, dipan: "", sandaran_kayu: false, kancing: false, single_bed_knitting: false, item: "",
+  kain: "", twin: false, dipan: "", sandaran_kayu: false, kancing: false, single_bed_knitting: false, item: "", toppings: {},
 };
 
 const errorText = (error, fallback) => getServerMessage(error) || fallback;
@@ -32,10 +34,18 @@ const CustomOrderPage = () => {
   const precision = usePOSSessionStore((s) => s.currencyPrecision);
   const walkInCustomer = usePOSSessionStore((s) => s.walkInCustomer);
   const money = useCurrencyFormatter();
+  const { setTopbar } = useOutletContext();
+
+  // Topbar mengikuti halaman ini (bukan judul halaman sebelumnya, mis. Faktur).
+  useEffect(() => {
+    setTopbar({ title: _t("Custom") });
+  }, [setTopbar]);
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [catalog, setCatalog] = useState(null);
   const [error, setError] = useState("");
+  const [catalogError, setCatalogError] = useState("");
+  const [reloadCatalog, setReloadCatalog] = useState(0);
   const [quotes, setQuotes] = useState([]);
   const [quoteError, setQuoteError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -47,14 +57,15 @@ const CustomOrderPage = () => {
   useEffect(() => {
     if (!isOnline) return;
     let stale = false;
+    setCatalogError("");
     getCatalog(form.kategori)
       .then((data) => !stale && setCatalog(data))
-      .catch((e) => !stale && setError(errorText(e, __("Failed to load catalog"))));
+      .catch((e) => !stale && setCatalogError(errorText(e, __("Failed to load catalog"))));
     return () => {
       stale = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form.kategori, isOnline]);
+  }, [form.kategori, isOnline, reloadCatalog]);
 
   // Spesifikasi untuk server (0-2); kosong bila belum lengkap. Harga tidak dihitung di sini.
   const { specs, setsError } = useMemo(() => specsFromForm(form, catalog), [catalog, form]);
@@ -84,8 +95,11 @@ const CustomOrderPage = () => {
     setForm({ ...EMPTY_FORM, kategori });
   };
 
+  const canAdd = quotes.length > 0 && quotes.length === specs.length;
+  const linesTotal = lines.reduce((sum, l) => sum + l.quote.unit_total * l.qty, 0);
+
   const addLine = () => {
-    if (quotes.length !== specs.length) return;
+    if (!canAdd) return;
     setLines((prev) => [
       ...prev,
       ...quotes.map((quote, i) => {
@@ -94,6 +108,7 @@ const CustomOrderPage = () => {
         return { id: genOfflineId(), name: quote.nama, spec, qty: spec.qty, quote };
       }),
     ]);
+    toastSuccess(__("Added to order details"));
   };
 
   const run = async (fn, failure) => {
@@ -148,47 +163,67 @@ const CustomOrderPage = () => {
 
   const offline = !isOnline;
   return (
-    <div>
-      <PageHeader title={__("Custom")} />
+    <div className="co-workspace-wrap px-3 px-md-4 py-3 py-md-4">
       {offline && <ErrorAlert variant="warning" message={__("Custom orders need an internet connection.")} />}
       <ErrorAlert message={error} />
       <div className="co-page">
         <fieldset className="co-fieldset" disabled={offline}>
-          <SpecForm catalog={catalog} form={form} setForm={setForm} onKategori={onKategori} setsError={setsError} />
+          <SpecForm
+            catalog={catalog}
+            form={form}
+            setForm={setForm}
+            onKategori={onKategori}
+            setsError={setsError}
+            loading={isOnline && catalog === null}
+            catalogError={catalogError}
+            onRetry={() => setReloadCatalog((n) => n + 1)}
+          />
         </fieldset>
 
-        <div className="co-fieldset">
-          {(quotes.length ? quotes : [null]).map((quote, i) => (
-            <QuoteSummary key={quote?.item_code ?? i} quote={quote} qty={specs[0]?.qty ?? 1} loading={loading} error={i === 0 ? quoteError : ""} />
-          ))}
-          <button type="button" className="pos-btn pos-btn-secondary" disabled={offline || !quotes.length} onClick={addLine}>
+        <div className="co-fieldset co-rail">
+          <QuoteSummary quotes={quotes} specs={specs} loading={loading} error={quoteError} />
+          <button type="button" className="pos-btn pos-btn-primary co-cta" disabled={offline || !canAdd} onClick={addLine}>
             {__("Add to order details")}
           </button>
 
           <div className="co-card">
-            <h6>{__("Order details")}</h6>
-            {lines.length === 0 && <div className="text-muted">{__("No custom products yet.")}</div>}
+            <div className="co-card-header">
+              <h6 className="co-card-title">
+                <Icon name="cart3" />
+                {__("Order details")}
+              </h6>
+              <span className="pos-badge pos-badge-success">{lines.length === 1 ? __("1 item") : __("{n} items", { n: lines.length })}</span>
+            </div>
+            {lines.length === 0 && (
+              <div className="co-empty">
+                <Icon name="cart3" />
+                <span>{__("No custom products yet.")}<small>{__("Complete the form, then add the product here.")}</small></span>
+              </div>
+            )}
             <div className="co-lines">
               {lines.map((l) => (
                 <div className="co-line" key={l.id}>
                   <div className="co-line-name">
                     {l.name}
-                    <small>{l.quote.spesifikasi?.konfigurasi} × {l.qty} · {money(l.quote.unit_total * l.qty)}</small>
+                    <small>{l.quote.spesifikasi?.konfigurasi ? `${l.quote.spesifikasi.konfigurasi} × ${l.qty}` : `Qty ${l.qty}`} · <span className="co-money">{money(l.quote.unit_total * l.qty)}</span></small>
                   </div>
-                  <button type="button" className="pos-btn pos-btn-secondary" aria-label={__("Remove")} onClick={() => setLines((p) => p.filter((x) => x.id !== l.id))}>
-                    ✕
+                  <button type="button" className="co-icon-btn" aria-label={__("Remove")} onClick={() => setLines((p) => p.filter((x) => x.id !== l.id))}>
+                    <Icon name="x" />
                   </button>
                 </div>
               ))}
             </div>
-            <LinkField
-              label={__("Customer")}
-              doctype="Customer"
+            {lines.length > 0 && (
+              <div className="co-quote-line co-quote-total">
+                <span>{__("Total")}</span>
+                <span className="co-money">{money(linesTotal)}</span>
+              </div>
+            )}
+            <CustomerPicker
               value={customer.name}
-              displayValue={customer.label}
-              placeholder={__("Search customer...")}
+              label={customer.label}
               disabled={offline}
-              onChange={(value, option) => setCustomer({ name: value ?? "", label: option?.description || option?.value || "" })}
+              onChange={(name, label) => setCustomer({ name, label })}
             />
             <div className="co-actions">
               <button type="button" className="pos-btn pos-btn-secondary" disabled={offline || !lines.length || !customer.name} onClick={onSaveDraft}>
@@ -210,7 +245,7 @@ const CustomOrderPage = () => {
         <div className="co-lines">
           {drafts?.map((d) => (
             <button key={d.name} type="button" className="co-chip text-start" onClick={() => onLoadDraft(d)}>
-              {d.name} · {d.customer} · {money(d.grand_total)}
+              {d.name} · {d.customer} · <span className="co-money">{money(d.grand_total)}</span>
             </button>
           ))}
         </div>

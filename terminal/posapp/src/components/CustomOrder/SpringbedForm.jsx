@@ -10,6 +10,11 @@ const SpringbedForm = ({ catalog, form, set }) => {
   const dipanOk = dipan && dipanAvailable(dipan, catalog, form.lebar);
   const extra = catalog.tambahan;
   const sizes = form.twin ? catalog.ukuran_twin : catalog.ukuran;
+  // Kain terpilih yang tak berharga untuk lebar baru dikosongkan agar tidak mengirim permintaan harga yang tak valid.
+  const onLebar = (lebar) => {
+    const kain = catalog.kain.find((k) => k.nama === form.kain);
+    set({ lebar, ...(kain && !kainAvailable(kain, catalog, lebar, form.twin) ? { kain: "" } : {}) });
+  };
 
   return (
     <>
@@ -17,7 +22,7 @@ const SpringbedForm = ({ catalog, form, set }) => {
         label={__("Width (cm)")}
         min={1}
         value={form.lebar}
-        onChange={(v) => set({ lebar: v })}
+        onChange={onLebar}
         help={sizes.length ? sizes.join(" / ") : undefined}
       />
       <CheckboxField label={__("Twin")} checked={form.twin} onChange={(v) => set({ twin: v, dipan: "", kain: "" })} />

@@ -3879,3 +3879,67 @@ msgstr "Kelas"
 #: posapp/src/components/CustomOrder/KasurForm.jsx
 msgid "Size"
 msgstr "Ukuran"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Added to order details"
+msgstr "Ditambahkan ke rincian pesanan"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Complete the form, then add the product here."
+msgstr "Lengkapi formulir, lalu tambahkan produk ke sini."
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Decrease"
+msgstr "Kurangi"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Drawers are not available on leather."
+msgstr "Laci tidak tersedia untuk kulit."
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Drawers on leather are only available for {names}."
+msgstr "Laci pada kulit hanya tersedia untuk {names}."
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Estimated total"
+msgstr "Total estimasi"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Extras (optional)"
+msgstr "Tambahan (opsional)"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Increase"
+msgstr "Tambah"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "No colour found"
+msgstr "Warna tidak ditemukan"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "No model found"
+msgstr "Model tidak ditemukan"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Not available for this material"
+msgstr "Tidak tersedia untuk bahan ini"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Search colour..."
+msgstr "Cari warna..."
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Search model..."
+msgstr "Cari model..."
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Sets"
+msgstr "Set"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Sets + single seats"
+msgstr "Set + dudukan tunggal"
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Total seats"
+msgstr "Total dudukan"

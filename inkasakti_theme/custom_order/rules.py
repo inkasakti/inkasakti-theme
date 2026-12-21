@@ -108,9 +108,9 @@ def size_quote(prices_by_size: dict, width: float, label: str, prorata: bool = T
 	return Quote(_rp(sum(l.amount for l in lines)), tuple(lines), base)
 
 
-def check_laci_kulit(laci: int, bahan_grup: str, bahan_code: str) -> None:
-	if laci and bahan_grup == "Kulit" and bahan_code not in LACI_KULIT_BAHAN:
-		raise RuleError("Laci pada bahan kulit hanya tersedia untuk Austin dan Hummer.")
+def check_laci_kulit(laci: int, bahan_grup: str, bahan_code: str, allowed=LACI_KULIT_BAHAN) -> None:
+	if laci and bahan_grup == "Kulit" and bahan_code not in allowed:
+		raise RuleError("Laci tidak tersedia untuk bahan kulit ini.")
 
 
 def cancellation_split(dp: float, penyebab: str, refund_pelanggan_persen: float, refund_perusahaan_persen: float) -> tuple:

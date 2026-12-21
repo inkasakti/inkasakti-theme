@@ -45,6 +45,8 @@ Catatan per langkah:
 
 ## Isian Inkasakti Custom Settings
 
+Buka **Inkasakti Theme** (`/desk/inkasakti-theme`) dan pilih **Produk Custom Setting**.
+
 ### Tingkat bahan (`tingkat_bahan`)
 
 | Bahan | Price List sofa | Price List dipan |
@@ -60,6 +62,19 @@ Catatan per langkah:
 | KULIT-NAVARO | Custom Sofa \| Navaro-Retro | Custom Dipan \| Upgrade |
 | KULIT-RETRO | Custom Sofa \| Navaro-Retro | Custom Dipan \| Upgrade |
 | KULIT-CAPELLA | Custom Sofa \| Capella | Custom Dipan \| Upgrade |
+
+### Item tambahan
+
+Masukkan satu kode template Item per baris pada kedua kolom teks berikut. Migrasi hanya mengisi kolom yang belum pernah disimpan.
+
+| Field | Nilai awal | Jika dikosongkan |
+| --- | --- | --- |
+| `sofa_tanpa_dudukan_tunggal` | `CS-SOFA-KERANG` dan `CS-SOFA-PRINCESS` tidak bisa memakai dudukan tunggal | Semua model sofa dengan dudukan boleh memakai dudukan tunggal |
+| `bahan_laci_kulit` | Hanya `KULIT-AUSTIN` dan `KULIT-HUMMER` yang boleh memakai laci | Semua dipan berbahan kulit tidak bisa memakai laci. Bahan kain tetap boleh |
+
+Isi tabel `produk_tambahan` sesuai urutan tampilan. Pilih `item` dan `kelompok` (Bantal, Meja, atau Lainnya). Katalog **Tambahan** hanya menampilkan item aktif yang punya harga di setidaknya satu Price List sofa pada tabel tingkat bahan. Produk ini juga bisa dipilih sebagai tambahan sofa dan tidak muncul di daftar model sofa.
+
+Jika tabel kosong, katalog memakai item aktif di grup `Custom | Sofa Aksesori` dengan awalan `CS-AKS-BANTAL-` dan `CS-AKS-MEJA-`. Migrasi mengisi tabel kosong dari daftar yang sama jika item sudah tersedia. Stool tetap masuk daftar model sofa.
 
 ### Bongkar pasang (`bongkar_pasang`)
 
@@ -121,7 +136,7 @@ Semua harga sofa, dipan, dan bongkar pasang sudah dicocokkan dengan foto jelas (
 Yang masih perlu dicek:
 1. Bongkar pasang ukuran 100 tidak ada di foto.
 2. Kolam untuk Dipan Flat: keterangan Flat di foto tidak menyebut kolam ("Dipan datar"). Keterangan Moliss menulis "Dipan kolam" tanpa harga tambahan, jadi Moliss sudah berkolam dan tambahan kolamnya ditolak. Bila Flat juga tanpa kolam, tambahkan `CS-DIPAN-FLAT` ke `dipan_tanpa_kolam`.
-3. Catatan foto dipan: "Dipan laci kulit hanya bisa Austin/Hammer". Aturan ini belum ditegakkan aplikasi.
+3. Catatan foto dipan "Dipan laci kulit hanya bisa Austin/Hammer" diterapkan melalui `bahan_laci_kulit`. Nama bahan di ERP adalah Hummer.
 4. Catatan kanan foto sofa terpotong. Yang terbaca: kaki kayu 24.000/bh, kaki retro besi 42.000/bh, sofa promo (kain Mulan, Milena, Hope) 4.500.000, dan sofa promo pakai kaki stainless. Item kaki dan promo belum ada di berkas. Harga dudukan tunggal 112.000 sudah dikonfirmasi pengguna (19 Desember 2026) dan dihitung oleh rule `sofa_quote`.
 5. Sofa Tangan Bantal, kolom Hummer/Brentwood/Hylos: terbaca jelas 1.759.000. Polanya janggal (model sejenis 1.721.000), tetapi angka tidak diubah.
 6. Nama baris 23 di foto tertulis "sofa Reclining Lama & Baru" (huruf kecil). Di berkas ditulis "Sofa Reclining Lama & Baru".

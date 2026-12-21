@@ -27,6 +27,37 @@ def doctype_json(folder):
 
 
 class SettingsTests(unittest.TestCase):
+	def test_product_defaults_only_for_missing_values(self):
+		s = setup(D(sofa_tanpa_dudukan_tunggal=None, bahan_laci_kulit=None)).load()
+		self.assertEqual(s.sofa_tanpa_dudukan_tunggal, {"CS-SOFA-KERANG", "CS-SOFA-PRINCESS"})
+		self.assertEqual(s.bahan_laci_kulit, {"KULIT-AUSTIN", "KULIT-HUMMER"})
+		self.assertEqual(s.produk_tambahan, ())
+		s = setup(D(sofa_tanpa_dudukan_tunggal="", bahan_laci_kulit="")).load()
+		self.assertEqual((s.sofa_tanpa_dudukan_tunggal, s.bahan_laci_kulit), (frozenset(), frozenset()))
+
+	def test_product_settings(self):
+		s = setup(D(
+			sofa_tanpa_dudukan_tunggal=" A \n\nB\nA", bahan_laci_kulit=" C \r\n  \n",
+			produk_tambahan=[D(item="X", kelompok="Meja"), D(item=""), D(item="Y", kelompok="")],
+		)).load()
+		self.assertEqual(s.sofa_tanpa_dudukan_tunggal, {"A", "B"})
+		self.assertEqual(s.bahan_laci_kulit, {"C"})
+		self.assertEqual(s.produk_tambahan, (("X", "Meja"), ("Y", "Lainnya")))
+
+	def test_product_doctypes(self):
+		settings = doctype_json("inkasakti_custom_settings")
+		f = {x["fieldname"]: x for x in settings["fields"]}
+		for field, default in (("sofa_tanpa_dudukan_tunggal", "CS-SOFA-KERANG\nCS-SOFA-PRINCESS"), ("bahan_laci_kulit", "KULIT-AUSTIN\nKULIT-HUMMER")):
+			self.assertEqual((f[field]["fieldtype"], f[field]["default"]), ("Small Text", default))
+		child = doctype_json("inkasakti_custom_produk_tambahan")
+		self.assertEqual((child["name"], child["istable"], child["module"]), ("Inkasakti Custom Produk Tambahan", 1, "Inkasakti Theme"))
+		self.assertEqual((f["produk_tambahan"]["fieldtype"], f["produk_tambahan"]["options"]), ("Table", child["name"]))
+		item, group = child["fields"]
+		self.assertEqual(child["field_order"], ["item", "kelompok"])
+		self.assertEqual((item["fieldname"], item["fieldtype"], item["options"], item["reqd"], item["in_list_view"]), ("item", "Link", "Item", 1, 1))
+		self.assertEqual((group["fieldname"], group["fieldtype"], group["options"], group["default"], group["in_list_view"]),
+			("kelompok", "Select", "Bantal\nMeja\nLainnya", "Bantal", 1))
+
 	def test_load_maps_tables(self):
 		doc = D(
 			tingkat_bahan=[

@@ -1,7 +1,7 @@
 // Util halaman Custom di terminal (terminal/posapp/src/utils/customOrder.js). Harga tidak dihitung di klien.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseSets, bahanTabs, cartLineFromQuote, splitCart, dpMinimum, quotationOf, appendCustomLine, canMerge, isNamedCustomer, cartCustomerAction, specsFromForm, kainAvailable, dipanAvailable } from "../../terminal/posapp/src/utils/customOrder.js";
+import { parseSets, bahanTabs, cartLineFromQuote, splitCart, dpMinimum, quotationOf, appendCustomLine, canMerge, isNamedCustomer, cartCustomerAction, specsFromForm, kainAvailable, dipanAvailable, sofaTotalSeats, laciAllowed, pruneToppings, groupByKelompok } from "../../terminal/posapp/src/utils/customOrder.js";
 
 test("parseSets splits sets into seat counts", () => {
 	assert.deepEqual(parseSets("221 211"), [[2, 2, 1], [2, 1, 1]]);
@@ -191,4 +191,96 @@ test("kainAvailable twin", () => {
 	assert.equal(kainAvailable(motif, SB_CAT, 90, true), false);
 	assert.equal(kainAvailable(motif, SB_CAT, 130, true), false);
 	assert.equal(kainAvailable(LATEX, SB_CAT, 100, true), false);
+});
+
+test("sofaTotalSeats sums sets and single seats", () => {
+	assert.equal(sofaTotalSeats("221 211", 0), 9);
+	assert.equal(sofaTotalSeats("221", 2), 7);
+	assert.equal(sofaTotalSeats("", 3), 3);
+	assert.equal(sofaTotalSeats("221", "2"), 7);
+});
+
+test("sofaTotalSeats ignores tunggal when not allowed and returns 0 for invalid sets", () => {
+	assert.equal(sofaTotalSeats("221", 2, false), 5);
+	assert.equal(sofaTotalSeats("22a", 2), 0);
+	assert.equal(sofaTotalSeats("20", 2, false), 0);
+});
+
+test("sofa dudukan always sends qty 1", () => {
+	const { specs } = specsFromForm({ ...SOFA_FORM, qty: 4 }, SOFA_CATALOG);
+	assert.equal(specs[0].qty, 1);
+});
+
+test("dudukan_tunggal false forces tunggal 0", () => {
+	const catalog = { ...SOFA_CATALOG, models: [{ item_code: "JS-A", jenis: "dudukan", dudukan_tunggal: false }] };
+	assert.equal(specsFromForm({ ...SOFA_FORM, tunggal: 3 }, catalog).specs[0].tunggal, 0);
+	assert.equal(specsFromForm({ ...SOFA_FORM, tunggal: 3 }, SOFA_CATALOG).specs[0].tunggal, 3);
+	assert.deepEqual(specsFromForm({ ...SOFA_FORM, sets: "", tunggal: 3 }, catalog).specs, []);
+});
+
+const TOP_CATALOG = {
+	...SOFA_CATALOG,
+	tambahan_produk: [
+		{ item_code: "BTL-1", kelompok: "Bantal", bahan_tersedia: ["KAIN-Y"], harga_per_bahan: { "KAIN-Y": 100000 } },
+		{ item_code: "MJ-1", kelompok: "Meja", bahan_tersedia: ["KAIN-Z"], harga_per_bahan: { "KAIN-Z": 500000 } },
+		{ item_code: "BTL-2", kelompok: "Bantal", bahan_tersedia: ["KAIN-Y"], harga_per_bahan: { "KAIN-Y": 80000 } },
+	],
+};
+
+test("sofa toppings add Tambahan specs with the same bahan and warna", () => {
+	const form = { ...SOFA_FORM, toppings: { "BTL-1": 2, "BTL-2": 0, "MJ-1": 1, "NOPE": 1 } };
+	const { specs } = specsFromForm(form, TOP_CATALOG);
+	assert.equal(specs.length, 2);
+	assert.equal(specs[0].kategori, "Sofa");
+	assert.deepEqual(specs[1], { kategori: "Tambahan", model: "BTL-1", bahan: "KAIN-Y", warna: "", qty: 2 });
+});
+
+test("toppings only apply to Sofa and need a sofa spec", () => {
+	assert.equal(specsFromForm({ ...SOFA_FORM, sets: "", toppings: { "BTL-1": 1 } }, TOP_CATALOG).specs.length, 0);
+	const dipan = { kategori: "Dipan", model: "DP-A", bahan: "KAIN-Y", warna: "", lebar: 120, qty: 1, toppings: { "BTL-1": 1 } };
+	assert.equal(specsFromForm(dipan, TOP_CATALOG).specs.length, 1);
+});
+
+test("pruneToppings drops items unavailable for the new bahan", () => {
+	assert.deepEqual(pruneToppings({ "BTL-1": 2, "MJ-1": 1, "BTL-2": 0 }, TOP_CATALOG, "KAIN-Y"), { "BTL-1": 2 });
+	assert.deepEqual(pruneToppings({ "BTL-1": 2 }, TOP_CATALOG, "KAIN-Z"), {});
+	assert.deepEqual(pruneToppings(undefined, TOP_CATALOG, "KAIN-Y"), {});
+});
+
+test("standalone Tambahan spec uses qty", () => {
+	const catalog = { models: [{ item_code: "BTL-1", jenis: "aksesori", bahan_tersedia: ["KAIN-Y"] }], bahan: SOFA_CATALOG.bahan };
+	const form = { kategori: "Tambahan", model: "BTL-1", bahan: "KAIN-Y", warna: "", qty: 3 };
+	assert.deepEqual(specsFromForm(form, catalog).specs, [{ kategori: "Tambahan", model: "BTL-1", bahan: "KAIN-Y", warna: "", qty: 3 }]);
+	assert.deepEqual(specsFromForm({ ...form, bahan: "KAIN-X" }, catalog).specs, []);
+});
+
+test("springbed kain guard when the catalog lists kain", () => {
+	const catalog = { ...SB_CAT, kain: [LATEX, { nama: "Motif", ukuran: [90], ukuran_twin: [] }], dipan: [] };
+	const form = { ...SB_FORM, dipan: "", twin: false };
+	assert.equal(specsFromForm({ ...form, kain: "Latex 1.5", lebar: "120" }, catalog).specs.length, 1);
+	assert.deepEqual(specsFromForm({ ...form, kain: "Latex 1.5", lebar: "95" }, catalog).specs, []);
+	assert.deepEqual(specsFromForm({ ...form, kain: "Hilang", lebar: "120" }, catalog).specs, []);
+});
+
+test("laciAllowed limits leather to the allowed list", () => {
+	const catalog = { bahan: [{ item_code: "K-A", grup: "Kain" }, { item_code: "L-A", grup: "Kulit" }, { item_code: "L-B", grup: "Kulit" }], laci_kulit_bahan: ["L-A"] };
+	assert.equal(laciAllowed(catalog, "K-A"), true);
+	assert.equal(laciAllowed(catalog, "L-A"), true);
+	assert.equal(laciAllowed(catalog, "L-B"), false);
+	assert.equal(laciAllowed({ ...catalog, laci_kulit_bahan: undefined }, "L-A"), false);
+});
+
+test("specsFromForm dipan zeroes laci on leather without drawers", () => {
+	const catalog = {
+		models: [{ item_code: "DP-A", jenis: "dipan" }],
+		bahan: [{ item_code: "L-B", grup: "Kulit", warna: [] }],
+		laci_kulit_bahan: [],
+	};
+	const form = { kategori: "Dipan", model: "DP-A", bahan: "L-B", warna: "", lebar: 120, laci: 2, qty: 1 };
+	assert.equal(specsFromForm(form, catalog).specs[0].laci, 0);
+});
+
+test("groupByKelompok keeps catalog order and falls back for missing groups", () => {
+	const groups = groupByKelompok([{ n: 1, kelompok: "Bantal" }, { n: 2, kelompok: "Meja" }, { n: 3 }, { n: 4, kelompok: "Bantal" }], "Lainnya");
+	assert.deepEqual(groups.map(([k, rows]) => [k, rows.map((r) => r.n)]), [["Bantal", [1, 4]], ["Meja", [2]], ["Lainnya", [3]]]);
 });

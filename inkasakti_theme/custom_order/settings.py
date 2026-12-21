@@ -4,7 +4,10 @@ from dataclasses import dataclass
 
 import frappe
 
+from inkasakti_theme.custom_order import rules
+
 DOCTYPE = "Inkasakti Custom Settings"
+DEFAULT_SOFA_TANPA_TUNGGAL = frozenset({"CS-SOFA-KERANG", "CS-SOFA-PRINCESS"})
 
 
 @dataclass(frozen=True)
@@ -15,6 +18,9 @@ class Settings:
 	item_kolam: str
 	bongkar_pasang: dict  # ukuran -> kode item
 	dipan_tanpa_kolam: frozenset
+	sofa_tanpa_dudukan_tunggal: frozenset
+	bahan_laci_kulit: frozenset
+	produk_tambahan: tuple  # (item, kelompok) urut tabel
 	price_list_tambahan: str
 	price_list_modal: str
 	peran_lihat_modal: tuple
@@ -38,6 +44,23 @@ class Settings:
 	price_list_kasur: str
 
 
+def default_produk_tambahan():
+	rows = frappe.get_all(
+		"Item", filters={"item_group": "Custom | Sofa Aksesori", "disabled": 0},
+		fields=["item_code", "item_name", "image"], order_by="item_code",
+	)
+	return [
+		{**row, "kelompok": "Bantal" if row["item_code"].startswith("CS-AKS-BANTAL-") else "Meja"}
+		for row in rows if row["item_code"].startswith(("CS-AKS-BANTAL-", "CS-AKS-MEJA-"))
+	]
+
+
+def _codes(value, default=frozenset()):
+	if value is None:
+		return default
+	return frozenset(line.strip() for line in value.splitlines() if line.strip())
+
+
 def load():
 	doc = frappe.get_cached_doc(DOCTYPE)
 	g = doc.get
@@ -47,7 +70,10 @@ def load():
 		item_laci=g("item_laci"),
 		item_kolam=g("item_kolam"),
 		bongkar_pasang={int(r.ukuran): r.item for r in g("bongkar_pasang") or []},
-		dipan_tanpa_kolam=frozenset(k for k in (x.strip() for x in (g("dipan_tanpa_kolam") or "").splitlines()) if k),
+		dipan_tanpa_kolam=_codes(g("dipan_tanpa_kolam")),
+		sofa_tanpa_dudukan_tunggal=_codes(g("sofa_tanpa_dudukan_tunggal"), DEFAULT_SOFA_TANPA_TUNGGAL),
+		bahan_laci_kulit=_codes(g("bahan_laci_kulit"), rules.LACI_KULIT_BAHAN),
+		produk_tambahan=tuple((r.item, r.kelompok or "Lainnya") for r in g("produk_tambahan") or [] if r.get("item")),
 		price_list_tambahan=g("price_list_tambahan"),
 		price_list_modal=g("price_list_modal"),
 		peran_lihat_modal=tuple(r.role for r in g("peran_lihat_modal") or []),

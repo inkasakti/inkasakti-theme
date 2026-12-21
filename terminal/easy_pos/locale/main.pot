@@ -3879,3 +3879,67 @@ msgstr ""
 #: posapp/src/components/CustomOrder/KasurForm.jsx
 msgid "Size"
 msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Added to order details"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Complete the form, then add the product here."
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Decrease"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Drawers are not available on leather."
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Drawers on leather are only available for {names}."
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Estimated total"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Extras (optional)"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Increase"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "No colour found"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "No model found"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Not available for this material"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Search colour..."
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Search model..."
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Sets"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Sets + single seats"
+msgstr ""
+
+#: posapp/src/pages/CustomOrderPage.jsx
+msgid "Total seats"
+msgstr ""

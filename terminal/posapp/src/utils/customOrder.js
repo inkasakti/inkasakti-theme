@@ -88,6 +88,37 @@ export const cartCustomerAction = (cartCustomer, pageCustomer, walkIn) => {
 
 const qtyOf = (form) => Math.max(1, Number(form.qty) || 1);
 
+// [[kelompok, items]] sesuai urutan katalog (tanpa Map.groupBy: tablet lama).
+export const groupByKelompok = (items, fallback) =>
+  Object.entries(items.reduce((acc, t) => ({ ...acc, [t.kelompok || fallback]: [...(acc[t.kelompok || fallback] ?? []), t] }), {}));
+
+// Total dudukan sofa = jumlah angka tiap set + dudukan tunggal (bila model mengizinkan); set tak valid -> 0.
+export const sofaTotalSeats = (setsText, tunggal, allowTunggal = true) => {
+  try {
+    const seats = parseSets(setsText).flat().reduce((sum, n) => sum + n, 0);
+    return seats + (allowTunggal ? Number(tunggal) || 0 : 0);
+  } catch {
+    return 0;
+  }
+};
+
+// Laci pada kulit hanya untuk bahan di `laci_kulit_bahan`; kain tidak dibatasi.
+export const laciAllowed = (catalog, bahanCode) => {
+  const bahan = catalog?.bahan?.find((b) => b.item_code === bahanCode);
+  return bahan?.grup !== "Kulit" || (catalog?.laci_kulit_bahan ?? []).includes(bahanCode);
+};
+
+// Tambahan sofa yang tersedia untuk bahan ini: { kode: qty > 0 }.
+const activeToppings = (toppings, catalog, bahan) =>
+  Object.entries(toppings ?? {}).filter(([code, qty]) => {
+    const t = catalog?.tambahan_produk?.find((x) => x.item_code === code);
+    return Number(qty) > 0 && t?.bahan_tersedia.includes(bahan);
+  });
+
+// Buang tambahan yang tak tersedia untuk bahan baru.
+export const pruneToppings = (toppings, catalog, bahan) =>
+  Object.fromEntries(activeToppings(toppings, catalog, bahan));
+
 const sofaDipanSpecs = (form, catalog) => {
   const model = catalog?.models?.find((m) => m.item_code === form.model);
   if (!model || !form.bahan) return { specs: [] };
@@ -96,13 +127,21 @@ const sofaDipanSpecs = (form, catalog) => {
   const base = { kategori: form.kategori, model: form.model, bahan: form.bahan, warna: form.warna, qty: qtyOf(form) };
   if (model.jenis === "dipan") {
     if (!(Number(form.lebar) > 0)) return { specs: [] };
-    return { specs: [{ ...base, lebar: Number(form.lebar), laci: Number(form.laci) || 0, kolam: form.kolam, bongkar_pasang: form.bongkar_pasang }] };
+    const laci = laciAllowed(catalog, form.bahan) ? Number(form.laci) || 0 : 0;
+    return { specs: [{ ...base, lebar: Number(form.lebar), laci, kolam: form.kolam, bongkar_pasang: form.bongkar_pasang }] };
   }
-  if (model.jenis === "aksesori") return { specs: [base] };
+  // Tambahan tunggal (kategori "Tambahan") dan stool sofa: satu spec berjumlah qty.
+  const toppings = form.kategori === "Sofa" ? activeToppings(form.toppings, catalog, form.bahan) : [];
+  const withToppings = (spec) => [
+    spec,
+    ...toppings.map(([model, qty]) => ({ kategori: "Tambahan", model, bahan: form.bahan, warna: form.warna, qty: Number(qty) })),
+  ];
+  if (model.jenis === "aksesori") return { specs: withToppings(base) };
   try {
     const sets = parseSets(form.sets);
-    const tunggal = Number(form.tunggal) || 0;
-    return { specs: sets.length || tunggal ? [{ ...base, sets, tunggal }] : [] };
+    const tunggal = model.dudukan_tunggal === false ? 0 : Number(form.tunggal) || 0;
+    // Sofa dudukan: jumlah selalu 1; total dudukan ditentukan sets + tunggal.
+    return { specs: sets.length || tunggal ? withToppings({ ...base, qty: 1, sets, tunggal }) : [] };
   } catch (e) {
     return { specs: [], setsError: e.message };
   }
@@ -111,6 +150,11 @@ const sofaDipanSpecs = (form, catalog) => {
 const springbedSpecs = (form, catalog) => {
   const lebar = Number(form.lebar);
   if (!form.kain || !(lebar > 0)) return { specs: [] };
+  // Kain yang tak berharga untuk lebar ini tidak dikirim (katalog memuat daftar kain).
+  if (catalog?.kain) {
+    const kain = catalog.kain.find((k) => k.nama === form.kain);
+    if (!kain || !kainAvailable(kain, catalog, lebar, form.twin)) return { specs: [] };
+  }
   const qty = qtyOf(form);
   const specs = [{ kategori: "Springbed", kain: form.kain, lebar, twin: !!form.twin, qty }];
   const dipan = catalog?.dipan?.find((d) => d.item_code === form.dipan);

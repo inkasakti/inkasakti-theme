@@ -173,6 +173,7 @@ const LinkField = ({
             <button
               type="button"
               className="btn btn-outline-secondary"
+              disabled={disabled}
               tabIndex={-1}
               onMouseDown={(e) => e.preventDefault()}
               onClick={handleClear}
@@ -185,6 +186,7 @@ const LinkField = ({
               type="button"
               className="btn btn-outline-secondary"
               title={actionTitle}
+              disabled={disabled}
               tabIndex={-1}
               onMouseDown={(e) => e.preventDefault()}
               onClick={onAction}

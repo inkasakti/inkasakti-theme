@@ -44,7 +44,7 @@ def build_lines(computed, qtys):
 			"qty": qty,
 			"price_list_rate": c["unit_total"],
 			"rate": c["unit_total"],
-			"custom_ik_kain": spec["bahan"] if spec["kategori"] in ("Sofa", "Dipan") else "",  # Link ke Item
+			"custom_ik_kain": spec["bahan"] if spec["kategori"] in ("Sofa", "Dipan", "Tambahan") else "",  # Link ke Item
 			"custom_ik_warna": spec.get("warna", ""),
 			"custom_ik_ukuran": spec.get("ukuran") or (f"{spec['lebar']:g} cm" if spec["kategori"] == "Dipan" else ""),
 			"custom_ik_konfigurasi": spec["konfigurasi"],
