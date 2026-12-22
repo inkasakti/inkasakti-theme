@@ -3809,8 +3809,8 @@ msgid "Custom order"
 msgstr "Pesanan custom"
 
 #: posapp/src/components/Cart/CustomCheckoutModal.jsx
-msgid "Custom items are paid as a Sales Order with a down payment."
-msgstr "Barang custom dibayar sebagai Sales Order dengan DP."
+msgid "Custom items are paid as a Sales Order, with a down payment or in full."
+msgstr "Barang custom dibayar sebagai Sales Order, dengan DP atau lunas."
 
 #: posapp/src/components/Cart/CustomCheckoutModal.jsx
 msgid "Create order and pay down payment"
@@ -4299,3 +4299,12 @@ msgstr "Alasan penolakan"
 #: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
 msgid "Could not save the delivery collection. Check its status before retrying."
 msgstr "Setoran delivery gagal disimpan. Periksa statusnya sebelum mencoba lagi."
+
+msgid "Create order and pay in full"
+msgstr "Buat pesanan dan bayar lunas"
+
+msgid "Payment type"
+msgstr "Jenis pembayaran"
+
+msgid "Full payment"
+msgstr "Bayar lunas"

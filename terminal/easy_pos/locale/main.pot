@@ -3809,7 +3809,7 @@ msgid "Custom order"
 msgstr ""
 
 #: posapp/src/components/Cart/CustomCheckoutModal.jsx
-msgid "Custom items are paid as a Sales Order with a down payment."
+msgid "Custom items are paid as a Sales Order, with a down payment or in full."
 msgstr ""
 
 #: posapp/src/components/Cart/CustomCheckoutModal.jsx
@@ -4298,4 +4298,13 @@ msgstr ""
 
 #: posapp/src/components/Receivables/DeliveryVerifyModal.jsx
 msgid "Could not save the delivery collection. Check its status before retrying."
+msgstr ""
+
+msgid "Create order and pay in full"
+msgstr ""
+
+msgid "Payment type"
+msgstr ""
+
+msgid "Full payment"
 msgstr ""

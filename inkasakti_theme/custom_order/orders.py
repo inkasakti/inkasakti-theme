@@ -224,9 +224,11 @@ def _company(shift):
 
 
 def _bank_cash(mode_of_payment, company):
-	from erpnext.accounts.doctype.sales_invoice.sales_invoice import get_bank_cash_account
-
-	return get_bank_cash_account(mode_of_payment, company)["account"]
+	# Bukan erpnext get_bank_cash_account: sejak 16.63 ia menuntut izin Mode of Payment, padahal kasir tidak punya.
+	account = frappe.db.get_value("Mode of Payment Account", {"parent": mode_of_payment, "company": company}, "default_account")
+	if not account:
+		frappe.throw(_("Akun untuk metode bayar {0} belum diisi.").format(mode_of_payment))
+	return account
 
 
 def _may_see_all():

@@ -79,6 +79,7 @@ def setup(roles=("Kasir POS",), peran_dp_kurang=(), dp_persen=50, refs=(), shift
 	frappe.db.get_value = lambda dt, name=None, field=None, **kw: (
 		frappe.shift if dt == "EP Opening Entry"
 		else D(account_currency=accounts[name][0], account_type=accounts[name][1]) if dt == "Account" and name in accounts
+		else f"Kas {name['parent']} - IKS" if dt == "Mode of Payment Account"
 		else None
 	)
 	cfg = frappe.get_cached_doc("Inkasakti Custom Settings")
@@ -112,7 +113,10 @@ def setup(roles=("Kasir POS",), peran_dp_kurang=(), dp_persen=50, refs=(), shift
 	erp = types.ModuleType("erpnext")
 	erp.get_default_company = lambda: "PT. Default"
 	si = types.ModuleType("erpnext.accounts.doctype.sales_invoice.sales_invoice")
-	si.get_bank_cash_account = lambda mode, company: {"account": f"Kas {mode} - IKS"}
+	def get_bank_cash_account(mode, company):  # ERPNext >= 16.63: cek izin select Mode of Payment, kasir tidak punya
+		raise frappe_stub.PermissionError("Mode of Payment")
+
+	si.get_bank_cash_account = get_bank_cash_account
 	for name in ("erpnext.accounts", "erpnext.accounts.doctype", "erpnext.accounts.doctype.sales_invoice"):
 		sys.modules[name] = types.ModuleType(name)
 	sys.modules["erpnext"] = erp

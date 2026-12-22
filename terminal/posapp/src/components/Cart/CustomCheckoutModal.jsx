@@ -13,7 +13,7 @@ import { getServerMessage } from "../../utils/serverError";
 import { toastSuccess } from "../../store/toastStore";
 import { genOfflineId } from "../../engine/outbox";
 
-// Baris custom dibayar sebagai Sales Order + DP (bukan invoice POS). Server yang menghitung ulang harga dan menegakkan aturan DP;
+// Baris custom dibayar sebagai Sales Order + DP atau lunas (bukan invoice POS). Server yang menghitung ulang harga dan menegakkan aturan DP;
 // angka di sini hanya default dan pencegah salah ketik.
 const CustomCheckoutModal = ({ onClose, onDone }) => {
   const { __ } = useTranslation();
@@ -42,6 +42,7 @@ const CustomCheckoutModal = ({ onClose, onDone }) => {
   const [modes, setModes] = useState([]);
   const [mode, setMode] = useState("");
   const [dp, setDp] = useState(0);
+  const [payType, setPayType] = useState("dp");
   const [perjanjian, setPerjanjian] = useState(false);
   const [clientKey] = useState(genOfflineId); // satu kunci per sesi modal: ulang kirim tidak membuat pesanan ganda
   const [pending, setPending] = useState(false);
@@ -62,8 +63,9 @@ const CustomCheckoutModal = ({ onClose, onDone }) => {
 
   const minimum = cfg ? dpMinimum(total, cfg.dp_persen) : 0;
   const needPerjanjian = !!cfg && total > cfg.batas_perjanjian;
-  const dpAmount = Math.round(Number(dp) || 0);
-  const dpProblem = !cfg
+  const isFull = payType === "full";
+  const dpAmount = isFull ? total : Math.round(Number(dp) || 0);
+  const dpProblem = !cfg || isFull
     ? ""
     : dpAmount <= 0
       ? __("Down payment must be more than 0.")
@@ -104,7 +106,7 @@ const CustomCheckoutModal = ({ onClose, onDone }) => {
   return (
     <Modal
       title={__("Custom order")}
-      subtitle={__("Custom items are paid as a Sales Order with a down payment.")}
+      subtitle={__("Custom items are paid as a Sales Order, with a down payment or in full.")}
       onClose={pending ? undefined : onClose}
       footer={
         <>
@@ -112,7 +114,7 @@ const CustomCheckoutModal = ({ onClose, onDone }) => {
             {__("Cancel")}
           </button>
           <button type="button" className="pos-btn pos-btn-primary" disabled={!canSubmit} onClick={submit}>
-            {pending ? __("Saving…") : __("Create order and pay down payment")}
+            {pending ? __("Saving…") : isFull ? __("Create order and pay in full") : __("Create order and pay down payment")}
           </button>
         </>
       }
@@ -164,14 +166,26 @@ const CustomCheckoutModal = ({ onClose, onDone }) => {
             options={modes}
             disabled={pending}
           />
-          <CurrencyField
-            label={__("Down payment")}
-            value={dp}
-            onChange={setDp}
+          <SelectField
+            label={__("Payment type")}
+            value={payType}
+            onChange={setPayType}
+            options={[
+              { label: __("Down payment"), value: "dp" },
+              { label: __("Full payment"), value: "full" },
+            ]}
             disabled={pending}
-            error={dpProblem}
-            help={cfg.boleh_dp_kurang ? undefined : __("Minimum down payment is {amount}.", { amount: money(minimum) })}
           />
+          {!isFull && (
+            <CurrencyField
+              label={__("Down payment")}
+              value={dp}
+              onChange={setDp}
+              disabled={pending}
+              error={dpProblem}
+              help={cfg.boleh_dp_kurang ? undefined : __("Minimum down payment is {amount}.", { amount: money(minimum) })}
+            />
+          )}
           <CheckboxField
             label={needPerjanjian ? __("Written agreement made (required)") : __("Written agreement made")}
             checked={perjanjian}
