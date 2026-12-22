@@ -350,6 +350,8 @@ def _submit_dp(so, shift, cfg, amount, mode, kasir_bertugas, *, proof_url=None, 
 	)
 	if ekspedisi_stop or fee or proof_url:
 		data.update(_payment_fields(amount, data["cost_center"], fee, akun_biaya, proof_url, ekspedisi_stop))
+	# ERPNext menuntut izin read Sales Order saat validasi Payment Entry; kasir hanya diberi pesanan ini.
+	frappe.share.add_docshare("Sales Order", so.name, frappe.session.user, flags={"ignore_share_permission": True})
 	pe = frappe.get_doc(data)
 	_sudo(pe).insert()
 	pe.submit()

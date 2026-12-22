@@ -33,6 +33,10 @@ class Doc(D):
 		frappe = frappe_stub.FRAPPE
 		if frappe.fail_on == ("insert", self["doctype"]):
 			raise frappe_stub.ValidationError("gagal")
+		# ERPNext get_reference_details: izin read Sales Order, tidak terlewati ignore_permissions
+		for ref in self.get("references") or []:
+			if ref["reference_doctype"] == "Sales Order" and ("Sales Order", ref["reference_name"], frappe.session.user) not in frappe.shares:
+				raise frappe_stub.PermissionError("Sales Order")
 		frappe.counter += 1
 		self.setdefault("name", f"{self['doctype'].replace(' ', '-').upper()}-{frappe.counter:04d}")
 		self.setdefault("docstatus", 0)
@@ -72,6 +76,8 @@ def setup(roles=("Kasir POS",), peran_dp_kurang=(), dp_persen=50, refs=(), shift
 	)
 	frappe.store, frappe.log, frappe.counter, frappe.fail_on, frappe.rollbacks = {}, [], 0, None, 0
 	frappe.round_totals = False
+	frappe.shares = []
+	frappe.share = types.SimpleNamespace(add_docshare=lambda dt, name, user, **kw: frappe.shares.append((dt, name, user)))
 	frappe.get_doc = lambda data, name=None, for_update=False: Doc(data) if isinstance(data, dict) else frappe.store[(data, name)]
 	frappe.db.exists = lambda dt, name=None: dt == "Customer" and name == "Budi"
 	frappe.shift = shift
