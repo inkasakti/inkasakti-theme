@@ -25,7 +25,7 @@ print("item:", item, "| pelanggan:", customer, "| kasir:", cashiers, "| metode:"
 for label, amount in (("dp", 50000), ("lunas", 100000)):
     try:
         out = orders.create_order({"customer": customer, "client_key": "verify-" + label, "lines": [],
-            "dp": {"mode_of_payment": "Tunai", "amount": amount}, "perjanjian": 1,
+            "dp": {"mode_of_payment": settle._modes(shift)[0], "amount": amount}, "perjanjian": 1,
             "kasir_bertugas": cashiers[0] if cashiers else None})
         print("OK", label, out, frappe.db.get_value("Sales Order", out["sales_order"], ["grand_total", "advance_paid"]))
     except Exception as e:
