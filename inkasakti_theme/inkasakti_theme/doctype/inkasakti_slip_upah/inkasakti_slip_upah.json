@@ -1,0 +1,59 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "autoname": "format:SLP-{YYYY}-{#####}",
+ "naming_rule": "Expression",
+ "track_changes": 1,
+ "field_order": [
+  "company",
+  "rekap",
+  "tukang",
+  "tukang_nama",
+  "status_bayar",
+  "total",
+  "dibayar",
+  "baris"
+ ],
+ "fields": [
+  {"fieldname": "company", "fieldtype": "Link", "label": "Perusahaan", "options": "Company", "reqd": 1},
+  {"fieldname": "rekap", "fieldtype": "Link", "label": "Rekap", "options": "Inkasakti Rekap Upah", "reqd": 1, "search_index": 1, "in_list_view": 1},
+  {"fieldname": "tukang", "fieldtype": "Link", "label": "Tukang", "options": "Inkasakti Tukang", "reqd": 1, "search_index": 1, "in_standard_filter": 1},
+  {"fieldname": "tukang_nama", "fieldtype": "Data", "label": "Nama tukang", "in_list_view": 1},
+  {"fieldname": "status_bayar", "fieldtype": "Select", "label": "Status bayar", "options": "Belum Dibayar\nSebagian\nLunas\nDibatalkan", "default": "Belum Dibayar", "in_list_view": 1, "in_standard_filter": 1},
+  {"fieldname": "total", "fieldtype": "Currency", "label": "Total", "in_list_view": 1},
+  {"fieldname": "dibayar", "fieldtype": "Currency", "label": "Dibayar", "in_list_view": 1},
+  {"fieldname": "baris", "fieldtype": "Table", "label": "Rincian", "options": "Inkasakti Slip Upah Baris"}
+ ],
+ "modified": "2026-12-22 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inkasakti Theme",
+ "name": "Inkasakti Slip Upah",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Manajer Pesanan",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounting Pesanan",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

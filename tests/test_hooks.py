@@ -51,6 +51,15 @@ class HooksTest(unittest.TestCase):
 		self.assertIn("inkasakti_theme.delivery.install.run", h.after_install)
 		self.assertIn("inkasakti_theme.delivery.install.run", h.after_migrate)
 
+	def test_pesanan_hooks(self):
+		h = self.hooks
+		self.assertIn({"from_route": "/pesanan/<path:app_path>", "to_route": "pesanan"}, h.website_route_rules)
+		self.assertIn("inkasakti_theme.pesanan.install.run", h.after_install)
+		self.assertIn("inkasakti_theme.pesanan.install.run", h.after_migrate)
+		self.assertEqual(h.doc_events["Sales Order"], {
+			"before_submit": "inkasakti_theme.custom_order.orders.validate_perjanjian",
+			"before_cancel": "inkasakti_theme.pesanan.kesiapan.validate_sales_order_cancel"})
+
 	def test_pos_install_runs_every_patch(self):
 		"""Frappe marks an app's patches as done on install without running them."""
 		pos = {}

@@ -1,0 +1,43 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "penerimaan",
+  "kunci_alokasi",
+  "pesanan",
+  "sales_order",
+  "model",
+  "jenis",
+  "uraian",
+  "satuan",
+  "qty",
+  "tarif",
+  "jumlah"
+ ],
+ "fields": [
+  {"fieldname": "penerimaan", "fieldtype": "Link", "label": "Penerimaan", "options": "Inkasakti Penerimaan Hasil", "reqd": 1, "in_list_view": 1},
+  {"fieldname": "kunci_alokasi", "fieldtype": "Data", "label": "Kunci alokasi", "unique": 1, "no_copy": 1, "description": "Penerimaan dan baris hasil. Dikosongkan saat rekap dibatalkan."},
+  {"fieldname": "pesanan", "fieldtype": "Link", "label": "Pesanan", "options": "Inkasakti Pesanan Produksi", "reqd": 1, "in_list_view": 1},
+  {"fieldname": "sales_order", "fieldtype": "Link", "label": "Sales Order", "options": "Sales Order"},
+  {"fieldname": "model", "fieldtype": "Data", "label": "Model", "in_list_view": 1},
+  {"fieldname": "jenis", "fieldtype": "Select", "label": "Jenis", "options": "Pokok\nEkstra", "reqd": 1},
+  {"fieldname": "uraian", "fieldtype": "Data", "label": "Uraian"},
+  {"fieldname": "satuan", "fieldtype": "Select", "label": "Satuan", "options": "Set\nDudukan\nUnit\nBuah", "reqd": 1, "in_list_view": 1},
+  {"fieldname": "qty", "fieldtype": "Int", "label": "Jumlah", "in_list_view": 1},
+  {"fieldname": "tarif", "fieldtype": "Currency", "label": "Tarif", "in_list_view": 1},
+  {"fieldname": "jumlah", "fieldtype": "Currency", "label": "Subtotal", "in_list_view": 1}
+ ],
+ "modified": "2026-12-22 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inkasakti Theme",
+ "name": "Inkasakti Slip Upah Baris",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

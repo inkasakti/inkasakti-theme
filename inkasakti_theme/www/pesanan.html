@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+		<meta name="theme-color" content="#16150F" />
+		<link rel="icon" type="image/svg+xml" href="/assets/inkasakti_theme/brand/mark.svg?v={{version}}" />
+		<title>{{app_name or "Pesanan Inkasakti"}}</title>
+		<script>
+			(function () {
+				var stored = null;
+				try {
+					stored = localStorage.getItem("pesanan-theme");
+				} catch (e) {}
+				var theme = stored === "dark" || stored === "light"
+					? stored
+					: (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+				document.documentElement.setAttribute("data-theme", theme);
+			})();
+		</script>
+		<link rel="stylesheet" href="/assets/inkasakti_theme/css/tokens.css?v={{version}}" />
+		<link rel="stylesheet" href="/assets/inkasakti_theme/css/pesanan/app.css?v={{version}}" />
+		<script type="importmap">
+			{
+				"imports": {
+					"vue": "/assets/inkasakti_theme/vendor/vue/vue.esm-browser.prod.js",
+					"/assets/inkasakti_theme/pesanan/core.js": "/assets/inkasakti_theme/pesanan/core.js?v={{version}}",
+					"/assets/inkasakti_theme/pesanan/api.js": "/assets/inkasakti_theme/pesanan/api.js?v={{version}}"
+				}
+			}
+		</script>
+	</head>
+	<body>
+		<div id="app"></div>
+		<script>
+			window.csrf_token = "{{csrf_token}}";
+			window.pesanan_boot = {{boot | tojson}};
+		</script>
+		<script type="module" src="/assets/inkasakti_theme/pesanan/app.js?v={{version}}"></script>
+	</body>
+</html>

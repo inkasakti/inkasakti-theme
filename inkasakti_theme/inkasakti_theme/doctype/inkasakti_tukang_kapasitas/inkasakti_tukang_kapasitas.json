@@ -1,0 +1,25 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "satuan",
+  "kapasitas"
+ ],
+ "fields": [
+  {"fieldname": "satuan", "fieldtype": "Select", "label": "Satuan", "options": "Set\nDudukan\nUnit\nBuah", "reqd": 1, "in_list_view": 1},
+  {"fieldname": "kapasitas", "fieldtype": "Int", "label": "Kapasitas", "reqd": 1, "non_negative": 1, "description": "Batas sisa pekerjaan yang dipegang bersamaan.", "in_list_view": 1}
+ ],
+ "modified": "2026-12-22 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inkasakti Theme",
+ "name": "Inkasakti Tukang Kapasitas",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

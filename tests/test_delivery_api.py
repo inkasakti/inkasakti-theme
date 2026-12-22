@@ -93,7 +93,7 @@ def setup(test):
 	modules = patch.dict(sys.modules, {"erpnext": D(get_default_company=lambda: "PT")})
 	modules.start()
 	test.addCleanup(modules.stop)
-	for mod in ("delivery", "pos_payment", "custom_order", "www"):
+	for mod in ("delivery", "pesanan", "pos_payment", "custom_order", "www"):
 		for name in list(sys.modules):
 			if name == "inkasakti_theme." + mod or name.startswith("inkasakti_theme." + mod + "."):
 				del sys.modules[name]

@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\": \"ik-h-shortcuts\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Pintasan</b></span>\", \"col\": 12}}, {\"id\": \"ik-s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Produk Custom Setting\", \"col\": 3}}, {\"id\": \"ik-s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Inkasakti POS Settings\", \"col\": 3}}, {\"id\": \"ik-s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Inkasakti HR Settings\", \"col\": 3}}, {\"id\": \"ik-s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Open POS\", \"col\": 3}}, {\"id\": \"ik-h-menu\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Menu</b></span>\", \"col\": 12}}, {\"id\": \"ik-c0\", \"type\": \"card\", \"data\": {\"card_name\": \"Produk Custom Setting\", \"col\": 6}}, {\"id\": \"ik-c1\", \"type\": \"card\", \"data\": {\"card_name\": \"Pengaturan Inkasakti Theme\", \"col\": 6}}]",
+ "content": "[{\"id\": \"ik-h-shortcuts\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Pintasan</b></span>\", \"col\": 12}}, {\"id\": \"ik-s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Produk Custom Setting\", \"col\": 3}}, {\"id\": \"ik-s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Inkasakti POS Settings\", \"col\": 3}}, {\"id\": \"ik-s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Inkasakti HR Settings\", \"col\": 3}}, {\"id\": \"ik-s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Open POS\", \"col\": 3}}, {\"id\": \"ik-s4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Pengaturan Pesanan\", \"col\": 3}}, {\"id\": \"ik-s5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Buka Pesanan\", \"col\": 3}}, {\"id\": \"ik-h-menu\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Menu</b></span>\", \"col\": 12}}, {\"id\": \"ik-c0\", \"type\": \"card\", \"data\": {\"card_name\": \"Produk Custom Setting\", \"col\": 6}}, {\"id\": \"ik-c1\", \"type\": \"card\", \"data\": {\"card_name\": \"Pengaturan Inkasakti Theme\", \"col\": 6}}, {\"id\": \"ik-c2\", \"type\": \"card\", \"data\": {\"card_name\": \"Pesanan & Borongan\", \"col\": 6}}]",
  "creation": "2026-12-21 09:00:00.000000",
  "custom_blocks": [],
  "docstatus": 0,
@@ -136,9 +136,86 @@
    "hidden": 0,
    "onboard": 0,
    "link_count": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Pesanan & Borongan",
+   "link_count": 7,
+   "hidden": 0,
+   "onboard": 0
+  },
+  {
+   "type": "Link",
+   "label": "Pengaturan Pesanan",
+   "link_type": "DocType",
+   "link_to": "Inkasakti Pesanan Settings",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Tukang",
+   "link_type": "DocType",
+   "link_to": "Inkasakti Tukang",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Pesanan Produksi",
+   "link_type": "DocType",
+   "link_to": "Inkasakti Pesanan Produksi",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Laporan Produksi",
+   "link_type": "DocType",
+   "link_to": "Inkasakti Laporan Produksi",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Penerimaan Hasil",
+   "link_type": "DocType",
+   "link_to": "Inkasakti Penerimaan Hasil",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Rekap Upah",
+   "link_type": "DocType",
+   "link_to": "Inkasakti Rekap Upah",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Slip Upah",
+   "link_type": "DocType",
+   "link_to": "Inkasakti Slip Upah",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
   }
  ],
- "modified": "2026-12-21 09:00:00.000000",
+ "modified": "2026-12-22 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Inkasakti Theme",
  "name": "Inkasakti Theme",
@@ -172,6 +249,18 @@
    "type": "URL",
    "url": "/posapp",
    "label": "Open POS",
+   "color": "Grey"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Inkasakti Pesanan Settings",
+   "label": "Pengaturan Pesanan",
+   "color": "Grey"
+  },
+  {
+   "type": "URL",
+   "url": "/pesanan",
+   "label": "Buka Pesanan",
    "color": "Grey"
   }
  ],

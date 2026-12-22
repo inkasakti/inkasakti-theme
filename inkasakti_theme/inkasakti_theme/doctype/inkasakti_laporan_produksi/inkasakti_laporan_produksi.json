@@ -1,0 +1,57 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "autoname": "format:LPR-{YYYY}-{#####}",
+ "naming_rule": "Expression",
+ "track_changes": 1,
+ "field_order": [
+  "company",
+  "pesanan",
+  "penugasan",
+  "tukang",
+  "tukang_nama",
+  "status",
+  "hasil",
+  "catatan",
+  "foto",
+  "alasan",
+  "dilaporkan_oleh",
+  "dilaporkan_pada"
+ ],
+ "fields": [
+  {"fieldname": "company", "fieldtype": "Link", "label": "Perusahaan", "options": "Company", "reqd": 1},
+  {"fieldname": "pesanan", "fieldtype": "Link", "label": "Pesanan", "options": "Inkasakti Pesanan Produksi", "reqd": 1, "search_index": 1, "in_list_view": 1},
+  {"fieldname": "penugasan", "fieldtype": "Data", "label": "Kode penugasan", "reqd": 1},
+  {"fieldname": "tukang", "fieldtype": "Link", "label": "Tukang", "options": "Inkasakti Tukang", "reqd": 1, "search_index": 1, "in_standard_filter": 1},
+  {"fieldname": "tukang_nama", "fieldtype": "Data", "label": "Nama tukang", "in_list_view": 1},
+  {"fieldname": "status", "fieldtype": "Select", "label": "Status", "options": "Menunggu\nDiterima\nDiterima Sebagian\nDikembalikan", "default": "Menunggu", "search_index": 1, "in_list_view": 1, "in_standard_filter": 1},
+  {"fieldname": "hasil", "fieldtype": "Table", "label": "Hasil", "options": "Inkasakti Hasil Baris"},
+  {"fieldname": "catatan", "fieldtype": "Small Text", "label": "Catatan"},
+  {"fieldname": "foto", "fieldtype": "Attach Image", "label": "Foto"},
+  {"fieldname": "alasan", "fieldtype": "Small Text", "label": "Alasan dikembalikan"},
+  {"fieldname": "dilaporkan_oleh", "fieldtype": "Link", "label": "Dilaporkan oleh", "options": "User"},
+  {"fieldname": "dilaporkan_pada", "fieldtype": "Datetime", "label": "Dilaporkan pada", "in_list_view": 1}
+ ],
+ "modified": "2026-12-22 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inkasakti Theme",
+ "name": "Inkasakti Laporan Produksi",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Manajer Pesanan",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

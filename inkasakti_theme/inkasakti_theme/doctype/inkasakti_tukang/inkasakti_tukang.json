@@ -1,0 +1,49 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "autoname": "format:TKG-{####}",
+ "naming_rule": "Expression",
+ "title_field": "nama",
+ "search_fields": "nama",
+ "track_changes": 1,
+ "field_order": [
+  "nama",
+  "user",
+  "aktif",
+  "bisa_sofa",
+  "bisa_dipan",
+  "kapasitas",
+  "catatan"
+ ],
+ "fields": [
+  {"fieldname": "nama", "fieldtype": "Data", "label": "Nama", "reqd": 1, "in_list_view": 1},
+  {"fieldname": "user", "fieldtype": "Link", "label": "Akun tukang", "options": "User", "reqd": 1, "unique": 1, "in_list_view": 1},
+  {"fieldname": "aktif", "fieldtype": "Check", "label": "Aktif", "default": "1", "in_list_view": 1, "in_standard_filter": 1},
+  {"fieldname": "bisa_sofa", "fieldtype": "Check", "label": "Mengerjakan sofa", "in_list_view": 1},
+  {"fieldname": "bisa_dipan", "fieldtype": "Check", "label": "Mengerjakan dipan", "in_list_view": 1},
+  {"fieldname": "kapasitas", "fieldtype": "Table", "label": "Kapasitas per satuan", "options": "Inkasakti Tukang Kapasitas"},
+  {"fieldname": "catatan", "fieldtype": "Small Text", "label": "Catatan"}
+ ],
+ "modified": "2026-12-22 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inkasakti Theme",
+ "name": "Inkasakti Tukang",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Manajer Pesanan",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

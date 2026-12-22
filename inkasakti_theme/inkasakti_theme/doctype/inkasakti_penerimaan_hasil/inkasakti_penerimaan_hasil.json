@@ -1,0 +1,75 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "autoname": "format:TRM-{YYYY}-{#####}",
+ "naming_rule": "Expression",
+ "track_changes": 1,
+ "field_order": [
+  "laporan",
+  "company",
+  "pesanan",
+  "penugasan",
+  "tukang",
+  "tukang_nama",
+  "model",
+  "sales_order",
+  "status",
+  "hasil",
+  "total",
+  "tarif_kosong",
+  "slip",
+  "catatan",
+  "diterima_oleh",
+  "diterima_pada"
+ ],
+ "fields": [
+  {"fieldname": "laporan", "fieldtype": "Link", "label": "Laporan", "options": "Inkasakti Laporan Produksi", "reqd": 1, "search_index": 1},
+  {"fieldname": "company", "fieldtype": "Link", "label": "Perusahaan", "options": "Company", "reqd": 1},
+  {"fieldname": "pesanan", "fieldtype": "Link", "label": "Pesanan", "options": "Inkasakti Pesanan Produksi", "reqd": 1, "search_index": 1, "in_list_view": 1},
+  {"fieldname": "penugasan", "fieldtype": "Data", "label": "Kode penugasan", "reqd": 1},
+  {"fieldname": "tukang", "fieldtype": "Link", "label": "Tukang", "options": "Inkasakti Tukang", "reqd": 1, "search_index": 1, "in_standard_filter": 1},
+  {"fieldname": "tukang_nama", "fieldtype": "Data", "label": "Nama tukang", "in_list_view": 1},
+  {"fieldname": "model", "fieldtype": "Data", "label": "Model"},
+  {"fieldname": "sales_order", "fieldtype": "Link", "label": "Sales Order", "options": "Sales Order"},
+  {"fieldname": "status", "fieldtype": "Select", "label": "Status", "options": "Diterima\nMasuk Rekap\nDibayar\nDibatalkan", "default": "Diterima", "search_index": 1, "in_list_view": 1, "in_standard_filter": 1},
+  {"fieldname": "hasil", "fieldtype": "Table", "label": "Hasil", "options": "Inkasakti Hasil Baris"},
+  {"fieldname": "total", "fieldtype": "Currency", "label": "Total", "in_list_view": 1},
+  {"fieldname": "tarif_kosong", "fieldtype": "Check", "label": "Tarif kosong", "in_standard_filter": 1},
+  {"fieldname": "slip", "fieldtype": "Link", "label": "Slip upah", "options": "Inkasakti Slip Upah", "search_index": 1},
+  {"fieldname": "catatan", "fieldtype": "Small Text", "label": "Catatan"},
+  {"fieldname": "diterima_oleh", "fieldtype": "Link", "label": "Diterima oleh", "options": "User"},
+  {"fieldname": "diterima_pada", "fieldtype": "Datetime", "label": "Diterima pada", "in_list_view": 1}
+ ],
+ "modified": "2026-12-22 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inkasakti Theme",
+ "name": "Inkasakti Penerimaan Hasil",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Manajer Pesanan",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounting Pesanan",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

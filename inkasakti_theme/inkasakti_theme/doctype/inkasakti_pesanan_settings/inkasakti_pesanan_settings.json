@@ -1,0 +1,91 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "issingle": 1,
+ "track_changes": 1,
+ "field_order": [
+  "penerima_hasil",
+  "jadwal_section",
+  "hari_pembayaran",
+  "jam_tutup_rekap",
+  "perlakuan_laporan_terlambat",
+  "daftar_metode_bayar",
+  "produksi_section",
+  "satu_tukang_per_sofa",
+  "wajib_foto_referensi",
+  "wajib_foto_hasil",
+  "daftar_tahap_kerja",
+  "satuan_default_sofa_promo",
+  "satuan_default_sofa_custom",
+  "satuan_default_dipan",
+  "erp_section",
+  "gudang_bahan",
+  "gudang_barang_jadi",
+  "tanggal_mulai_antrean",
+  "akses_section",
+  "peran_manajer_pesanan",
+  "peran_tukang",
+  "peran_accounting",
+  "pengguna_tester_aplikasi"
+ ],
+ "fields": [
+  {"fieldname": "penerima_hasil", "fieldtype": "Link", "label": "Penerima hasil", "options": "User", "description": "Satu-satunya pengguna yang menerima hasil tukang (ACC). Akun ini juga harus memegang peran manajer pesanan. Selama kosong, tidak ada manajer yang dapat ACC. Hanya System Manager yang dapat mengubahnya.", "permlevel": 1},
+  {"fieldname": "jadwal_section", "fieldtype": "Section Break", "label": "Jadwal & Siklus Pembayaran"},
+  {"fieldname": "hari_pembayaran", "fieldtype": "Select", "label": "Hari pembayaran", "options": "Senin\nSelasa\nRabu\nKamis\nJumat\nSabtu\nMinggu", "default": "Sabtu"},
+  {"fieldname": "jam_tutup_rekap", "fieldtype": "Time", "label": "Jam tutup rekap (WIT)", "description": "Kosong: sampai akhir hari pembayaran."},
+  {"fieldname": "perlakuan_laporan_terlambat", "fieldtype": "Select", "label": "Perlakuan laporan terlambat", "options": "Masuk Periode Berikutnya\nTetap Masuk Rekap Berjalan", "default": "Masuk Periode Berikutnya", "description": "Untuk hasil yang di-ACC setelah jam tutup pada hari pembayaran."},
+  {"fieldname": "daftar_metode_bayar", "fieldtype": "Small Text", "label": "Metode bayar", "default": "Tunai\nTransfer", "description": "Satu metode per baris. Kosong: Tunai dan Transfer."},
+  {"fieldname": "produksi_section", "fieldtype": "Section Break", "label": "Aturan Produksi"},
+  {"fieldname": "satu_tukang_per_sofa", "fieldtype": "Check", "label": "Satu tukang per pesanan sofa", "default": "1"},
+  {"fieldname": "wajib_foto_referensi", "fieldtype": "Check", "label": "Wajib foto referensi saat membuat kartu", "default": "0"},
+  {"fieldname": "wajib_foto_hasil", "fieldtype": "Check", "label": "Wajib foto hasil saat tukang melapor", "default": "0"},
+  {"fieldname": "daftar_tahap_kerja", "fieldtype": "Small Text", "label": "Tahap kerja", "default": "Belum Mulai\nPotong\nJahit\nPerakitan", "description": "Satu tahap per baris. Baris pertama adalah keadaan sebelum mulai."},
+  {"fieldname": "satuan_default_sofa_promo", "fieldtype": "Select", "label": "Satuan bawaan sofa ready stock", "options": "Set\nDudukan\nUnit", "default": "Set"},
+  {"fieldname": "satuan_default_sofa_custom", "fieldtype": "Select", "label": "Satuan bawaan sofa custom", "options": "Set\nDudukan\nUnit", "default": "Dudukan"},
+  {"fieldname": "satuan_default_dipan", "fieldtype": "Select", "label": "Satuan bawaan dipan", "options": "Set\nDudukan\nUnit", "default": "Unit"},
+  {"fieldname": "erp_section", "fieldtype": "Section Break", "label": "Gudang & Integrasi ERP"},
+  {"fieldname": "gudang_bahan", "fieldtype": "Link", "label": "Gudang bahan", "options": "Warehouse", "description": "Kosong: memakai gudang bahan pada Produk Custom Setting."},
+  {"fieldname": "gudang_barang_jadi", "fieldtype": "Link", "label": "Gudang barang jadi", "options": "Warehouse", "description": "Kosong: menjumlahkan stok semua gudang."},
+  {"fieldname": "tanggal_mulai_antrean", "fieldtype": "Date", "label": "Tanggal mulai antrean", "description": "Sales Order sebelum tanggal ini tidak ditawarkan untuk produksi. Kosong: semua."},
+  {"fieldname": "akses_section", "fieldtype": "Section Break", "label": "Peran & Akses Aplikasi"},
+  {"fieldname": "peran_manajer_pesanan", "fieldtype": "Table MultiSelect", "label": "Peran manajer pesanan", "options": "Inkasakti HR Role", "permlevel": 1, "description": "Kosong: Manajer Pesanan."},
+  {"fieldname": "peran_tukang", "fieldtype": "Table MultiSelect", "label": "Peran tukang", "options": "Inkasakti HR Role", "permlevel": 1, "description": "Kosong: Tukang Borongan."},
+  {"fieldname": "peran_accounting", "fieldtype": "Table MultiSelect", "label": "Peran Accounting", "options": "Inkasakti HR Role", "permlevel": 1, "description": "Kosong: Accounting Pesanan dan Accounts Manager."},
+  {"fieldname": "pengguna_tester_aplikasi", "fieldtype": "Table MultiSelect", "label": "Pengguna tester aplikasi", "options": "Inkasakti HR User", "description": "Mendapat semua kemampuan di /pesanan, termasuk ACC, tanpa role ERP. Kosongkan setelah pengujian.", "permlevel": 1}
+ ],
+ "modified": "2026-12-22 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inkasakti Theme",
+ "name": "Inkasakti Pesanan Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Manajer Pesanan",
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Manajer Pesanan",
+   "permlevel": 1,
+   "read": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

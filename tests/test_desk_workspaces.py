@@ -22,15 +22,18 @@ class DataTest(unittest.TestCase):
 		custom, pos, hr = "Produk Custom Setting", "Inkasakti POS Settings", "Inkasakti HR Settings"
 		self.assertEqual([(s["label"], s.get("link_to") or s.get("url")) for s in ws["shortcuts"]], [
 			(custom, "Inkasakti Custom Settings"), (pos, pos), (hr, hr), ("Open POS", "/posapp"),
+			("Pengaturan Pesanan", "Inkasakti Pesanan Settings"), ("Buka Pesanan", "/pesanan"),
 		])
 		blocks = json.loads(ws["content"])
-		self.assertEqual([b["data"]["shortcut_name"] for b in blocks if b["type"] == "shortcut"], [custom, pos, hr, "Open POS"])
+		self.assertEqual([b["data"]["shortcut_name"] for b in blocks if b["type"] == "shortcut"], [
+			custom, pos, hr, "Open POS", "Pengaturan Pesanan", "Buka Pesanan"])
 		cards = [r for r in ws["links"] if r["type"] == "Card Break"]
-		self.assertEqual([(r["label"], r["link_count"]) for r in cards], [(custom, 8), ("Pengaturan Inkasakti Theme", 3)])
+		self.assertEqual([(r["label"], r["link_count"]) for r in cards], [(custom, 8), ("Pengaturan Inkasakti Theme", 3), ("Pesanan & Borongan", 7)])
 		self.assertEqual([b["data"]["card_name"] for b in blocks if b["type"] == "card"], [r["label"] for r in cards])
-		self.assertEqual([r["type"] for r in ws["links"]], ["Card Break"] + ["Link"] * 8 + ["Card Break"] + ["Link"] * 3)
+		self.assertEqual([r["type"] for r in ws["links"]], ["Card Break"] + ["Link"] * 8 + ["Card Break"] + ["Link"] * 3 + ["Card Break"] + ["Link"] * 7)
 		self.assertEqual([r["link_to"] for r in ws["links"] if r.get("link_type") == "DocType"], [
 			"Inkasakti Custom Settings", "Item", "Price List", "Item Price", "Item Attribute", "Item Group", "Quotation", "Sales Order", pos, hr, "Kasbon",
+			*("Inkasakti " + name for name in ("Pesanan Settings", "Tukang", "Pesanan Produksi", "Laporan Produksi", "Penerimaan Hasil", "Rekap Upah", "Slip Upah")),
 		])
 
 	def test_custom_shortcut_label_preserves_existing_link(self):

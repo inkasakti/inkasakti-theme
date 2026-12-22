@@ -10,6 +10,7 @@ from inkasakti_theme.custom_order import orders
 from inkasakti_theme.delivery import fleet, rules, settings, wa
 from inkasakti_theme.delivery.fleet import list_fleet, save_driver, save_vehicle  # noqa: F401
 from inkasakti_theme.delivery.pwa import STOP, TRIP
+from inkasakti_theme.pesanan import kesiapan
 from inkasakti_theme.pos_payment import settings as payment_settings
 from inkasakti_theme.pos_payment.proof import store_proof
 from inkasakti_theme.pos_payment.settle import outstanding_of, total_belanja_of
@@ -122,8 +123,9 @@ def _candidates(company, selected=None):
 				converted[item["parent"]].add(item["sales_order"])
 
 	linked = {so for orders_set in converted.values() for so in orders_set}
-	custom = set(frappe.get_all(SO, filters={"name": ["in", list(linked)], "company": company,
-		"custom_ik_jenis_pesanan": "Custom", "docstatus": 1}, pluck="name")) if linked else set()
+	# Ikut kunci Sales Order asal nota: status QC di Pesanan berubah di bawah kunci yang sama.
+	custom = set(frappe.db.get_values(SO, {"name": ["in", list(linked)], "company": company,
+		"custom_ik_jenis_pesanan": "Custom", "docstatus": 1}, "name", pluck=True, order_by="name asc", for_update=lock)) if linked else set()
 	blocked = _blocked({name for _, name in sources} | custom, lock)
 	for key, row in list(sources.items()):
 		dt, name = key
@@ -133,6 +135,7 @@ def _candidates(company, selected=None):
 			or not (origins or (row.get("is_pos") and row.get("custom_ik_pos_fulfillment") == "Dikirim"))
 		)):
 			del sources[key]
+	held = kesiapan.tertahan({name for dt, name in sources if dt == SO} | custom, for_update=lock)
 	addresses, mobiles = _addresses({row["customer"] for row in sources.values()})
 	for (dt, name), row in sources.items():
 		customer = row["customer"]
@@ -147,7 +150,8 @@ def _candidates(company, selected=None):
 			"alamat": address.get("display", ""), "addresses": options,
 			"ringkasan_barang": ", ".join(items[dt, name]), "total_nota": total, "dp_terbayar": paid,
 			"sisa_tagihan": remaining, "status_bayar_awal": rules.initial_payment_status(total, paid, remaining),
-			"siap_kirim": 1 if dt == SI else cint(row.get("custom_ik_siap_kirim")),
+			# Produksi yang belum diterima penuh menahan pesanan dan nota yang menautnya.
+			"siap_kirim": 0 if held & ({name} | converted[name]) else 1 if dt == SI else cint(row.get("custom_ik_siap_kirim")),
 		}
 
 
@@ -164,7 +168,8 @@ def list_queue(search: str = "", include_unready_custom: int = 0) -> dict:
 		row["name"] = row["reference_name"]
 		row["addresses"] = [{**address, "alamat": address["display"]} for address in row["addresses"]]
 		if row["reference_doctype"] == SI:
-			result["ready_invoices"].append(row)
+			if row["siap_kirim"]:
+				result["ready_invoices"].append(row)
 		elif row["siap_kirim"]:
 			result["ready_custom"].append(row)
 		elif cint(include_unready_custom):
@@ -178,6 +183,8 @@ def set_custom_ready(sales_order: str, ready: int = 1) -> dict:
 	row = next(_candidates(orders._company(None), [(SO, sales_order)]), None)
 	if not row:
 		frappe.throw("Pesanan custom tidak tersedia dalam antrean.")
+	if cint(ready) and kesiapan.delivery_ready(sales_order, for_update=True) is False:
+		frappe.throw(frappe._("Hasil produksi pesanan ini belum diterima penuh di aplikasi Pesanan."))
 	row["siap_kirim"] = int(bool(cint(ready)))
 	frappe.db.set_value(SO, sales_order, "custom_ik_siap_kirim", row["siap_kirim"])
 	return row

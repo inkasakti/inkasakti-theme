@@ -1,0 +1,43 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "kode",
+  "tukang",
+  "tukang_nama",
+  "status",
+  "tahap",
+  "ditugaskan_oleh",
+  "ditugaskan_pada",
+  "mulai_pada",
+  "kendala_jenis",
+  "kendala",
+  "kendala_pada"
+ ],
+ "fields": [
+  {"fieldname": "kode", "fieldtype": "Data", "label": "Kode", "reqd": 1, "read_only": 1},
+  {"fieldname": "tukang", "fieldtype": "Link", "label": "Tukang", "options": "Inkasakti Tukang", "reqd": 1, "search_index": 1, "in_list_view": 1},
+  {"fieldname": "tukang_nama", "fieldtype": "Data", "label": "Nama tukang", "in_list_view": 1},
+  {"fieldname": "status", "fieldtype": "Select", "label": "Status", "options": "Aktif\nSelesai\nDitarik", "default": "Aktif", "in_list_view": 1},
+  {"fieldname": "tahap", "fieldtype": "Data", "label": "Tahap", "default": "Belum Mulai", "in_list_view": 1},
+  {"fieldname": "ditugaskan_oleh", "fieldtype": "Link", "label": "Ditugaskan oleh", "options": "User"},
+  {"fieldname": "ditugaskan_pada", "fieldtype": "Datetime", "label": "Ditugaskan pada"},
+  {"fieldname": "mulai_pada", "fieldtype": "Datetime", "label": "Mulai pada"},
+  {"fieldname": "kendala_jenis", "fieldtype": "Select", "label": "Jenis kendala", "options": "\nBahan\nAlat\nSpesifikasi\nLainnya"},
+  {"fieldname": "kendala", "fieldtype": "Small Text", "label": "Kendala"},
+  {"fieldname": "kendala_pada", "fieldtype": "Datetime", "label": "Kendala pada"}
+ ],
+ "modified": "2026-12-22 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inkasakti Theme",
+ "name": "Inkasakti Penugasan",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

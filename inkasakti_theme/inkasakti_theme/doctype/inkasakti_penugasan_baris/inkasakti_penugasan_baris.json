@@ -1,0 +1,39 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "kode",
+  "penugasan",
+  "jenis",
+  "uraian",
+  "satuan",
+  "qty",
+  "qty_dilaporkan",
+  "qty_diterima",
+  "tarif"
+ ],
+ "fields": [
+  {"fieldname": "kode", "fieldtype": "Data", "label": "Kode", "reqd": 1, "read_only": 1},
+  {"fieldname": "penugasan", "fieldtype": "Data", "label": "Kode penugasan", "reqd": 1},
+  {"fieldname": "jenis", "fieldtype": "Select", "label": "Jenis", "options": "Pokok\nEkstra", "reqd": 1, "in_list_view": 1},
+  {"fieldname": "uraian", "fieldtype": "Data", "label": "Uraian", "in_list_view": 1},
+  {"fieldname": "satuan", "fieldtype": "Select", "label": "Satuan", "options": "Set\nDudukan\nUnit\nBuah", "reqd": 1, "in_list_view": 1},
+  {"fieldname": "qty", "fieldtype": "Int", "label": "Jumlah", "in_list_view": 1},
+  {"fieldname": "qty_dilaporkan", "fieldtype": "Int", "label": "Menunggu ACC"},
+  {"fieldname": "qty_diterima", "fieldtype": "Int", "label": "Diterima", "in_list_view": 1},
+  {"fieldname": "tarif", "fieldtype": "Currency", "label": "Tarif", "in_list_view": 1}
+ ],
+ "modified": "2026-12-22 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inkasakti Theme",
+ "name": "Inkasakti Penugasan Baris",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

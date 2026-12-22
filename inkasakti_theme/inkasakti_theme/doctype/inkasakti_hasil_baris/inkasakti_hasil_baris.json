@@ -1,0 +1,39 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "baris",
+  "jenis",
+  "uraian",
+  "satuan",
+  "qty",
+  "qty_diterima",
+  "qty_dikembalikan",
+  "tarif",
+  "jumlah"
+ ],
+ "fields": [
+  {"fieldname": "baris", "fieldtype": "Data", "label": "Kode baris", "reqd": 1},
+  {"fieldname": "jenis", "fieldtype": "Select", "label": "Jenis", "options": "Pokok\nEkstra", "reqd": 1, "in_list_view": 1},
+  {"fieldname": "uraian", "fieldtype": "Data", "label": "Uraian", "in_list_view": 1},
+  {"fieldname": "satuan", "fieldtype": "Select", "label": "Satuan", "options": "Set\nDudukan\nUnit\nBuah", "reqd": 1, "in_list_view": 1},
+  {"fieldname": "qty", "fieldtype": "Int", "label": "Jumlah", "in_list_view": 1},
+  {"fieldname": "qty_diterima", "fieldtype": "Int", "label": "Diterima"},
+  {"fieldname": "qty_dikembalikan", "fieldtype": "Int", "label": "Dikembalikan"},
+  {"fieldname": "tarif", "fieldtype": "Currency", "label": "Tarif", "in_list_view": 1},
+  {"fieldname": "jumlah", "fieldtype": "Currency", "label": "Subtotal", "in_list_view": 1}
+ ],
+ "modified": "2026-12-22 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inkasakti Theme",
+ "name": "Inkasakti Hasil Baris",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
