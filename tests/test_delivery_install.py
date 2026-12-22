@@ -36,6 +36,7 @@ class DeliveryInstallTests(unittest.TestCase):
 			peran_kepala_pengiriman=[{"role": "Dispatch"}], peran_tim_pengiriman=[{"role": "Fleet"}],
 			peran_verifikator_bayar=[{"role": "Finance"}], wajib_mengetahui=0, wajib_foto_kirim=0,
 			template_pesan_wa="Hai", default_fuel_uom="Gallon", tanggal_mulai_antrean="2026-01-01",
+			wilayah_pencarian_alamat="Kabupaten Jayapura", batas_gratis_ongkir_sentani="Patokan toko",
 		)
 		self.doc.save()
 		before = dict(self.doc)
@@ -64,6 +65,8 @@ class DeliveryInstallTests(unittest.TestCase):
 		self.assertEqual(self.doc.default_fuel_uom, "Liter")
 		self.assertEqual(self.doc.tanggal_mulai_antrean, self.frappe.utils.today())
 		self.assertIn("{sisa_info}", self.doc.template_pesan_wa)
+		self.assertEqual(self.doc.wilayah_pencarian_alamat.splitlines(), ["Kota Jayapura", "Kabupaten Jayapura"])
+		self.assertEqual(self.doc.batas_gratis_ongkir_sentani, "Kali Bambar")
 		self.doc.tanggal_mulai_antrean = None
 		self.install.run()
 		self.assertIsNone(self.doc.tanggal_mulai_antrean)

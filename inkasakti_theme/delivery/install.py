@@ -53,6 +53,13 @@ def seed_settings() -> None:
 	# Bedakan nilai bawaan DocType dari nilai yang sengaja dikosongkan admin.
 	saved = frappe.db.get_singles_dict(DOCTYPE)
 	changed = False
+	for field, value in (
+		("wilayah_pencarian_alamat", "Kota Jayapura\nKabupaten Jayapura"),
+		("batas_gratis_ongkir_sentani", "Kali Bambar"),
+	):
+		if field not in saved and not doc.get(field):
+			setattr(doc, field, value)
+			changed = True
 	for field, roles in (
 		("peran_kepala_pengiriman", DEFAULT_KEPALA_ROLES),
 		("peran_tim_pengiriman", DEFAULT_TIM_ROLES),
